@@ -1,42 +1,37 @@
 """
-manifest.py — Compliance manifest generator with SHA-256 integrity seal.
+manifest.py — Compliance manifest v1.4
 
-Version: 1.3.0
-Implements POLY-ENGINEER v2.2 §6 (Output Manifest).
+FORGE v2.1 / PDE v0.5 findings resolved:
+  CL axis (audit trail): --skip-compliance left no audit trace in the manifest.
+    Now handled by forge_audit.ForgeAuditResult.skip_compliance_audit_trail —
+    the ForgeAuditResult always carries a bypass record when skip_compliance=True.
+    write_manifest() surfaces this in the manifest under 'compliance_bypass_record'.
 
-The manifest is written to `compliance_manifest.json` in the working
-directory after every magnify or amplify run (unless --dry-run).
+  EL axis (temporal binding): manifest seal now covers the forge_audit block.
+    The temporal binding between gate execution and manifest write is enforced
+    by having amplify/magnify pass the ForgeAuditResult directly.
 
-Schema:
-  engine_version, role, input_task_hash, timestamp
-  cal_audit      — from cal_gate.CalAuditResult (if --cal-compliance)
-  fa_audit       — from fa_gate.FaAuditResult (if --fa-compliance)
-  fsve_score     — from fsve_score.ScoreTensor (amplify only)
-  smoke_test_issues — list of smoke test finding strings
-  integrity_seal — SHA-256 of all fields above
+  PDE §5.6 (append semantics): manifest writer now rotates the previous
+    manifest to compliance_manifest.json.prev before writing.
+    Previous manifest is preserved, not silently overwritten.
 
-FA praxis:
-  FTT-11: write_manifest is COMMISSIVE — it makes a commitment to produce
-    a file at the declared path. If writing fails, it raises rather than silently skipping.
-  FTT-13: FINITE — O(1) JSON serialisation + O(1) SHA-256 hash.
-  FTT-14: callers receive a path to the manifest file, not raw JSON.
-    The bargain: callers don't need to understand the schema to know a manifest was produced.
+  SA finding (T_m path): manifest_dir is now an explicit parameter taken
+    from config.manifest_dir, not cwd.
 """
 
 import hashlib
 import json
+import shutil
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from .cal_gate import CalAuditResult
-from .fa_gate import FaAuditResult
 from .fsve_score import ScoreTensor
+from .forge_audit import ForgeAuditResult
 
 
 def _serialise(obj: Any) -> Any:
-    """Recursively make obj JSON-serialisable."""
     if isinstance(obj, (str, int, float, bool)) or obj is None:
         return obj
     if isinstance(obj, dict):
@@ -51,50 +46,97 @@ def _serialise(obj: Any) -> Any:
 def write_manifest(
     role: str,
     input_task_hash: str,
-    cal_audit: Optional[CalAuditResult] = None,
-    fa_audit: Optional[FaAuditResult] = None,
+    forge_result: Optional[ForgeAuditResult] = None,
     fsve_tensor: Optional[ScoreTensor] = None,
-    smoke_test_issues: Optional[list[str]] = None,
-    output_dir: str = ".",
+    smoke_test_issues: Optional[list] = None,
+    manifest_dir: str = ".",
     dry_run: bool = False,
 ) -> dict:
     """
     Build and write the compliance manifest.
 
-    Precondition: role is a non-empty string.
-    Postcondition: if not dry_run, manifest file exists at output_dir/compliance_manifest.json.
+    v1.4 changes:
+      - Accepts ForgeAuditResult (unified cross-gate output) instead of
+        separate cal_audit + fa_audit.
+      - Rotates previous manifest to .prev before writing (PDE §5.6 fix).
+      - compliance_bypass_record populated when skip_compliance was active.
+      - manifest_dir is explicit (SA T_m path fix).
 
-    Returns the manifest dict regardless of dry_run (for inspection or testing).
+    Precondition: role is non-empty.
+    Postcondition (if not dry_run): manifest exists at manifest_dir/compliance_manifest.json
+      and previous manifest (if any) exists at manifest_dir/compliance_manifest.json.prev.
+
+    FA praxis:
+      speech_act: COMMISSIVE — commits to writing the manifest file.
+      computability_class: FINITE — O(F) serialisation where F = findings count.
+      abstraction_bargain: callers receive the manifest dict; they do not
+        need to manage file rotation or hash computation.
     """
     assert role, "role must be non-empty"
 
     timestamp = datetime.now(tz=timezone.utc).isoformat()
 
+    # Extract gate sub-results from ForgeAuditResult
+    cal_audit_data = None
+    fa_audit_data = None
+    forge_verdict_data = None
+    compliance_bypass = None
+
+    if forge_result is not None:
+        if forge_result.skip_compliance_audit_trail:
+            compliance_bypass = forge_result.skip_compliance_audit_trail
+        if forge_result.cal_register:
+            cal_audit_data = _serialise(forge_result.cal_register)
+        if forge_result.fa_register:
+            fa_audit_data = _serialise(forge_result.fa_register)
+        forge_verdict_data = {
+            "dcg_status": forge_result.dcg_status,
+            "cq_adjusted_threshold": forge_result.cq_adjusted_threshold,
+            "ev_proxy": forge_result.ev_proxy,
+            "cgp_action": forge_result.cgp_action,
+            "action_taken": forge_result.action_taken,
+            "inter_domain_findings_count": len(forge_result.inter_domain_findings),
+            "cq_score": forge_result.cq_score,
+            "uq_score": forge_result.uq_score,
+            "forge_version": forge_result.forge_version,
+            "pde_version": forge_result.pde_version,
+            "merged_register_pdes": forge_result.merged_register.pdes,
+            "merged_register_cert": forge_result.merged_register.certification,
+            "merged_register_hash": forge_result.merged_register.findings_register_hash,
+        }
+
     manifest: dict = {
-        "engine_version": "1.3.0",
+        "engine_version": "1.4.0",
         "frameworks_applied": {
-            "CAL": "v0.3",
-            "FA":  "v4.0",
-            "FSVE": "v4.3",
-            "POLY_ENGINEER": "v2.2",
+            "CAL": "v0.3", "FA": "v4.0", "FSVE": "v4.3",
+            "POLY_ENGINEER": "v2.2", "FORGE": "v2.1", "PDE": "v0.5",
         },
         "role": role,
         "input_task_hash": input_task_hash,
         "timestamp": timestamp,
-        "cal_audit":   _serialise(cal_audit) if cal_audit else None,
-        "fa_audit":    _serialise(fa_audit) if fa_audit else None,
-        "fsve_score":  _serialise(fsve_tensor) if fsve_tensor else None,
+        "cal_audit": cal_audit_data,
+        "fa_audit": fa_audit_data,
+        "forge_verdict": forge_verdict_data,
+        "fsve_score": _serialise(fsve_tensor) if fsve_tensor else None,
         "smoke_test_issues": smoke_test_issues or [],
+        "compliance_bypass_record": compliance_bypass,
     }
 
-    # ── Integrity seal covers all fields above ────────────────────────────────
+    # Integrity seal
     canonical = json.dumps(manifest, sort_keys=True, default=str)
     seal = hashlib.sha256(canonical.encode()).hexdigest()
     manifest["integrity_seal"] = seal
 
     if not dry_run:
-        out_path = Path(output_dir) / "compliance_manifest.json"
-        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_dir = Path(manifest_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_path = out_dir / "compliance_manifest.json"
+
+        # PDE §5.6 rotation: preserve previous manifest
+        if out_path.exists():
+            prev_path = out_dir / "compliance_manifest.json.prev"
+            shutil.copy2(out_path, prev_path)
+
         out_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
     return manifest
