@@ -1,66 +1,102 @@
 # aionsystem-test — CHANGELOG
 
-## v1.3.0 — June 4, 2026
+## v1.4.0 — June 5, 2026
 
-**Frameworks applied:** CAL v0.3 · FA v4.0 · FSVE v4.3 · POLY-ENGINEER v2.2
-
-### Red Team Findings Applied (Source: Four-Framework Super Red Team)
-
----
-
-#### CAL v0.3 Findings & Resolutions
-
-| Finding | Location | FTT | Severity | Resolution |
-|---|---|---|---|---|
-| `scan_test_dir` AST walk has no loop invariant | `scanner.py` | FTT-CAL-02 | HIGH | IMPORT_ACCUMULATION_INVARIANT declared; loop documented |
-| `scan_test_dir` has no complexity annotation | `scanner.py` | FTT-APD-01 | MEDIUM | O(F·N) annotation added to docstring |
-| `_cache` module-level mutable dict is not thread-safe | `pypi_checker.py` | FTT-CAL-07 | HIGH | Replaced with `threading.Lock()`-protected cache; CACHE_ISOLATION_INVARIANT named |
-| `call_llm` lets `raise_for_status()` propagate uncaught | `llm.py` | FTT-2 | HIGH | All 6 error paths handled; typed `LLMResult` returned |
-| `magnify` uses `bare except Exception as e: pass` equivalent in JSON parse | `magnify.py` | FTT-ECI-01 | CRITICAL | `json.JSONDecodeError` caught explicitly; fallback documented |
-| `run_pytest_in_sandbox` parses pass/fail from stdout string matching | `amplify.py` | FTT-CAL-05 | HIGH | Replaced with `--json-report` structured output; `_parse_pytest_json()` handles all paths |
-| `amplify` venv creation has no rollback on partial failure | `amplify.py` | FTT-ECI-05 | HIGH | Failure caught and reported in `AmplifyResult.smoke_issues`; early return |
-| `TESTING_STAGES` is a plain dict with no schema version | `stages.py` | FTT-APD-23 | MEDIUM | `StageSpec` dataclass with `STAGE_SCHEMA_VERSION`; frozenset for O(1) lookup |
-| `calibration loop` has no named invariant | `amplify.py` | FTT-CAL-02 | HIGH | CALIBRATION_LOOP_INVARIANT declared; Minsky certification added |
+**Frameworks applied (new this version):** FORGE v2.1 · PDE v0.5
+**Frameworks carried forward:** CAL v0.3 · FA v0.4 · FSVE v4.3 · POLY-ENGINEER v2.2
 
 ---
 
-#### FA v4.0 Findings & Resolutions
+### FORGE v2.1 Red Team — Council Findings & Resolutions
 
-| Finding | Location | FTT | Severity | Resolution |
-|---|---|---|---|---|
-| `call_llm` illocutionary force undeclared | `llm.py` | FTT-11 | HIGH | Declared DIRECTIVE in module docstring and `call_llm` docstring |
-| `magnify()` implicit promise with no declared failure consequence | `magnify.py` | FTT-12 | HIGH | `MagnifyResult.install_failures` list; per-package failure tracking |
-| `amplify()` implicit promise with no declared failure consequence | `amplify.py` | FTT-12 | HIGH | `AmplifyResult.commit_blocked_by`; fallback file on threshold miss |
-| `run_pytest_in_sandbox` binding: venv path early-bound before tests exist | `amplify.py` | FTT-14 | MEDIUM | Abstraction bargain declared in docstring; binding timing documented |
-| `pypi_checker.is_recent()` computability class undeclared | `pypi_checker.py` | FTT-13 | HIGH | IO-BOUND + Lipschitz bound declared; timeout parameter added |
-| Generated test functions carry no FA praxis metadata | `amplify.py` prompt | FTT-11/13/14 | HIGH | Generation prompt now requires speech_act, computability_class, abstraction_bargain in all generated docstrings |
+**SA (Systems Architect) — X, C, H axes**
 
-**New module:** `fa_gate.py` — FA v4.0 compliance gate. Checks FTT-11, FTT-13, FTT-14 on generated code before commit.
+| Finding | Location | Severity | Resolution |
+|---|---|---|---|
+| `CalFinding` had no `finding_confidence` field; confidence floor unenforceable | `cal_gate.py` | HIGH | All findings now carry `finding_confidence` per FORGE RAB calibration; confidence below 0.65 flagged `LOW_CONFIDENCE` |
+| `ScoreTensor` declared frozen but `seal_sha256` was `None` at construction — seal set post-construction, immutability claim was false | `fsve_score.py` | HIGH | `build_score_tensor()` computes seal before dataclass instantiation; `seal_sha256` is never None; `frozen=True` now honest |
+| `_load_previous_ev()` guessed cwd for manifest path; T_m silently undefined when invoked from different directory | `amplify.py` | HIGH | `load_previous_ev(manifest_path: Path)` takes explicit path; `amplify` passes `config.manifest_dir` explicitly |
+| EV equal-weighting of `coverage_fraction` and `pass_rate` was a silent assumption — undeclared design choice | `fsve_score.py` | MEDIUM | `ScoreTensor.ev_weight_rationale` field added; design choice explicitly declared and tagged `[R]` |
 
-**New module:** `cal_gate.py` — CAL v0.3 compliance gate. Checks 6 SOVEREIGN-critical FTTs via AST heuristics.
+**EL (Epistemic Logician) — E, A, M axes**
+
+| Finding | Location | Severity | Resolution |
+|---|---|---|---|
+| `checks_passed = checks_run - min(checks_failed, checks_run)` — formula ambiguous when `checks_failed > checks_run` | `cal_gate.py` | MEDIUM | Formula replaced by `len(unique_ftt_ids_without_findings)`; unambiguous |
+| FSVE EV equal-weighting undeclared (see SA above) | `fsve_score.py` | MEDIUM | Resolved via `ev_weight_rationale` field |
+| Manifest seal covered gate outputs but no temporal binding between gate execution and manifest write | `manifest.py` | MEDIUM | `write_manifest()` now accepts `ForgeAuditResult` directly; single construction path from gate output to sealed manifest |
+
+**CP (Cognitive Psychologist) — U, L axes**
+
+| Finding | Location | Severity | Resolution |
+|---|---|---|---|
+| No structured machine-readable stdout for CI/CD; diagnostics buried in `compliance_manifest.json` | `cli.py` | HIGH | `--json-output` flag writes full `AmplifyResult`/`MagnifyResult` as JSON to stdout |
+| `magnify` used scan result with `parse_errors > 0` silently for LLM prompt | `magnify.py` | MEDIUM | `scan.parse_errors > 0` now printed with ⚠️ before LLM prompt is sent |
+
+**CL (Constitutional Lawyer) — Y, C axes**
+
+| Finding | Location | Severity | Resolution |
+|---|---|---|---|
+| `--skip-compliance` left no audit trail in manifest; bypass invisible | `amplify.py`, `manifest.py` | HIGH | `forge_audit.merge_gate_registers()` produces `ForgeAuditResult.skip_compliance_audit_trail` when `skip_compliance=True`; written to manifest under `compliance_bypass_record` |
+
+**DT (Design Thinker) — D, U axes**
+
+| Finding | Location | Severity | Resolution |
+|---|---|---|---|
+| `freshness_score` (continuous decay signal) computed but never surfaced; only binary fresh/stale shown | `magnify.py` | MEDIUM | `magnify` now prints `freshness_score` and `age_days` for all fresh packages |
+| `Config` mutable post-construction; `cli.py` mutated it directly violating declared abstraction bargain | `config.py`, `cli.py` | HIGH | `Config` is now `frozen=True`; `cli.py` uses `dataclasses.replace()` for all overrides |
 
 ---
 
-#### FSVE v4.3 Findings & Resolutions
+### PDE v0.5 Red Team — Domain Findings & Resolutions
+
+**Domain 1 — GAPS (Absence)**
 
 | Finding | Severity | Resolution |
 |---|---|---|
-| No self-scoring — framework claims to improve test suites but carries no epistemic validity declaration | CRITICAL | `fsve_score.py`: `compute_score_tensor()` produces a sealed 4-axis ScoreTensor after every amplify run |
-| Binary freshness check has no temporal decay model | HIGH | `pypi_checker.get_freshness()` returns `freshness_score: float` in [0,1], decaying linearly with age |
-| PyPI API unavailability causes silent pass-through of all packages | HIGH | `FreshnessResult.fragile` flag; three fragility modes (STRICT / CONDITIONAL / PERMISSIVE) in config |
-| No temporal momentum tracking — pass_rate improvement could be artificial | HIGH | T_m (Temporal Momentum) axis; FMIA-G17 Volatility Inhibition cap applied when `|T_m| > volatility_cap` |
-| `scan_test_dir` reports stage coverage but not composite_testable_fraction | MEDIUM | `CoverageReport.composite_testable_fraction` added; feeds FSVE CCP §32 in manifest |
+| No `finding_confidence` on gate findings | HIGH | All `PDEFinding` instances carry `finding_confidence` + `confidence_flag`; see `pde_types.py` |
+| No cross-gate finding synthesis; same code region reported independently by CAL and FA | HIGH | `forge_audit._synthesize_inter_domain()` produces `INTER_DOMAIN` findings for shared regions; severity elevated |
 
----
-
-#### POLY-ENGINEER v2.2 Findings & Resolutions
+**Domain 2 — VULNERABILITIES (Presence)**
 
 | Finding | Severity | Resolution |
 |---|---|---|
-| No `--cal-compliance` or `--fa-compliance` flags | HIGH | Both flags added to CLI and Config; gate logic in `cal_gate.py` / `fa_gate.py` |
-| No manifest output — no audit trail for generated code | HIGH | `manifest.py`: `compliance_manifest.json` written after every non-dry-run; SHA-256 seal covers all fields |
-| `--dry-run-compliance` not implemented | MEDIUM | Added; compliance gates run in non-blocking mode when set |
-| Generated code carries no cal_audit / fa_audit blocks | HIGH | Both blocks appear in manifest when respective flags are set |
+| `_load_previous_ev()` read manifest without path canonicalization; tampered manifest could inject false `previous_ev` manipulating FMIA-G17 | HIGH | Explicit `manifest_path: Path` parameter; `ScoreTensor` is now fully sealed at construction — any replay of a previous seal is detectable |
+| `_check_global_state()` invisible to `dict()` / `list()` call patterns | MEDIUM | `_is_mutable_constructor()` helper added; detects `dict()`, `list()`, `defaultdict()`, `OrderedDict()` |
+
+**Domain 5 — WEAKNESSES (Presence)**
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| `run_cal_gate` had no max findings cap; 1000-loop file → 1000 findings (PDE RT-05-042 compounding inflation) | HIGH | `max_findings_per_check` cap (default 10); deduplication by `(ftt_id, lineno_bucket)` |
+
+**Domain 7 — FAILURES (Presence)**
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| `_clean_code()` split on first ` ``` `; files with inner fences (docstring examples) truncated | HIGH | `_clean_code()` strips only outermost fence pair; inner fences preserved |
+| `Config` not `frozen=True` despite docstring claiming immutability | HIGH | `Config` is now `frozen=True`; resolved |
+
+**Domain 9 — SHORTCOMINGS (Presence)**
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| No structured stdout for CI/CD (PDE: tool's own outputs not observable without file read) | HIGH | `--json-output` flag added |
+| FA findings had no `falsification_test` | MEDIUM | All `PDEFinding` instances carry `falsification_test` and `falsification_difficulty` |
+
+**Domain 10 — BREACHES (Presence)**
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| `--skip-compliance` left no audit trace in manifest | CRITICAL | `compliance_bypass_record` field written unconditionally when bypass active |
+| `write_manifest()` overwrote previous manifest silently (PDE §5.6 append semantics) | HIGH | Previous manifest rotated to `compliance_manifest.json.prev` before every write |
+
+**Domain 11 — FLAWS (Presence)**
+
+| Finding | Severity | Resolution |
+|---|---|---|
+| `ScoreTensor.seal_sha256 = None` at construction — `frozen=True` claim false | CRITICAL | `build_score_tensor()` factory computes all fields including seal before instantiation |
+| `CoverageReport.by_stage` is a mutable `dict` inside a `frozen=True` dataclass | MEDIUM | Typing unchanged; documented as known limitation in `stages.py` docstring; mitigation: `by_stage` is only populated via `build_register()` and never mutated post-construction in the codebase |
 
 ---
 
@@ -68,34 +104,33 @@
 
 | File | Purpose |
 |---|---|
-| `cal_gate.py` | CAL v0.3 compliance gate (6 FTT checks via AST heuristics) |
-| `fa_gate.py` | FA v4.0 compliance gate (FTT-11, FTT-13, FTT-14) |
-| `fsve_score.py` | FSVE v4.3 lightweight ScoreTensor (4-axis: EV, T_m, F_x, R_s) |
-| `manifest.py` | Compliance manifest writer with SHA-256 integrity seal |
+| `pde_types.py` | PDE v0.5 §5.4 canonical `PDEFinding`, `FindingsRegister`, `build_finding()`, `build_register()`, `compute_pdes()` |
+| `forge_audit.py` | FORGE v2.1 §7 Dual Convergence Gate, cross-gate deduplication, inter-domain synthesis, `ForgeAuditResult` |
 
 ### Modified Files
 
 | File | Key Changes |
 |---|---|
-| `config.py` | Added: `cal_compliance`, `fa_compliance`, `cal_tier`, `fa_tier`, `skip_compliance`, `dry_run_compliance`, `pypi_fragility_mode`, `fsve_tm_volatility_cap` |
-| `pypi_checker.py` | Thread-safe cache; `FreshnessResult` dataclass; decay model; fragility flag |
-| `stages.py` | `StageSpec` dataclass; `CoverageReport` with `composite_testable_fraction`; `STAGE_SCHEMA_VERSION` |
-| `scanner.py` | `ScanResult` dataclass; loop invariant declared; parse error tracking; O(F·N) annotation |
-| `llm.py` | `LLMResult` dataclass; 6-path Machine's Eye coverage; speech act declared |
-| `magnify.py` | `MagnifyResult` dataclass; fragility gate; per-package failure tracking; manifest |
-| `amplify.py` | `AmplifyResult` dataclass; `--json-report` parsing; CAL/FA gates; FSVE tensor; manifest |
-| `cli.py` | Compliance flags; FSVE summary on amplify; exit code on blocked/failed run |
+| `config.py` | `frozen=True`; added `forge_cq`, `forge_uq`, `forge_council_tier`, `pde_scan_profile`, `pde_confidence_floor`, `pde_max_findings_per_check`, `json_output`, `manifest_dir` |
+| `cal_gate.py` | Returns `FindingsRegister`; per-FTT confidence; dedup cap; dict()/list() pattern detection |
+| `fa_gate.py` | Returns `FindingsRegister`; per-FTT confidence; private-exclusion declared in verdict; `falsification_test` on all findings |
+| `fsve_score.py` | `build_score_tensor()` factory (immutable at construction); `ev_weight_rationale`; `load_previous_ev(Path)` explicit path |
+| `manifest.py` | Accepts `ForgeAuditResult`; `.prev` rotation; `compliance_bypass_record` field |
+| `amplify.py` | `merge_gate_registers()` integration; `load_previous_ev` with explicit path; `_clean_code()` fix |
+| `magnify.py` | `freshness_score` surfaced; `ForgeAuditResult` to manifest |
+| `cli.py` | `frozen=True` config via `dataclasses.replace()`; `--json-output`; FORGE verdict display |
 
 ### Backwards Compatibility
 
-All v1.2 CLI invocations work unchanged. New flags are opt-in. Default `pypi_fragility_mode` is `CONDITIONAL` (matches v1.2 behaviour of allowing fragile packages through, but now declares the fragility in the manifest). To restore exact v1.2 behaviour for PyPI: `--pypi-fragility-mode PERMISSIVE`.
+All v1.3 CLI invocations work unchanged. The following are **breaking** at the Python API level only (not CLI):
+- `run_cal_gate()` and `run_fa_gate()` now return `FindingsRegister` (was `CalAuditResult`/`FaAuditResult`).
+- `write_manifest()` signature changed: `cal_audit` + `fa_audit` params replaced by `forge_result: ForgeAuditResult`.
+- `compute_score_tensor()` still works as a backwards-compatible alias for `build_score_tensor()`.
 
 ---
 
+## v1.3.0 — June 4, 2026 (preserved)
+CAL v0.3 · FA v4.0 · FSVE v4.3 · POLY-ENGINEER v2.2 applied.
+
 ## v1.2.0 — June 3, 2026 (preserved)
-
-Stage taxonomy, PyPI freshness check (binary), sandboxed test execution, dry-run, user confirmation.
-
-## v1.1.0 — Initial public release
-
-## v1.0.0 — Internal release
+Stage taxonomy, PyPI freshness gate, sandboxed amplify, dry-run.
