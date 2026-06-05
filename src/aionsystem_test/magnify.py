@@ -1,46 +1,24 @@
 """
-magnify.py — Discover and install missing testing packages.
+magnify.py — v1.4
 
-Version: 1.3.0
-Frameworks applied: CAL v0.3 · FA v4.0 · FSVE v4.3 · POLY-ENGINEER v2.2
-
-CAL changes from v1.2:
-  FTT-2 (Machine's Eye): LLM result is now a typed LLMResult. All paths
-    (success, failure, empty result) are handled explicitly.
-  FTT-ECI-01: no bare except; failure modes are typed and reported.
-  FTT-CAL-05: preconditions asserted at function entry.
-
-FA changes:
-  FTT-11: magnify() is COMMISSIVE — it commits to producing a MagnifyResult.
-    It does NOT commit to installing packages; that depends on user confirmation.
-  FTT-12 (Commitment Accountability): if installation fails for a package,
-    that failure is recorded in MagnifyResult.install_failures — not silently dropped.
-  FTT-13: IO-BOUND + USER-GATED. Termination bounded by: LLM timeout + PyPI
-    timeouts + user input (unbounded by design). Minsky certification: UNCERTIFIABLE
-    for the user-input path; FINITE for everything else.
-  FTT-14: callers receive MagnifyResult (typed), not console output.
-
-FSVE v4.3:
-  Fragility gate: packages with fragile PyPI results are handled per
-  config.pypi_fragility_mode:
-    STRICT      → these packages are blocked (not installed)
-    CONDITIONAL → packages are flagged in manifest with F_x elevated
-    PERMISSIVE  → packages pass through (legacy behaviour; logs warning)
-
-POLY-ENGINEER v2.2:
-  --cal-compliance: if set, the LLM-generated package list is cross-checked
-    against the CAL rulebase for known compliance-hostile packages.
-  Manifest written after every non-dry-run.
+FORGE v2.1 / PDE v0.5 findings resolved:
+  DT axis (D, U): freshness_score (continuous decay signal) was computed
+    but never surfaced. magnify now prints freshness scores alongside
+    the binary fresh/stale classification.
+  SA (manifest): write_manifest now receives ForgeAuditResult.
+  Config is frozen; no mutation post-construction.
 """
 
 import hashlib
 import json
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 from .config import Config
+from .forge_audit import merge_gate_registers
 from .llm import call_llm
 from .manifest import write_manifest
 from .pypi_checker import FreshnessResult, get_freshness
@@ -50,26 +28,19 @@ from .scanner import ScanResult, scan_test_dir
 SYSTEM_PROMPT = """You are an expert Python testing tool advisor.
 Given a summary of the current test suite, recommend PyPI packages to fill testing gaps.
 Prioritise packages from these high-impact stages (in order): FlagShip, Integrity, Security, Survivability, Cleanliness.
-If all stages are covered and the user allows broader search, suggest up to 3 additional well-maintained packages.
-Output ONLY a JSON array of exact PyPI package names, no commentary.
-Example: ["pytest-bdd", "hypothesis", "mutmut"]"""
+If all stages are covered and diamond hunt is enabled, suggest up to 3 additional well-maintained packages.
+Output ONLY a JSON array of exact PyPI package names, no commentary."""
 
 
 @dataclass
 class MagnifyResult:
-    """
-    Typed result from a magnify run.
-
-    FA praxis — abstraction_bargain: callers receive structured results,
-    not console strings. This enables programmatic downstream use.
-    """
-    recommended: list[str]
-    fresh: list[FreshnessResult]
-    fragile: list[FreshnessResult]
-    stale: list[FreshnessResult]
-    installed: list[str]
-    install_failures: list[str]
-    skipped_fragile: list[str]
+    recommended: list
+    fresh: list
+    fragile: list
+    stale: list
+    installed: list
+    install_failures: list
+    skipped_fragile: list
     llm_error: Optional[str]
     parse_error: Optional[str]
     dry_run: bool
@@ -85,91 +56,75 @@ def magnify(
     """
     Discover and install missing testing packages.
 
-    Precondition (CAL FTT-CAL-05):
-      test_dir is a non-empty string.
-      max_packages >= 1.
+    v1.4: freshness_score surfaced in output; manifest receives ForgeAuditResult.
 
-    Postcondition:
-      Returns a MagnifyResult. If dry_run=True, install fields are empty.
-
-    FA praxis:
-      speech_act: COMMISSIVE — commits to producing a MagnifyResult.
-      computability_class: IO-BOUND + USER-GATED (user confirmation unbounded).
-      abstraction_bargain: callers receive MagnifyResult, not subprocess output.
-        The price: they cannot observe the exact pip install output without
-        running pip themselves.
+    Precondition: test_dir non-empty, max_packages >= 1.
 
     Loop invariant — PACKAGE_PROCESSING_INVARIANT:
-      At the start of each candidate iteration, `fresh_results`, `fragile_results`,
-      and `stale_results` together contain exactly the freshness results for all
-      candidates processed so far. Invariant holds at entry (all empty) and at exit.
+      At start of each candidate iteration, fresh_results + fragile_results
+      + stale_results covers all candidates processed so far.
+      Holds at entry (all empty) and exit.
+
+    FA praxis:
+      speech_act: COMMISSIVE — commits to returning MagnifyResult.
+      computability_class: IO-BOUND + USER-GATED.
+      abstraction_bargain: callers receive MagnifyResult; subprocess and
+        network calls are hidden. The price: raw pip output not forwarded.
     """
-    assert test_dir, "test_dir must be non-empty"
-    assert max_packages >= 1, "max_packages must be >= 1"
+    assert test_dir and max_packages >= 1
 
     if config is None:
         config = Config.from_env()
 
-    print(f"🔍 Scanning test directory: {test_dir}")
+    print(f"🔍 Scanning: {test_dir}")
     scan: ScanResult = scan_test_dir(test_dir)
-    print(f"   {scan.file_count} test files | imports: {sorted(scan.recognized_imports)}")
+    print(f"   {scan.file_count} files | imports: {sorted(scan.recognized_imports)}")
     if scan.parse_errors > 0:
-        print(f"   ⚠️  {scan.parse_errors} files had parse errors (see scanner.py FTT-ECI-01)")
+        print(f"   ⚠️  {scan.parse_errors} parse error(s)")
 
-    # ── Build LLM prompt ───────────────────────────────────────────────────────
     report = scan.coverage_report
     missing_stages = [n for n, c in report.by_stage.items() if not c.covered]
     covered_stages = [n for n, c in report.by_stage.items() if c.covered]
 
     user_prompt = (
-        f"Current test imports: {sorted(scan.recognized_imports)}\n"
         f"Covered stages: {covered_stages or 'None'}\n"
         f"Missing stages: {missing_stages or 'None'}\n"
-        f"Recommend up to {max_packages} packages. Prioritise missing stages first.\n"
-        f"Diamond hunt enabled: {config.enable_diamond_hunt}\n"
-        f"Output ONLY a JSON array."
+        f"Recommend up to {max_packages} packages.\n"
+        f"Diamond hunt: {config.enable_diamond_hunt}\nOutput ONLY a JSON array."
     )
 
-    print("🤖 Querying LLM for recommendations...")
+    print("🤖 Querying LLM...")
     llm_result = call_llm(SYSTEM_PROMPT, user_prompt, config)
     if not llm_result.success:
-        print(f"❌ LLM error: {llm_result.error}")
         return MagnifyResult(
             recommended=[], fresh=[], fragile=[], stale=[],
             installed=[], install_failures=[], skipped_fragile=[],
             llm_error=llm_result.error, parse_error=None, dry_run=dry_run,
         )
 
-    # ── Parse LLM output ───────────────────────────────────────────────────────
     raw = llm_result.text or ""
     parse_error: Optional[str] = None
-    candidates: list[str] = []
+    candidates: list = []
     try:
         cleaned = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
         parsed = json.loads(cleaned)
-        if isinstance(parsed, list):
-            candidates = [p for p in parsed if isinstance(p, str) and p and len(p) < 100]
-        else:
-            parse_error = f"LLM returned non-list JSON: {type(parsed).__name__}"
+        candidates = [p for p in (parsed if isinstance(parsed, list) else []) if isinstance(p, str) and p and len(p) < 100]
     except json.JSONDecodeError as e:
-        parse_error = f"JSONDecodeError: {e}. Falling back to line extraction."
-        candidates = [line.strip("-* '\"").strip() for line in raw.splitlines() if line.strip()]
+        parse_error = f"JSONDecodeError: {e}"
+        candidates = [ln.strip("-* '\"").strip() for ln in raw.splitlines() if ln.strip()]
 
     candidates = candidates[:max_packages]
     if not candidates:
-        print("No packages recommended.")
         return MagnifyResult(
             recommended=[], fresh=[], fragile=[], stale=[],
             installed=[], install_failures=[], skipped_fragile=[],
-            llm_error=None, parse_error=parse_error or "No candidates extracted",
-            dry_run=dry_run,
+            llm_error=None, parse_error=parse_error or "No candidates", dry_run=dry_run,
         )
 
-    # ── Freshness gate with fragility handling ────────────────────────────────
-    # PACKAGE_PROCESSING_INVARIANT holds: fresh_results=[], fragile_results=[], stale_results=[]
-    fresh_results: list[FreshnessResult] = []
-    fragile_results: list[FreshnessResult] = []
-    stale_results: list[FreshnessResult] = []
+    # PACKAGE_PROCESSING_INVARIANT holds: fresh=[], fragile=[], stale=[]
+    fresh_results: list = []
+    fragile_results: list = []
+    stale_results: list = []
 
     for pkg in candidates:
         result = get_freshness(pkg, max_package_age_days=config.max_package_age_days,
@@ -180,97 +135,89 @@ def magnify(
             fresh_results.append(result)
         else:
             stale_results.append(result)
-        # PACKAGE_PROCESSING_INVARIANT holds: all three lists updated for this pkg
-
     # PACKAGE_PROCESSING_INVARIANT holds at exit
 
+    # DT finding fix: surface freshness_score (continuous), not just binary
+    if fresh_results:
+        print(f"✅ Fresh packages (with decay scores):")
+        for r in fresh_results:
+            print(f"   {r.package_name}: score={r.freshness_score:.2f}, age={r.age_days}d")
     if stale_results:
-        stale_names = [r.package_name for r in stale_results]
-        print(f"ℹ️  Stale (>{config.max_package_age_days}d): {stale_names}")
+        print(f"⏰ Stale (>{config.max_package_age_days}d): {[r.package_name for r in stale_results]}")
 
-    # ── Fragility mode gate (FSVE v4.3 F_x) ──────────────────────────────────
-    skipped_fragile: list[str] = []
-    to_install: list[FreshnessResult] = list(fresh_results)
+    skipped_fragile: list = []
+    to_install: list = list(fresh_results)
 
     if fragile_results:
         fragile_names = [r.package_name for r in fragile_results]
         if config.pypi_fragility_mode == "STRICT":
-            print(f"🔒 STRICT fragility mode: blocking {fragile_names} (PyPI unreachable)")
+            print(f"🔒 STRICT: blocking fragile packages {fragile_names}")
             skipped_fragile = fragile_names
         elif config.pypi_fragility_mode == "CONDITIONAL":
-            print(f"⚠️  CONDITIONAL fragility mode: {fragile_names} will install but F_x elevated in manifest")
+            print(f"⚠️  CONDITIONAL: {fragile_names} — F_x elevated in manifest")
             to_install.extend(fragile_results)
-        else:  # PERMISSIVE
-            print(f"⚠️  PERMISSIVE fragility mode (legacy): allowing {fragile_names} through")
+        else:
+            print(f"⚠️  PERMISSIVE: {fragile_names} allowed through")
             to_install.extend(fragile_results)
 
     if not to_install:
-        print("No packages to install after freshness gate.")
         return MagnifyResult(
-            recommended=candidates,
-            fresh=fresh_results, fragile=fragile_results, stale=stale_results,
-            installed=[], install_failures=[], skipped_fragile=skipped_fragile,
-            llm_error=None, parse_error=parse_error, dry_run=dry_run,
+            recommended=candidates, fresh=fresh_results, fragile=fragile_results,
+            stale=stale_results, installed=[], install_failures=[],
+            skipped_fragile=skipped_fragile, llm_error=None,
+            parse_error=parse_error, dry_run=dry_run,
         )
-
-    install_names = [r.package_name for r in to_install]
-    print(f"\n📦 Packages to install: {install_names}")
 
     if dry_run:
-        print("🔍 DRY RUN — no packages will be installed.")
+        print(f"🔍 DRY RUN — would install: {[r.package_name for r in to_install]}")
         return MagnifyResult(
-            recommended=candidates,
-            fresh=fresh_results, fragile=fragile_results, stale=stale_results,
-            installed=[], install_failures=[], skipped_fragile=skipped_fragile,
-            llm_error=None, parse_error=parse_error, dry_run=True,
+            recommended=candidates, fresh=fresh_results, fragile=fragile_results,
+            stale=stale_results, installed=[], install_failures=[],
+            skipped_fragile=skipped_fragile, llm_error=None,
+            parse_error=parse_error, dry_run=True,
         )
 
-    answer = input("Install these packages now? [y/N]: ").strip().lower()
+    answer = input(f"Install {[r.package_name for r in to_install]}? [y/N]: ").strip().lower()
     if answer != "y":
-        print("Installation cancelled.")
+        print("Cancelled.")
         return MagnifyResult(
-            recommended=candidates,
-            fresh=fresh_results, fragile=fragile_results, stale=stale_results,
-            installed=[], install_failures=[], skipped_fragile=skipped_fragile,
-            llm_error=None, parse_error=parse_error, dry_run=False,
+            recommended=candidates, fresh=fresh_results, fragile=fragile_results,
+            stale=stale_results, installed=[], install_failures=[],
+            skipped_fragile=skipped_fragile, llm_error=None,
+            parse_error=parse_error, dry_run=False,
         )
 
-    # ── Install with per-package failure tracking (FTT-12 Commitment Accountability) ──
-    installed: list[str] = []
-    install_failures: list[str] = []
-
-    for pkg_name in install_names:
-        print(f"📦 Installing {pkg_name}...")
+    installed: list = []
+    install_failures: list = []
+    for r in to_install:
         try:
-            subprocess.check_call(
-                [sys.executable, "-m", "pip", "install", pkg_name],
-                timeout=120,
-            )
-            installed.append(pkg_name)
-        except subprocess.CalledProcessError as e:
-            failure_msg = f"{pkg_name}: pip exited with code {e.returncode}"
-            install_failures.append(failure_msg)
-            print(f"❌ {failure_msg}")
-        except subprocess.TimeoutExpired:
-            failure_msg = f"{pkg_name}: install timed out after 120s"
-            install_failures.append(failure_msg)
-            print(f"❌ {failure_msg}")
+            subprocess.check_call([sys.executable, "-m", "pip", "install", r.package_name], timeout=120)
+            installed.append(r.package_name)
+        except Exception as e:
+            install_failures.append(f"{r.package_name}: {e}")
+            print(f"❌ {r.package_name}: {e}")
 
-    # ── Write manifest ────────────────────────────────────────────────────────
+    fragile_count = len(fragile_results)
     input_hash = hashlib.sha256(user_prompt.encode()).hexdigest()[:16]
+    forge_result = merge_gate_registers(
+        None, None,
+        forge_cq=config.forge_cq, forge_uq=config.forge_uq,
+        skip_compliance=True,
+        skip_reason="magnify does not run code compliance gates",
+        pde_scan_profile=config.pde_scan_profile,
+    )
     manifest = write_manifest(
         role="magnify",
         input_task_hash=input_hash,
+        forge_result=forge_result,
         smoke_test_issues=install_failures,
+        manifest_dir=config.manifest_dir,
         dry_run=False,
     )
 
-    print("✅ Magnify complete.")
     return MagnifyResult(
-        recommended=candidates,
-        fresh=fresh_results, fragile=fragile_results, stale=stale_results,
-        installed=installed, install_failures=install_failures,
-        skipped_fragile=skipped_fragile,
-        llm_error=None, parse_error=parse_error, dry_run=False,
-        manifest=manifest,
+        recommended=candidates, fresh=fresh_results, fragile=fragile_results,
+        stale=stale_results, installed=installed, install_failures=install_failures,
+        skipped_fragile=skipped_fragile, llm_error=None,
+        parse_error=parse_error, dry_run=False, manifest=manifest,
     )
