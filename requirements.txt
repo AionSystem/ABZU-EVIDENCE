@@ -1,0 +1,23 @@
+# FILE: /workspace/requirements.txt
+pytest
+hypothesis
+pytest-cov
+pytest-asyncio
+pytest-mock
+pytest-json-report
+pytest-timeout
+pytest-benchmark
+pytest-xdist
+responses
+freezegun
+mutmut
+deal
+atheris
+bandit
+chaostoolkit
+tox
+safety
+coverage[toml]
+pydantic
+rich
+syrupy
