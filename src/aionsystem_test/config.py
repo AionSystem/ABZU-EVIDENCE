@@ -1,68 +1,60 @@
 """
-config.py — Configuration dataclass for aionsystem-test v1.3
+config.py — Configuration dataclass for aionsystem-test v1.4
 
-CAL FTT-1 (Lovelace): All configuration parameters declared explicitly.
-  Knowledge: every env-var key, its type, and its default is stated here —
-  not inferred from usage at call sites.
-
-CAL FTT-6 (Contract): Config.from_env() postcondition:
-  all numeric fields satisfy their declared bounds (see assertions in body).
-
-FA praxis:
-  speech_act: DECLARATION
-  computability_class: FINITE — no loops, no recursion, pure dataclass construction
-  abstraction_bargain: Config is a value object. It does not execute side effects.
-    The bargain: callers trade runtime flexibility for a guaranteed-complete snapshot
-    of all settings at construction time. The price: env-vars are read once; later
-    changes to the environment are invisible.
+FORGE v2.1 / PDE v0.5 findings resolved:
+  - Config was mutable post-construction (cli.py mutated it directly).
+    Now frozen=True. CLI uses dataclasses.replace() for overrides.
+  - forge_cq, forge_uq, forge_council_tier added for FORGE v2.1 integration.
+  - pde_scan_profile, pde_confidence_floor, pde_max_findings_per_check added for PDE v0.5.
+  - json_output flag added for CI/CD structured stdout (PDE Domain 9 Shortcomings fix).
+  - manifest_dir made explicit (T_m path resolution fix — amplify no longer
+    guesses cwd for previous manifest location).
 """
 
 import os
 from dataclasses import dataclass
 from typing import Literal, Optional
 
-
 CalTier = Literal["SOVEREIGN", "HIGH", "MEDIUM", "LOW"]
 FaTier = Literal["SOVEREIGN", "HIGH", "MEDIUM", "LOW"]
 FragilityMode = Literal["STRICT", "CONDITIONAL", "PERMISSIVE"]
+ForgeCouncilTier = Literal["CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"]
 
 
-@dataclass
+@dataclass(frozen=True)
 class Config:
-    # ── LLM connection ────────────────────────────────────────────────────────
+    # LLM
     llm_url: str = "http://localhost:11434/v1/chat/completions"
     llm_model: str = "qwen2.5-coder:7b"
     llm_api_key: Optional[str] = None
-
-    # ── Amplify calibration ───────────────────────────────────────────────────
+    # Amplify
     max_retries: int = 3
     pass_threshold: float = 0.95
-
-    # ── PyPI freshness gate ───────────────────────────────────────────────────
+    # PyPI
     max_package_age_days: int = 365
     pypi_cache_ttl: int = 86400
-
-    # ── Diamond hunt ─────────────────────────────────────────────────────────
     enable_diamond_hunt: bool = True
-
-    # ── Compliance gates (POLY-ENGINEER v2.2 §2) ─────────────────────────────
-    cal_compliance: bool = False          # --cal-compliance flag
-    fa_compliance: bool = False           # --fa-compliance flag
+    # POLY-ENGINEER v2.2
+    cal_compliance: bool = False
+    fa_compliance: bool = False
     cal_tier: CalTier = "HIGH"
     fa_tier: FaTier = "HIGH"
-    skip_compliance: bool = False         # --skip-compliance flag (logs warning)
-    dry_run_compliance: bool = False      # --dry-run-compliance flag
-
-    # ── FSVE v4.3 fragility gate ──────────────────────────────────────────────
-    # STRICT: if PyPI is unreachable, block all package installs
-    # CONDITIONAL: allow installs but mark ScoreTensor fragility F_x = 1.0
-    # PERMISSIVE: allow installs, log warning only (legacy v1.2 behaviour)
+    skip_compliance: bool = False
+    dry_run_compliance: bool = False
+    # FSVE v4.3
     pypi_fragility_mode: FragilityMode = "CONDITIONAL"
-
-    # ── FSVE temporal momentum ────────────────────────────────────────────────
-    # Maximum EV delta permitted between consecutive amplify runs before
-    # FMIA-G17 (Volatility Inhibition) fires.
     fsve_tm_volatility_cap: float = 0.20
+    # FORGE v2.1
+    forge_council_tier: ForgeCouncilTier = "STANDARD"
+    forge_cq: float = 0.10   # Consequence Severity: 0.0=low, 1.0=catastrophic
+    forge_uq: Optional[float] = None  # Uncertainty Quantification; None=not scored
+    # PDE v0.5
+    pde_scan_profile: Literal["QUICK", "FULL", "DEEP"] = "FULL"
+    pde_confidence_floor: float = 0.65
+    pde_max_findings_per_check: int = 10
+    # Output
+    json_output: bool = False
+    manifest_dir: str = "."
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -83,10 +75,17 @@ class Config:
             dry_run_compliance=os.getenv("AIONSYSTEM_DRY_RUN_COMPLIANCE", "false").lower() == "true",
             pypi_fragility_mode=os.getenv("AIONSYSTEM_PYPI_FRAGILITY_MODE", cls.pypi_fragility_mode),  # type: ignore[arg-type]
             fsve_tm_volatility_cap=float(os.getenv("AIONSYSTEM_FSVE_TM_VOLATILITY_CAP", str(cls.fsve_tm_volatility_cap))),
+            forge_cq=float(os.getenv("AIONSYSTEM_FORGE_CQ", str(cls.forge_cq))),
+            pde_scan_profile=os.getenv("AIONSYSTEM_PDE_SCAN_PROFILE", cls.pde_scan_profile),   # type: ignore[arg-type]
+            pde_confidence_floor=float(os.getenv("AIONSYSTEM_PDE_CONFIDENCE_FLOOR", str(cls.pde_confidence_floor))),
+            pde_max_findings_per_check=int(os.getenv("AIONSYSTEM_PDE_MAX_FINDINGS", str(cls.pde_max_findings_per_check))),
+            json_output=os.getenv("AIONSYSTEM_JSON_OUTPUT", "false").lower() == "true",
+            manifest_dir=os.getenv("AIONSYSTEM_MANIFEST_DIR", cls.manifest_dir),
         )
-        # CAL FTT-6 postcondition assertions
-        assert 0.0 < cfg.pass_threshold <= 1.0, "pass_threshold must be in (0, 1]"
-        assert cfg.max_retries >= 1, "max_retries must be >= 1"
-        assert cfg.max_package_age_days > 0, "max_package_age_days must be positive"
-        assert 0.0 < cfg.fsve_tm_volatility_cap <= 1.0, "volatility_cap must be in (0, 1]"
+        assert 0.0 < cfg.pass_threshold <= 1.0
+        assert cfg.max_retries >= 1
+        assert cfg.max_package_age_days > 0
+        assert 0.0 < cfg.fsve_tm_volatility_cap <= 1.0
+        assert 0.0 <= cfg.forge_cq <= 1.0
+        assert 0.0 <= cfg.pde_confidence_floor <= 1.0
         return cfg
