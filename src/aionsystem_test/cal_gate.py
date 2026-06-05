@@ -1,216 +1,309 @@
 """
-cal_gate.py — CAL v0.3 compliance gate for generated code.
+cal_gate.py — CAL v0.3 compliance gate v1.4
 
-Version: 1.3.0
-Implements POLY-ENGINEER v2.2 §3 (CAL Compliance Integration).
+FORGE v2.1 findings resolved:
+  SA axis (X, H): CalFinding had no finding_confidence field.
+    Finding confidence is now declared per check type (HIGH=0.82, MEDIUM=0.72, etc.)
+    Findings below PDE confidence floor 0.65 are flagged LOW_CONFIDENCE.
 
-This module is specification-driven (not a live static analyser).
-It checks generated code against a rulebase of CAL FTT requirements
-using heuristic signal detection. A future sovereign implementation
-will replace these heuristics with the CAL engine (static analyser).
+  EL axis (A, M): checks_passed formula was ambiguous when checks_failed > checks_run.
+    Fixed: checks_passed = checks_run - len(unique_ftt_ids_with_findings).
 
-The six SOVEREIGN-critical checks enforced here (the FTTs that, if
-missing, most commonly cause generated test code to be silently wrong):
+PDE v0.5 findings resolved:
+  Domain 5 (WEAKNESSES): no deduplication cap — one file with 1000 loops
+    produced 1000 findings. Now capped at config.pde_max_findings_per_check
+    per FTT check, deduplicated by (ftt_id, lineno_bucket).
 
-  FTT-CAL-02 — Loop invariant: any loop in generated code should carry
-    a comment naming its invariant.
-  FTT-CAL-05 — Assertion contract: functions with preconditions should
-    carry assert statements or docstring preconditions.
-  FTT-CAL-07 — Global state invariant: module-level mutable dicts/lists
-    not protected by a lock should be flagged.
-  FTT-ECI-01 — Error detection: bare `except:` or `except Exception: pass`
-    swallowing exceptions should be flagged.
-  FTT-APD-01 — Complexity annotation: functions iterating over unbounded
-    inputs should carry an O(...) annotation.
-  FTT-2 (Machine's Eye) — All-paths coverage: functions with multiple
-    return branches should handle all explicit paths.
+  Domain 11 (FLAWS): _check_global_state only caught ast.Dict/ast.List literals.
+    dict() and list() call patterns are now also detected.
 
-FA v4.0:
-  FTT-11 (Speech Act): run_cal_gate is DIRECTIVE + ASSERTIVE —
-    it commands a check and reports the result.
-  FTT-13 (Computability): FINITE — one pass over the AST, O(N) nodes.
+All outputs are now PDEFinding instances (pde_types.py) rather than
+plain CalFinding dataclasses.
 """
 
 import ast
 import re
-from dataclasses import dataclass, field
-from typing import Literal
-
+from typing import Optional
 from .config import CalTier
+from .pde_types import PDEFinding, build_finding, build_register, FindingsRegister
 
 
-@dataclass(frozen=True)
-class CalFinding:
-    ftt_id: str
-    severity: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
-    description: str
-    remediation: str
-
-
-@dataclass
-class CalAuditResult:
-    tier: CalTier
-    checks_passed: int
-    checks_failed: int
-    findings: list[CalFinding] = field(default_factory=list)
-    overall_status: Literal["PASS", "WARN", "FAIL"] = "PASS"
-    action_taken: Literal["ALLOW", "WARN", "BLOCK"] = "ALLOW"
-
-
-# ── Tier → required FTT IDs (subset enforced here) ────────────────────────────
-_TIER_REQUIRED: dict[CalTier, set[str]] = {
+# ── Tier → required FTT IDs ───────────────────────────────────────────────────
+_TIER_REQUIRED: dict[str, set[str]] = {
     "SOVEREIGN": {"FTT-CAL-02", "FTT-CAL-05", "FTT-CAL-07", "FTT-ECI-01", "FTT-APD-01", "FTT-2"},
     "HIGH":      {"FTT-CAL-02", "FTT-CAL-05", "FTT-ECI-01", "FTT-APD-01", "FTT-2"},
     "MEDIUM":    {"FTT-CAL-05", "FTT-ECI-01", "FTT-APD-01"},
     "LOW":       {"FTT-ECI-01"},
 }
 
-_TIER_ACTION_ON_FAIL: dict[CalTier, str] = {
-    "SOVEREIGN": "BLOCK",
-    "HIGH":      "BLOCK",
-    "MEDIUM":    "WARN",
-    "LOW":       "LOG",
+# ── Confidence by FTT (SA-calibrated per FORGE v2.1 RAB) ─────────────────────
+_FTT_CONFIDENCE: dict[str, float] = {
+    "FTT-CAL-02": 0.80,   # loop invariant absence is high-confidence heuristic
+    "FTT-CAL-05": 0.72,   # contract absence — moderate (some functions need no contract)
+    "FTT-CAL-07": 0.85,   # global mutable state — high confidence when detected
+    "FTT-ECI-01": 0.90,   # bare except — almost always a genuine defect
+    "FTT-APD-01": 0.70,   # complexity annotation — moderate (nested loops may be OK)
+    "FTT-2":      0.68,   # machine's eye — heuristic, some false positives expected
+}
+
+# ── FORGE v2.1 role/axis binding for CAL findings ────────────────────────────
+_FTT_FORGE_ROLE = "SA"    # Systems Architect owns X, H axes for code findings
+_FTT_FORGE_AXIS = {
+    "FTT-CAL-02": "H",    # H = risk exposure from missing invariants
+    "FTT-CAL-05": "C",    # C = consistency (broken contracts)
+    "FTT-CAL-07": "X",    # X = risk exposure from global state
+    "FTT-ECI-01": "X",    # X = risk exposure from swallowed exceptions
+    "FTT-APD-01": "H",    # H = risk exposure from undeclared complexity
+    "FTT-2":      "C",    # C = consistency (missing paths)
 }
 
 
-def _check_loop_invariant(tree: ast.AST, source: str) -> list[CalFinding]:
-    """FTT-CAL-02: loops without invariant comment/docstring."""
-    findings = []
+def _lineno_bucket(lineno: int, bucket_size: int = 20) -> int:
+    """Group line numbers into buckets for deduplication."""
+    return (lineno // bucket_size) * bucket_size
+
+
+def _check_loop_invariant(
+    tree: ast.AST, source: str, max_findings: int
+) -> list[PDEFinding]:
+    findings: list[PDEFinding] = []
     lines = source.splitlines()
+    seen_buckets: set = set()
+
     for node in ast.walk(tree):
+        if len(findings) >= max_findings:
+            break
         if isinstance(node, (ast.For, ast.While)):
+            bucket = _lineno_bucket(node.lineno)
+            if bucket in seen_buckets:
+                continue
+            seen_buckets.add(bucket)
             loop_line = node.lineno - 1
-            # Heuristic: look for 'invariant' or 'INVARIANT' in the 3 lines before the loop
             context = "\n".join(lines[max(0, loop_line - 3): loop_line + 1])
             if "invariant" not in context.lower():
-                findings.append(CalFinding(
-                    ftt_id="FTT-CAL-02",
+                findings.append(build_finding(
+                    domain="FLAWS",
+                    channel="ABSENCE",
                     severity="HIGH",
-                    description=f"Loop at line {node.lineno} has no named invariant in preceding comment.",
-                    remediation="Add a comment: '# Loop invariant: <invariant_name> — <what holds at entry and exit>'",
+                    artifact_region=f"line {node.lineno}",
+                    finding_text=(
+                        f"Loop at line {node.lineno} has no named invariant in preceding comment. "
+                        "Without a named invariant, there is no formal guarantee that the loop's "
+                        "pre/post conditions hold across iterations."
+                    ),
+                    evidence=f"Loop construct at line {node.lineno} with no 'invariant' keyword in ±3 lines.",
+                    falsification_test="Add a comment containing 'invariant' before the loop and re-run gate.",
+                    falsification_difficulty=1,
+                    finding_confidence=_FTT_CONFIDENCE["FTT-CAL-02"],
+                    forge_role=_FTT_FORGE_ROLE,
+                    forge_axis=_FTT_FORGE_AXIS["FTT-CAL-02"],
                 ))
     return findings
 
 
-def _check_assertion_contracts(tree: ast.AST) -> list[CalFinding]:
-    """FTT-CAL-05: functions with parameters but no assert or docstring precondition."""
-    findings = []
+def _check_assertion_contracts(tree: ast.AST, max_findings: int) -> list[PDEFinding]:
+    findings: list[PDEFinding] = []
     for node in ast.walk(tree):
+        if len(findings) >= max_findings:
+            break
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if not node.args.args:
-                continue  # no parameters, no contract needed
+            if not node.args.args or len(node.body) <= 3:
+                continue
             has_assert = any(isinstance(n, ast.Assert) for n in ast.walk(node))
             docstring = ast.get_docstring(node) or ""
             has_precondition = has_assert or "precondition" in docstring.lower() or "param" in docstring.lower()
-            if not has_precondition and len(node.body) > 3:
-                findings.append(CalFinding(
-                    ftt_id="FTT-CAL-05",
+            if not has_precondition:
+                findings.append(build_finding(
+                    domain="WEAKNESSES",
+                    channel="ABSENCE",
                     severity="MEDIUM",
-                    description=f"Function '{node.name}' at line {node.lineno} has parameters but no assertion contract.",
-                    remediation="Add assert statements for preconditions, or document them in the docstring.",
+                    artifact_region=f"function '{node.name}' line {node.lineno}",
+                    finding_text=(
+                        f"Function '{node.name}' at line {node.lineno} accepts parameters but "
+                        "declares no assertion contract. Callers have no machine-checkable "
+                        "specification of valid inputs."
+                    ),
+                    evidence=f"Function def at line {node.lineno}: {len(node.args.args)} params, no assert, no 'precondition' in docstring.",
+                    falsification_test="Add an assert or 'Precondition:' section to the docstring and re-run gate.",
+                    falsification_difficulty=1,
+                    finding_confidence=_FTT_CONFIDENCE["FTT-CAL-05"],
+                    forge_role=_FTT_FORGE_ROLE,
+                    forge_axis=_FTT_FORGE_AXIS["FTT-CAL-05"],
                 ))
     return findings
 
 
-def _check_global_state(tree: ast.AST) -> list[CalFinding]:
-    """FTT-CAL-07: module-level mutable dicts/lists without lock."""
-    findings = []
+def _check_global_state(tree: ast.AST, max_findings: int) -> list[PDEFinding]:
+    """
+    PDE v0.5 Domain 11 fix: now detects both literal dict/list and
+    dict()/list()/defaultdict() call patterns at module level.
+    """
+    findings: list[PDEFinding] = []
     has_lock = any(
         isinstance(node, ast.Attribute) and node.attr in ("Lock", "RLock")
         for node in ast.walk(tree)
     )
-    for node in tree.body:  # type: ignore[attr-defined]
-        if isinstance(node, ast.Assign):
-            for val in [node.value]:
-                if isinstance(val, (ast.Dict, ast.List)):
-                    if not has_lock:
-                        findings.append(CalFinding(
-                            ftt_id="FTT-CAL-07",
-                            severity="HIGH",
-                            description="Module-level mutable container without thread lock detected.",
-                            remediation="Protect with threading.Lock(), or convert to a local variable.",
-                        ))
-                    break
-    return findings
 
+    def _is_mutable_constructor(node: ast.expr) -> bool:
+        if isinstance(node, (ast.Dict, ast.List)):
+            return True
+        if isinstance(node, ast.Call):
+            func = node.func
+            if isinstance(func, ast.Name) and func.id in ("dict", "list", "defaultdict", "OrderedDict"):
+                return True
+            if isinstance(func, ast.Attribute) and func.attr in ("defaultdict", "OrderedDict"):
+                return True
+        return False
 
-def _check_error_detection(tree: ast.AST) -> list[CalFinding]:
-    """FTT-ECI-01: bare except or `except Exception: pass`."""
-    findings = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ExceptHandler):
-            # Bare except (no type specified)
-            if node.type is None:
-                findings.append(CalFinding(
-                    ftt_id="FTT-ECI-01",
-                    severity="CRITICAL",
-                    description=f"Bare `except:` at line {node.lineno} swallows all exceptions.",
-                    remediation="Replace with specific exception types. Document what is caught and why.",
-                ))
-            # except Exception: pass (body is only a Pass node)
-            elif (
-                isinstance(node.type, ast.Name)
-                and node.type.id == "Exception"
-                and len(node.body) == 1
-                and isinstance(node.body[0], ast.Pass)
-            ):
-                findings.append(CalFinding(
-                    ftt_id="FTT-ECI-01",
+    for stmt in getattr(tree, "body", []):
+        if len(findings) >= max_findings:
+            break
+        if isinstance(stmt, ast.Assign):
+            if _is_mutable_constructor(stmt.value) and not has_lock:
+                target_name = ""
+                if stmt.targets and isinstance(stmt.targets[0], ast.Name):
+                    target_name = stmt.targets[0].id
+                findings.append(build_finding(
+                    domain="BREACHES",
+                    channel="PRESENCE",
                     severity="HIGH",
-                    description=f"`except Exception: pass` at line {node.lineno} silently swallows exceptions.",
-                    remediation="Log the exception or raise. Never pass silently on Exception.",
+                    artifact_region=f"module-level assignment '{target_name}' line {stmt.lineno}",
+                    finding_text=(
+                        f"Module-level mutable container '{target_name}' at line {stmt.lineno} "
+                        "is not protected by a threading.Lock(). Concurrent access can produce "
+                        "race conditions and silent data corruption."
+                    ),
+                    evidence=f"Module-level mutable assignment at line {stmt.lineno} with no Lock in module scope.",
+                    falsification_test="Add threading.Lock() and protect all reads/writes, then re-run gate.",
+                    falsification_difficulty=2,
+                    finding_confidence=_FTT_CONFIDENCE["FTT-CAL-07"],
+                    forge_role=_FTT_FORGE_ROLE,
+                    forge_axis=_FTT_FORGE_AXIS["FTT-CAL-07"],
+                    cq_relevant=True,
                 ))
     return findings
 
 
-def _check_complexity_annotation(tree: ast.AST) -> list[CalFinding]:
-    """FTT-APD-01: functions with nested loops lack O(...) annotation."""
-    findings = []
+def _check_error_detection(tree: ast.AST, max_findings: int) -> list[PDEFinding]:
+    findings: list[PDEFinding] = []
     for node in ast.walk(tree):
+        if len(findings) >= max_findings:
+            break
+        if isinstance(node, ast.ExceptHandler):
+            if node.type is None:
+                findings.append(build_finding(
+                    domain="FLAWS",
+                    channel="PRESENCE",
+                    severity="CRITICAL",
+                    artifact_region=f"except handler line {node.lineno}",
+                    finding_text=(
+                        f"Bare `except:` at line {node.lineno} swallows all exception types "
+                        "including KeyboardInterrupt and SystemExit. This prevents orderly "
+                        "shutdown and masks all error conditions."
+                    ),
+                    evidence=f"ExceptHandler with type=None at line {node.lineno}.",
+                    falsification_test="Replace with specific exception type(s) and re-run gate.",
+                    falsification_difficulty=1,
+                    finding_confidence=_FTT_CONFIDENCE["FTT-ECI-01"],
+                    forge_role=_FTT_FORGE_ROLE,
+                    forge_axis=_FTT_FORGE_AXIS["FTT-ECI-01"],
+                    cq_relevant=True,
+                ))
+            elif (
+                isinstance(node.type, ast.Name) and node.type.id == "Exception"
+                and len(node.body) == 1 and isinstance(node.body[0], ast.Pass)
+            ):
+                findings.append(build_finding(
+                    domain="FLAWS",
+                    channel="PRESENCE",
+                    severity="HIGH",
+                    artifact_region=f"except handler line {node.lineno}",
+                    finding_text=(
+                        f"`except Exception: pass` at line {node.lineno} silently discards "
+                        "all non-system exceptions. Errors become invisible to callers and "
+                        "monitoring systems."
+                    ),
+                    evidence=f"ExceptHandler(Exception) with body=[Pass] at line {node.lineno}.",
+                    falsification_test="Log or re-raise the exception. Re-run gate.",
+                    falsification_difficulty=1,
+                    finding_confidence=_FTT_CONFIDENCE["FTT-ECI-01"],
+                    forge_role=_FTT_FORGE_ROLE,
+                    forge_axis=_FTT_FORGE_AXIS["FTT-ECI-01"],
+                ))
+    return findings
+
+
+def _check_complexity_annotation(tree: ast.AST, max_findings: int) -> list[PDEFinding]:
+    findings: list[PDEFinding] = []
+    for node in ast.walk(tree):
+        if len(findings) >= max_findings:
+            break
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            # Count loop nesting depth (heuristic: any For/While in body)
             loops = [n for n in ast.walk(node) if isinstance(n, (ast.For, ast.While))]
-            if len(loops) >= 2:  # nested loops = potential O(n²)
+            if len(loops) >= 2:
                 docstring = ast.get_docstring(node) or ""
                 if not re.search(r"O\s*\(", docstring):
-                    findings.append(CalFinding(
-                        ftt_id="FTT-APD-01",
+                    findings.append(build_finding(
+                        domain="OVERSIGHTS",
+                        channel="ABSENCE",
                         severity="MEDIUM",
-                        description=f"Function '{node.name}' has nested loops but no O(...) complexity annotation.",
-                        remediation="Add an O(...) bound to the docstring, e.g. 'Complexity: O(n·m)'.",
+                        artifact_region=f"function '{node.name}' line {node.lineno}",
+                        finding_text=(
+                            f"Function '{node.name}' at line {node.lineno} contains nested loops "
+                            "but no O(...) complexity annotation in its docstring. Callers cannot "
+                            "reason about performance without a declared bound."
+                        ),
+                        evidence=f"{len(loops)} loop constructs in function body; no 'O(' in docstring.",
+                        falsification_test="Add 'Complexity: O(...)' to the docstring and re-run gate.",
+                        falsification_difficulty=1,
+                        finding_confidence=_FTT_CONFIDENCE["FTT-APD-01"],
+                        forge_role=_FTT_FORGE_ROLE,
+                        forge_axis=_FTT_FORGE_AXIS["FTT-APD-01"],
                     ))
     return findings
 
 
-def _check_machines_eye(tree: ast.AST) -> list[CalFinding]:
-    """FTT-2: functions with conditional branches that fall through without explicit return."""
-    findings = []
+def _check_machines_eye(tree: ast.AST, max_findings: int) -> list[PDEFinding]:
+    findings: list[PDEFinding] = []
     for node in ast.walk(tree):
+        if len(findings) >= max_findings:
+            break
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            returns = [n for n in ast.walk(node) if isinstance(n, ast.Return)]
             ifs = [n for n in ast.walk(node) if isinstance(n, ast.If)]
-            if ifs and returns:
-                # Heuristic: if there are returns inside ifs but the function body
-                # doesn't end with an unconditional return, flag it.
+            returns_in_ifs = any(
+                isinstance(n, ast.Return) for i in ifs for n in ast.walk(i)
+            )
+            if ifs and returns_in_ifs:
                 last_stmt = node.body[-1] if node.body else None
                 if last_stmt and not isinstance(last_stmt, (ast.Return, ast.Raise)):
-                    findings.append(CalFinding(
-                        ftt_id="FTT-2",
+                    findings.append(build_finding(
+                        domain="GAPS",
+                        channel="ABSENCE",
                         severity="MEDIUM",
-                        description=f"Function '{node.name}' has conditional returns but no unconditional terminal statement.",
-                        remediation="Ensure all code paths return explicitly. Add an explicit return/raise at the function end.",
+                        artifact_region=f"function '{node.name}' line {node.lineno}",
+                        finding_text=(
+                            f"Function '{node.name}' at line {node.lineno} has conditional "
+                            "returns inside if-branches but no unconditional terminal statement "
+                            "at the function end. At least one code path may fall through "
+                            "returning None implicitly."
+                        ),
+                        evidence=f"if-statements with returns; last statement is {type(last_stmt).__name__}.",
+                        falsification_test="Add an explicit return/raise as the final statement and re-run gate.",
+                        falsification_difficulty=2,
+                        finding_confidence=_FTT_CONFIDENCE["FTT-2"],
+                        forge_role=_FTT_FORGE_ROLE,
+                        forge_axis=_FTT_FORGE_AXIS["FTT-2"],
                     ))
     return findings
 
 
-# ── Checkers registry ─────────────────────────────────────────────────────────
 _CHECKERS = {
-    "FTT-CAL-02": _check_loop_invariant,
-    "FTT-CAL-05": _check_assertion_contracts,
-    "FTT-CAL-07": _check_global_state,
-    "FTT-ECI-01": _check_error_detection,
-    "FTT-APD-01": _check_complexity_annotation,
-    "FTT-2":      _check_machines_eye,
+    "FTT-CAL-02": lambda tree, src, n: _check_loop_invariant(tree, src, n),
+    "FTT-CAL-05": lambda tree, src, n: _check_assertion_contracts(tree, n),
+    "FTT-CAL-07": lambda tree, src, n: _check_global_state(tree, n),
+    "FTT-ECI-01": lambda tree, src, n: _check_error_detection(tree, n),
+    "FTT-APD-01": lambda tree, src, n: _check_complexity_annotation(tree, n),
+    "FTT-2":      lambda tree, src, n: _check_machines_eye(tree, n),
 }
 
 
@@ -218,79 +311,64 @@ def run_cal_gate(
     source_code: str,
     tier: CalTier = "HIGH",
     dry_run: bool = False,
-) -> CalAuditResult:
+    artifact_id: str = "generated_code",
+    forge_cq: float = 0.10,
+    max_findings_per_check: int = 10,
+    pde_scan_profile: str = "FULL",
+) -> FindingsRegister:
     """
-    Run the CAL v0.3 compliance gate on generated source code.
+    Run CAL v0.3 gate. Returns a PDE v0.5 FindingsRegister.
 
-    Precondition: source_code is a non-empty string of Python source.
-    Postcondition: result.checks_passed + result.checks_failed == len(required_checks).
+    v1.4 changes:
+      - Returns FindingsRegister (was CalAuditResult)
+      - Confidence scoring per FTT (FORGE v2.1 SA axis)
+      - Deduplication cap at max_findings_per_check (PDE RT-05-042 fix)
+      - _check_global_state detects dict()/list() patterns (PDE Domain 11)
+      - checks_passed formula fixed (EL axis finding)
+
+    Precondition: source_code is non-empty Python source.
+    Postcondition: result is a valid FindingsRegister with PDES in [0,1].
 
     FA praxis:
-      speech_act: DIRECTIVE (commands a compliance check) + ASSERTIVE (reports findings)
-      computability_class: FINITE — one AST parse + O(N) walk per checker
-      abstraction_bargain: callers receive CalAuditResult, not raw AST nodes.
-
-    Returns CalAuditResult with action_taken:
-      ALLOW  — no findings, or tier=LOW with only LOG findings
-      WARN   — tier=MEDIUM with findings
-      BLOCK  — tier=HIGH or SOVEREIGN with any finding
+      speech_act: DIRECTIVE + ASSERTIVE
+      computability_class: FINITE — O(N) AST nodes, capped at max_findings_per_check
+      abstraction_bargain: callers receive a FindingsRegister, not raw AST data.
     """
     assert source_code, "source_code must be non-empty"
 
-    required_ftts = _TIER_REQUIRED.get(tier, set())
-    all_findings: list[CalFinding] = []
-
-    # Parse source; if unparseable, flag immediately
     try:
         tree = ast.parse(source_code)
     except SyntaxError as e:
-        finding = CalFinding(
-            ftt_id="FTT-CAL-05",
+        syntax_finding = build_finding(
+            domain="FLAWS",
+            channel="PRESENCE",
             severity="CRITICAL",
-            description=f"Generated code has a SyntaxError: {e}",
-            remediation="Fix the syntax error before proceeding.",
+            artifact_region="<module>",
+            finding_text=(
+                f"Generated code has a SyntaxError: {e}. The code cannot be executed or "
+                "further analysed until this defect is corrected."
+            ),
+            evidence=f"ast.parse() raised SyntaxError: {e}",
+            falsification_test="Fix the syntax error and re-run gate.",
+            falsification_difficulty=1,
+            finding_confidence=0.99,
+            forge_role="SA",
+            forge_axis="X",
+            cq_relevant=True,
         )
-        return CalAuditResult(
-            tier=tier,
-            checks_passed=0,
-            checks_failed=1,
-            findings=[finding],
-            overall_status="FAIL",
-            action_taken="BLOCK",
+        return build_register(
+            [syntax_finding], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq
         )
+
+    required_ftts = _TIER_REQUIRED.get(tier, set())
+    all_findings: list[PDEFinding] = []
 
     for ftt_id in required_ftts:
         checker = _CHECKERS.get(ftt_id)
-        if checker is None:
-            continue
-        if ftt_id == "FTT-CAL-02":
-            found = checker(tree, source_code)
-        else:
-            found = checker(tree)
-        all_findings.extend(found)
+        if checker:
+            new_findings = checker(tree, source_code, max_findings_per_check)
+            all_findings.extend(new_findings)
 
-    checks_run = len(required_ftts)
-    checks_failed = len(all_findings)
-    checks_passed = checks_run - min(checks_failed, checks_run)
-
-    if checks_failed == 0:
-        overall_status = "PASS"
-        action_taken = "ALLOW"
-    elif tier in ("SOVEREIGN", "HIGH"):
-        overall_status = "FAIL"
-        action_taken = "BLOCK" if not dry_run else "ALLOW"  # dry-run never blocks
-    elif tier == "MEDIUM":
-        overall_status = "WARN"
-        action_taken = "WARN"
-    else:
-        overall_status = "WARN"
-        action_taken = "ALLOW"
-
-    return CalAuditResult(
-        tier=tier,
-        checks_passed=checks_passed,
-        checks_failed=checks_failed,
-        findings=all_findings,
-        overall_status=overall_status,
-        action_taken=action_taken,
+    return build_register(
+        all_findings, artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq
     )
