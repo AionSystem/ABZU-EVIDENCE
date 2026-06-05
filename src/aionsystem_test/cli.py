@@ -1,21 +1,21 @@
 """
-cli.py — Command-line interface for aionsystem-test v1.3.
+cli.py — v1.4
 
-Version: 1.3.0
-New flags (POLY-ENGINEER v2.2):
-  --cal-compliance, --fa-compliance, --cal-tier, --fa-tier
-  --skip-compliance, --dry-run-compliance
-  --pypi-fragility-mode (STRICT / CONDITIONAL / PERMISSIVE)
+FORGE v2.1 / PDE v0.5 findings resolved:
+  DT axis (D, U — PDE Domain 9 Shortcomings): no structured machine-readable
+    summary on stdout for CI/CD. Now: --json-output flag writes AmplifyResult
+    / MagnifyResult as JSON to stdout. exit code remains 0/1.
 
-FA praxis for main():
-  speech_act: DIRECTIVE — parses args and delegates to magnify/amplify.
-  computability_class: FINITE — argument parsing is O(1).
-  abstraction_bargain: callers (the shell) receive an exit code.
-    The price: the structured AmplifyResult / MagnifyResult is not
-    forwarded to the shell — use Python API for programmatic access.
+  CL / Config (Domain 11 FLAWS): Config was mutable; cli.py mutated it directly.
+    Now uses dataclasses.replace() to produce override instances.
+
+  FORGE v2.1 council verdict displayed on amplify runs.
+  PDES score displayed in ForgeAuditResult summary.
 """
 
 import argparse
+import dataclasses
+import json
 import sys
 
 from .amplify import amplify
@@ -23,88 +23,140 @@ from .config import Config
 from .magnify import magnify
 
 
+def _print_forge_summary(forge_result) -> None:
+    if forge_result is None:
+        return
+    r = forge_result
+    print(f"\n🔨 FORGE v2.1 DCG: {r.dcg_status} | CGP: {r.cgp_action} | Action: {r.action_taken}")
+    print(f"   EV_proxy={r.ev_proxy:.3f} vs Cq-threshold={r.cq_adjusted_threshold:.3f}")
+    mr = r.merged_register
+    print(f"   PDES={mr.pdes:.3f} | Cert={mr.certification} | "
+          f"C={mr.findings_by_severity['CRITICAL']} H={mr.findings_by_severity['HIGH']} "
+          f"M={mr.findings_by_severity['MEDIUM']} L={mr.findings_by_severity['LOW']}")
+    if r.inter_domain_findings:
+        print(f"   ⚠️  {len(r.inter_domain_findings)} inter-domain finding(s)")
+    if r.skip_compliance_audit_trail:
+        print(f"   📋 Compliance bypass recorded in manifest.")
+
+
+def _to_json_safe(obj) -> dict:
+    """Recursively convert result objects to JSON-safe dicts."""
+    if obj is None:
+        return {}
+    if isinstance(obj, (str, int, float, bool)):
+        return obj
+    if isinstance(obj, (list, tuple, frozenset, set)):
+        return [_to_json_safe(i) for i in obj]
+    if isinstance(obj, dict):
+        return {k: _to_json_safe(v) for k, v in obj.items()}
+    if hasattr(obj, "__dataclass_fields__"):
+        return {k: _to_json_safe(v) for k, v in dataclasses.asdict(obj).items()}
+    return str(obj)
+
+
 def main() -> None:
     """
     CLI entry point.
 
-    Precondition: sys.argv is populated by the shell.
-    Postcondition: exits with code 0 on success, 1 on any blocked/failed run.
+    Precondition: sys.argv populated.
+    Postcondition: exits 0 on success/warning, 1 on BLOCK or failure.
 
-    speech_act: DIRECTIVE
-    computability_class: FINITE
-    abstraction_bargain: exit code signals success/failure to the shell.
+    FA praxis:
+      speech_act: DIRECTIVE
+      computability_class: FINITE — argument parsing O(1)
+      abstraction_bargain: exit code signals success/failure to shell.
+        --json-output provides structured output for programmatic consumers.
     """
     parser = argparse.ArgumentParser(
-        description="aionsystem-test v1.3 — AI-powered test magnifier & amplifier",
-        epilog=(
-            "CAL v0.3 · FA v4.0 · FSVE v4.3 · POLY-ENGINEER v2.2\n"
-            "Compliance gates are optional but truth is not."
-        ),
+        description="aionsystem-test v1.4 — CAL·FA·FSVE·POLY-ENGINEER·FORGE·PDE",
+        epilog="Build sovereign. Compliance is optional but truth is not.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    # ── Shared compliance flags ────────────────────────────────────────────────
     def add_compliance_flags(p: argparse.ArgumentParser) -> None:
-        cg = p.add_argument_group("Compliance gates (POLY-ENGINEER v2.2)")
-        cg.add_argument("--cal-compliance", action="store_true",
-                        help="Enable CAL v0.3 checks on generated code")
-        cg.add_argument("--fa-compliance", action="store_true",
-                        help="Enable FA v4.0 checks on function design")
+        cg = p.add_argument_group("Compliance (POLY-ENGINEER v2.2 + FORGE v2.1 + PDE v0.5)")
+        cg.add_argument("--cal-compliance", action="store_true")
+        cg.add_argument("--fa-compliance", action="store_true")
         cg.add_argument("--cal-tier", default="HIGH",
-                        choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"],
-                        help="CAL strictness tier (default: HIGH)")
+                        choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
         cg.add_argument("--fa-tier", default="HIGH",
-                        choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"],
-                        help="FA strictness tier (default: HIGH)")
+                        choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
         cg.add_argument("--skip-compliance", action="store_true",
-                        help="Bypass all compliance checks (logs warning)")
-        cg.add_argument("--dry-run-compliance", action="store_true",
-                        help="Simulate compliance checks without writing output")
+                        help="Bypass gates (audit trail still written)")
+        cg.add_argument("--dry-run-compliance", action="store_true")
+        cg.add_argument("--forge-cq", type=float, default=None,
+                        help="FORGE Consequence Severity [0.0-1.0]")
+        cg.add_argument("--pde-profile", default=None,
+                        choices=["QUICK", "FULL", "DEEP"])
+        cg.add_argument("--pde-confidence-floor", type=float, default=None)
+        cg.add_argument("--manifest-dir", default=None,
+                        help="Directory for compliance_manifest.json")
+        cg.add_argument("--json-output", action="store_true",
+                        help="Write structured JSON summary to stdout (CI/CD)")
 
-    # ── magnify ────────────────────────────────────────────────────────────────
-    mag = subparsers.add_parser("magnify", help="Discover and install missing testing packages")
+    # magnify
+    mag = subparsers.add_parser("magnify", help="Discover missing testing packages")
     mag.add_argument("--test-dir", default="tests")
     mag.add_argument("--max", type=int, default=20, dest="max_packages")
     mag.add_argument("--dry-run", action="store_true")
-    mag.add_argument(
-        "--pypi-fragility-mode", default="CONDITIONAL",
-        choices=["STRICT", "CONDITIONAL", "PERMISSIVE"],
-        help="How to handle packages with unreachable PyPI metadata (FSVE v4.3 F_x)"
-    )
+    mag.add_argument("--pypi-fragility-mode", default="CONDITIONAL",
+                     choices=["STRICT", "CONDITIONAL", "PERMISSIVE"])
     add_compliance_flags(mag)
 
-    # ── amplify ────────────────────────────────────────────────────────────────
-    amp = subparsers.add_parser("amplify", help="Generate and calibrate new tests (sandboxed)")
+    # amplify
+    amp = subparsers.add_parser("amplify", help="Generate and calibrate tests (sandboxed)")
     amp.add_argument("--target", default="src", dest="target_dir")
     amp.add_argument("--test-dir", default="tests")
     amp.add_argument("--num", type=int, default=200, dest="num_tests")
-    amp.add_argument("--threshold", type=float, default=None,
-                     help="Pass rate target (default: config.pass_threshold)")
+    amp.add_argument("--threshold", type=float, default=None)
     amp.add_argument("--dry-run", action="store_true")
     add_compliance_flags(amp)
 
     args = parser.parse_args()
 
-    # ── Build config from env + CLI overrides ─────────────────────────────────
-    config = Config.from_env()
-    if hasattr(args, "cal_compliance"):
-        config.cal_compliance = args.cal_compliance or config.cal_compliance
-        config.fa_compliance = args.fa_compliance or config.fa_compliance
-        config.cal_tier = args.cal_tier
-        config.fa_tier = args.fa_tier
-        config.skip_compliance = args.skip_compliance or config.skip_compliance
-        config.dry_run_compliance = args.dry_run_compliance or config.dry_run_compliance
-        if config.skip_compliance:
-            print("⚠️  WARNING: --skip-compliance active. All compliance gates bypassed.")
+    # Build frozen Config via dataclasses.replace() — no mutation
+    base_config = Config.from_env()
+    overrides: dict = {}
+
+    if getattr(args, "cal_compliance", False):
+        overrides["cal_compliance"] = True
+    if getattr(args, "fa_compliance", False):
+        overrides["fa_compliance"] = True
+    if getattr(args, "cal_tier", None):
+        overrides["cal_tier"] = args.cal_tier
+    if getattr(args, "fa_tier", None):
+        overrides["fa_tier"] = args.fa_tier
+    if getattr(args, "skip_compliance", False):
+        overrides["skip_compliance"] = True
+    if getattr(args, "dry_run_compliance", False):
+        overrides["dry_run_compliance"] = True
+    if getattr(args, "forge_cq", None) is not None:
+        overrides["forge_cq"] = args.forge_cq
+    if getattr(args, "pde_profile", None):
+        overrides["pde_scan_profile"] = args.pde_profile
+    if getattr(args, "pde_confidence_floor", None) is not None:
+        overrides["pde_confidence_floor"] = args.pde_confidence_floor
+    if getattr(args, "manifest_dir", None):
+        overrides["manifest_dir"] = args.manifest_dir
+    if getattr(args, "json_output", False):
+        overrides["json_output"] = True
+    if args.command == "magnify" and hasattr(args, "pypi_fragility_mode"):
+        overrides["pypi_fragility_mode"] = args.pypi_fragility_mode
+
+    config = dataclasses.replace(base_config, **overrides) if overrides else base_config
+
+    if config.skip_compliance:
+        print("⚠️  --skip-compliance active. Bypass audit trail will be written to manifest.")
 
     if args.command == "magnify":
-        config.pypi_fragility_mode = args.pypi_fragility_mode
         result = magnify(
             test_dir=args.test_dir,
             max_packages=args.max_packages,
             dry_run=args.dry_run,
             config=config,
         )
+        if config.json_output:
+            print(json.dumps(_to_json_safe(result), indent=2))
         if result.install_failures:
             print(f"\n❌ {len(result.install_failures)} install failure(s):")
             for f in result.install_failures:
@@ -120,20 +172,27 @@ def main() -> None:
             dry_run=args.dry_run,
             config=config,
         )
-        if result.commit_blocked_by:
-            print(f"\n🚫 Amplify blocked by {result.commit_blocked_by} gate. Review compliance_manifest.json.")
-            sys.exit(1)
-        if not result.threshold_reached and not result.dry_run:
-            print(f"\n⚠️  Threshold not reached. Best pass rate: {result.best_pass_rate:.1%}")
-            sys.exit(1)
 
-        # Print FSVE summary
+        _print_forge_summary(result.forge_result)
+
         if result.fsve_tensor:
             t = result.fsve_tensor
-            print(f"\n📊 FSVE v4.3 ScoreTensor (MVS Basic):")
-            print(f"   EV={t.ev} | T_m={t.t_m} | F_x={t.f_x} | R_s={t.r_s}")
+            print(f"\n📊 FSVE v4.3 ScoreTensor:")
+            print(f"   EV={t.ev} | T_m={t.t_m:+.4f} | F_x={t.f_x} | R_s={t.r_s}")
             print(f"   Status: {t.validity_status} | FMIA: {t.fmia_status}")
+            if t.volatility_cap_applied:
+                print(f"   ⚡ Volatility cap applied (cap={config.fsve_tm_volatility_cap})")
             print(f"   Seal: {t.seal_sha256[:16]}...")
+
+        if config.json_output:
+            print(json.dumps(_to_json_safe(result), indent=2))
+
+        if result.forge_result and result.forge_result.action_taken == "BLOCK":
+            print(f"\n🚫 FORGE BLOCK. Review compliance_manifest.json.")
+            sys.exit(1)
+        if not result.threshold_reached and not result.dry_run:
+            print(f"\n⚠️  Threshold not reached. Best: {result.best_pass_rate:.1%}")
+            sys.exit(1)
 
 
 if __name__ == "__main__":
