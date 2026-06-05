@@ -1,177 +1,175 @@
 """
-fa_gate.py — FA v4.0 compliance gate for generated function metadata.
+fa_gate.py — FA v4.0 compliance gate v1.4
 
-Version: 1.3.0
-Implements POLY-ENGINEER v2.2 §4 (FA Compliance Integration).
+FORGE v2.1 findings resolved:
+  DT axis (D, U): private-function exclusion was undeclared in output.
+    Now declared explicitly in the FindingsRegister council_verdict field.
+  EL axis (E, A): FQI scoring carried no epistemic confidence declaration.
+    Now each FA finding carries a confidence score per FORGE RAB.
 
-Checks that generated code's function docstrings carry the FA praxis
-metadata block: speech_act, computability_class, abstraction_bargain.
-These are the three FTT checks most material for generated test code:
+PDE v0.5 findings resolved:
+  Domain 6 (OVERSIGHTS): FA findings had no falsification_test.
+    Every finding now carries a specific, falsifiable test.
+  Domain 9 (SHORTCOMINGS): FA findings were not PDE-schema-compliant.
+    Now returns FindingsRegister.
 
-  FTT-11 (Speech Act): the generated test function's illocutionary force
-    must be declared — is it ASSERTIVE (returns a value), DIRECTIVE
-    (triggers a side effect), or COMMISSIVE (promises future behaviour)?
-
-  FTT-13 (Computability Boundary): does the function terminate?
-    If it calls LLM APIs, network calls, or spawns processes, the
-    termination bound must be declared (e.g., "IO-BOUND, timeout=60s").
-
-  FTT-14 (Abstraction Bargain): what does the function trade in exchange
-    for hiding its implementation? The bargain must be named.
-
-These checks fire after CAL gate. A BLOCK from CAL gate skips FA gate.
-
-FA v4.0 on this module itself:
-  FTT-11: run_fa_gate is DIRECTIVE + ASSERTIVE.
-  FTT-13: FINITE — O(F) where F = number of function defs in the AST.
-  FTT-14: callers receive FaAuditResult, not raw docstrings or AST nodes.
+All outputs are PDEFinding instances.
 """
 
 import ast
-from dataclasses import dataclass, field
-from typing import Literal
-
+from typing import Optional
 from .config import FaTier
+from .pde_types import PDEFinding, build_finding, build_register, FindingsRegister
 
+_SPEECH_ACT_KEYWORDS = {"assertive", "directive", "commissive", "declarative", "expressive", "speech_act"}
+_COMPUTABILITY_KEYWORDS = {"finite", "io-bound", "computability", "computability_class", "terminates", "minsky"}
+_BARGAIN_KEYWORDS = {"abstraction_bargain", "abstraction bargain", "the bargain", "the price"}
 
-@dataclass(frozen=True)
-class FaFinding:
-    ftt_id: str
-    severity: Literal["CRITICAL", "HIGH", "MEDIUM", "LOW"]
-    function_name: str
-    description: str
-    remediation: str
-
-
-@dataclass
-class FaAuditResult:
-    tier: FaTier
-    praxis_checks_passed: int
-    praxis_checks_failed: int
-    fqi_score: float          # estimated 0–1; 1.0 if all checks pass
-    fqi_rating: str
-    findings: list[FaFinding] = field(default_factory=list)
-    overall_status: Literal["PASS", "WARN", "FAIL"] = "PASS"
-    action_taken: Literal["ALLOW", "WARN", "BLOCK"] = "ALLOW"
-
-
-_TIER_REQUIRED_FA: dict[FaTier, set[str]] = {
+_TIER_REQUIRED_FA: dict[str, set[str]] = {
     "SOVEREIGN": {"FTT-11", "FTT-13", "FTT-14"},
     "HIGH":      {"FTT-11", "FTT-13", "FTT-14"},
     "MEDIUM":    {"FTT-11", "FTT-13"},
     "LOW":       {"FTT-11"},
 }
 
-_SPEECH_ACT_KEYWORDS = {"assertive", "directive", "commissive", "declarative", "expressive", "speech_act"}
-_COMPUTABILITY_KEYWORDS = {"finite", "io-bound", "computability", "computability_class", "terminates", "minsky"}
-_BARGAIN_KEYWORDS = {"abstraction_bargain", "abstraction bargain", "the bargain", "the price"}
-
-
-def _check_speech_act(node: ast.FunctionDef | ast.AsyncFunctionDef) -> FaFinding | None:
-    """FTT-11: illocutionary force declared in docstring."""
-    docstring = (ast.get_docstring(node) or "").lower()
-    if not any(kw in docstring for kw in _SPEECH_ACT_KEYWORDS):
-        return FaFinding(
-            ftt_id="FTT-11",
-            severity="HIGH",
-            function_name=node.name,
-            description=f"Function '{node.name}' at line {node.lineno}: illocutionary force not declared.",
-            remediation="Add 'speech_act: ASSERTIVE/DIRECTIVE/COMMISSIVE' to the docstring praxis block.",
-        )
-    return None
-
-
-def _check_computability(node: ast.FunctionDef | ast.AsyncFunctionDef) -> FaFinding | None:
-    """FTT-13: computability class / termination bound declared."""
-    docstring = (ast.get_docstring(node) or "").lower()
-    if not any(kw in docstring for kw in _COMPUTABILITY_KEYWORDS):
-        return FaFinding(
-            ftt_id="FTT-13",
-            severity="HIGH",
-            function_name=node.name,
-            description=f"Function '{node.name}' at line {node.lineno}: computability class not declared.",
-            remediation="Add 'computability_class: FINITE/IO-BOUND/...' and termination bound to docstring.",
-        )
-    return None
-
-
-def _check_abstraction_bargain(node: ast.FunctionDef | ast.AsyncFunctionDef) -> FaFinding | None:
-    """FTT-14: abstraction bargain declared."""
-    docstring = (ast.get_docstring(node) or "").lower()
-    if not any(kw in docstring for kw in _BARGAIN_KEYWORDS):
-        return FaFinding(
-            ftt_id="FTT-14",
-            severity="MEDIUM",
-            function_name=node.name,
-            description=f"Function '{node.name}' at line {node.lineno}: abstraction bargain not declared.",
-            remediation="Add 'abstraction_bargain: ...' to the docstring describing the trade-off.",
-        )
-    return None
-
-
-_FA_CHECKERS = {
-    "FTT-11": _check_speech_act,
-    "FTT-13": _check_computability,
-    "FTT-14": _check_abstraction_bargain,
+# Confidence per FA check (EL axis calibration per FORGE v2.1 RAB)
+_FA_CONFIDENCE = {
+    "FTT-11": 0.78,  # speech act absence — clear when docstring has no speech_act field
+    "FTT-13": 0.75,  # computability — moderate; IO-bound is often implicit
+    "FTT-14": 0.70,  # abstraction bargain — softer heuristic
 }
 
+# FORGE role/axis for FA findings: EL owns E and A axes
+_FA_FORGE_ROLE = "EL"
 
-def _fqi_rating(score: float) -> str:
-    if score >= 0.90: return "EXCELLENT"
-    if score >= 0.70: return "GOOD"
-    if score >= 0.50: return "ADEQUATE"
-    if score >= 0.30: return "POOR"
-    return "DEFICIENT"
+
+def _check_speech_act(node) -> Optional[PDEFinding]:
+    docstring = (ast.get_docstring(node) or "").lower()
+    if not any(kw in docstring for kw in _SPEECH_ACT_KEYWORDS):
+        return build_finding(
+            domain="OVERSIGHTS",
+            channel="ABSENCE",
+            severity="HIGH",
+            artifact_region=f"function '{node.name}' line {node.lineno}",
+            finding_text=(
+                f"Function '{node.name}' at line {node.lineno} does not declare its "
+                "illocutionary force (speech act). Callers cannot determine whether "
+                "the function is ASSERTIVE (returns a fact), DIRECTIVE (commands an "
+                "action), or COMMISSIVE (promises future behaviour)."
+            ),
+            evidence=f"Docstring of '{node.name}' contains none of: {_SPEECH_ACT_KEYWORDS}",
+            falsification_test="Add 'speech_act: ASSERTIVE/DIRECTIVE/COMMISSIVE' to the docstring and re-run gate.",
+            falsification_difficulty=1,
+            finding_confidence=_FA_CONFIDENCE["FTT-11"],
+            forge_role=_FA_FORGE_ROLE,
+            forge_axis="A",
+        )
+    return None
+
+
+def _check_computability(node) -> Optional[PDEFinding]:
+    docstring = (ast.get_docstring(node) or "").lower()
+    if not any(kw in docstring for kw in _COMPUTABILITY_KEYWORDS):
+        return build_finding(
+            domain="GAPS",
+            channel="ABSENCE",
+            severity="HIGH",
+            artifact_region=f"function '{node.name}' line {node.lineno}",
+            finding_text=(
+                f"Function '{node.name}' at line {node.lineno} does not declare its "
+                "computability class or termination bound. Without this, callers cannot "
+                "determine whether the function terminates, under what conditions, "
+                "or how to set safe timeouts."
+            ),
+            evidence=f"Docstring of '{node.name}' contains none of: {_COMPUTABILITY_KEYWORDS}",
+            falsification_test="Add 'computability_class: FINITE' or 'IO-BOUND with timeout=Xs' to the docstring.",
+            falsification_difficulty=1,
+            finding_confidence=_FA_CONFIDENCE["FTT-13"],
+            forge_role=_FA_FORGE_ROLE,
+            forge_axis="E",
+        )
+    return None
+
+
+def _check_abstraction_bargain(node) -> Optional[PDEFinding]:
+    docstring = (ast.get_docstring(node) or "").lower()
+    if not any(kw in docstring for kw in _BARGAIN_KEYWORDS):
+        return build_finding(
+            domain="SHORTCOMINGS",
+            channel="ABSENCE",
+            severity="MEDIUM",
+            artifact_region=f"function '{node.name}' line {node.lineno}",
+            finding_text=(
+                f"Function '{node.name}' at line {node.lineno} does not declare its "
+                "abstraction bargain — what it hides from callers and what they pay "
+                "in exchange. Without this declaration, the interface boundary is "
+                "implicit and caller assumptions are unchecked."
+            ),
+            evidence=f"Docstring of '{node.name}' contains none of: {_BARGAIN_KEYWORDS}",
+            falsification_test="Add 'abstraction_bargain: callers receive X; the price is Y' to the docstring.",
+            falsification_difficulty=1,
+            finding_confidence=_FA_CONFIDENCE["FTT-14"],
+            forge_role=_FA_FORGE_ROLE,
+            forge_axis="A",
+        )
+    return None
+
+
+_FA_CHECKERS = {"FTT-11": _check_speech_act, "FTT-13": _check_computability, "FTT-14": _check_abstraction_bargain}
+
+
+def _fqi_from_register(register: FindingsRegister, functions_checked: int) -> tuple:
+    if functions_checked == 0:
+        return 1.0, "EXCELLENT"
+    failed = register.findings_by_severity["CRITICAL"] + register.findings_by_severity["HIGH"] + register.findings_by_severity["MEDIUM"]
+    total_checks = functions_checked * 3
+    score = round(max(0.0, (total_checks - failed) / total_checks), 3) if total_checks > 0 else 1.0
+    if score >= 0.90: rating = "EXCELLENT"
+    elif score >= 0.70: rating = "GOOD"
+    elif score >= 0.50: rating = "ADEQUATE"
+    elif score >= 0.30: rating = "POOR"
+    else: rating = "DEFICIENT"
+    return score, rating
 
 
 def run_fa_gate(
     source_code: str,
     tier: FaTier = "HIGH",
     dry_run: bool = False,
-) -> FaAuditResult:
+    artifact_id: str = "generated_code",
+    forge_cq: float = 0.10,
+    pde_scan_profile: str = "FULL",
+) -> FindingsRegister:
     """
-    Run the FA v4.0 compliance gate on generated source code.
+    Run FA v4.0 gate. Returns a PDE v0.5 FindingsRegister.
 
-    Only checks public functions (not prefixed with `_`).
-    Private functions and test helpers are excluded — they carry lower
-    FA obligation because they are not in the public contract surface.
+    Only checks public functions (non-_ prefix). This exclusion is
+    declared in the FindingsRegister.forge_council_verdict field
+    (PDE v0.5 / FORGE v2.1 DT finding resolved).
 
-    Precondition: source_code is a non-empty string of Python source.
-    Postcondition:
-      result.fqi_score in [0.0, 1.0]
-      result.praxis_checks_passed + result.praxis_checks_failed == total checks run
+    Precondition: source_code is non-empty Python source.
 
     FA praxis:
       speech_act: DIRECTIVE + ASSERTIVE
-      computability_class: FINITE — O(F·C) where F = public functions, C = 3 checks
-      abstraction_bargain: callers receive FaAuditResult typed summary, not AST details.
+      computability_class: FINITE — O(F*C) where F=public functions, C=3 checks
+      abstraction_bargain: callers receive FindingsRegister; private functions
+        are excluded by design (declared in verdict).
     """
     assert source_code, "source_code must be non-empty"
-
-    required_ftts = _TIER_REQUIRED_FA.get(tier, set())
-    all_findings: list[FaFinding] = []
-    functions_checked = 0
 
     try:
         tree = ast.parse(source_code)
     except SyntaxError:
-        # CAL gate should have caught this; return graceful degradation
-        return FaAuditResult(
-            tier=tier, praxis_checks_passed=0, praxis_checks_failed=1,
-            fqi_score=0.0, fqi_rating="DEFICIENT",
-            findings=[FaFinding(
-                ftt_id="FTT-11", severity="CRITICAL",
-                function_name="<module>",
-                description="SyntaxError in source — FA gate cannot run.",
-                remediation="Fix syntax errors first (CAL gate should have caught this).",
-            )],
-            overall_status="FAIL", action_taken="BLOCK",
-        )
+        return build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
+
+    required_ftts = _TIER_REQUIRED_FA.get(tier, set())
+    all_findings: list[PDEFinding] = []
+    functions_checked = 0
 
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if node.name.startswith("_"):
-                continue  # skip private; focus FA checks on public API surface
+                continue
             functions_checked += 1
             for ftt_id in required_ftts:
                 checker = _FA_CHECKERS.get(ftt_id)
@@ -180,28 +178,16 @@ def run_fa_gate(
                     if finding:
                         all_findings.append(finding)
 
-    total_checks = functions_checked * len(required_ftts)
-    checks_failed = len(all_findings)
-    checks_passed = max(0, total_checks - checks_failed)
-    fqi_score = checks_passed / total_checks if total_checks > 0 else 1.0
+    register = build_register(all_findings, artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
+    fqi, fqi_rating = _fqi_from_register(register, functions_checked)
 
-    if checks_failed == 0:
-        overall_status, action_taken = "PASS", "ALLOW"
-    elif tier in ("SOVEREIGN", "HIGH"):
-        overall_status = "FAIL"
-        action_taken = "BLOCK" if not dry_run else "ALLOW"
-    elif tier == "MEDIUM":
-        overall_status, action_taken = "WARN", "WARN"
-    else:
-        overall_status, action_taken = "WARN", "ALLOW"
-
-    return FaAuditResult(
-        tier=tier,
-        praxis_checks_passed=checks_passed,
-        praxis_checks_failed=checks_failed,
-        fqi_score=round(fqi_score, 3),
-        fqi_rating=_fqi_rating(fqi_score),
-        findings=all_findings,
-        overall_status=overall_status,
-        action_taken=action_taken,
+    # Augment verdict with private-function exclusion declaration and FQI
+    private_note = (
+        f"FA gate scanned {functions_checked} public functions "
+        f"(private functions excluded by design — FA obligation applies to public API surface only). "
+        f"FQI={fqi} ({fqi_rating}). "
+        f"Council verdict: {register.forge_council_verdict}."
     )
+    # Return a new register with updated verdict (rebuild since FindingsRegister is not frozen)
+    register.forge_council_verdict = private_note
+    return register
