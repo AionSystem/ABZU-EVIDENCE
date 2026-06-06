@@ -1,26 +1,31 @@
 ```
-# Test and cache directories
+# Test-related directories and files
 .tests/
-__pycache__/
+test-results/
+*.pytest_cache/
+.cache/
+
+# Compiled and build artifacts
 *.pyc
-*.pyo
-*.pyd
+__pycache__/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
 
-# Coverage reports
-.coverage
-htmlcov/
-.coverage.*
-
-# Pytest cache
-.pytest_cache/
-
-# Virtual environments
-venv/
+# Dependencies
 .venv/
+venv/
 .env
 .env.local
-*.env*
+.env.*
 
+# Logs and temp files
+*.log
+*.tmp
 # IDE and editor files
 # Dependencies
 __pycache__/
@@ -79,15 +84,16 @@ wheels/
 .idea/
 *.swp
 *.swo
-*.tmp
 
-# OS generated files
-.DS_Store
-Thumbs.db
+# Editors
+.vscode/
+.idea/
 
-# Logs
-*.log
-
+# Coverage and testing tools
+.coverage
+htmlcov/
+coverage/
+.tox/
 # Build artifacts
 dist/
 build/
