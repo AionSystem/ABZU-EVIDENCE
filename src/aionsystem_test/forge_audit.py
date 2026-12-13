@@ -48,7 +48,7 @@ from .pde_types import (
 )
 
 
-@dataclass
+@dataclass(frozen=True)
 class ForgeAuditResult:
     """
     Unified FORGE v2.1 audit result after cross-gate synthesis.

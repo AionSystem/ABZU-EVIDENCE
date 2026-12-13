@@ -214,6 +214,7 @@ def build_finding(
         handles ID generation, hash computation, and confidence flagging.
     """
     assert 0.0 <= finding_confidence <= 1.0, "finding_confidence out of range"
+    assert finding_text and finding_text.strip(), "finding_text must be non-empty"
 
     fid = str(uuid.uuid4())
     confidence_flag: ConfidenceFlag = (

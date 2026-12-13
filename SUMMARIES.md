@@ -35,6 +35,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 ## tests/
 | Area | Summary |
 |---|---|
+| `helpers.py` | Wrappers over `pde_types.build_finding/build_register` accepting simplified kwargs (`finding`, `region`) with valid defaults. |
 | `conftest.py`, `pytest.ini`, `.coveragerc` | Fixture factories, hypothesis profiles; markers/timeouts; 85% branch coverage gate. |
 | `unit/` | Per-module tests: cal_gate, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
 | `integration/` | Gate pipeline, amplify↔gate↔manifest, magnify, manifest pipeline (mocked LLM/HTTP). |
