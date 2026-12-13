@@ -113,7 +113,7 @@ class TestConfigValidLiterals:
 
     def test_config_forge_council_tier_valid_literals(self):
         """forge_council_tier accepts all five tier literals."""
-        for tier in ['SOVEREIGN', 'HIGH', 'MEDIUM', 'LOW', 'MINIMAL']:
+        for tier in ['CORE', 'STANDARD', 'FULL', 'DEEP', 'FULL_SWEEP']:
             cfg = Config(forge_council_tier=tier)
             assert cfg.forge_council_tier == tier
 

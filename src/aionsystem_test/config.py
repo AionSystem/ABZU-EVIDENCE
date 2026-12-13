@@ -21,6 +21,15 @@ FragilityMode = Literal["STRICT", "CONDITIONAL", "PERMISSIVE"]
 ForgeCouncilTier = Literal["CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"]
 
 
+_LITERAL_FIELDS = {
+    "cal_tier": frozenset({"SOVEREIGN", "HIGH", "MEDIUM", "LOW"}),
+    "fa_tier": frozenset({"SOVEREIGN", "HIGH", "MEDIUM", "LOW"}),
+    "pypi_fragility_mode": frozenset({"STRICT", "CONDITIONAL", "PERMISSIVE"}),
+    "forge_council_tier": frozenset({"CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"}),
+    "pde_scan_profile": frozenset({"QUICK", "FULL", "DEEP"}),
+}
+
+
 @dataclass(frozen=True)
 class Config:
     # LLM
@@ -55,6 +64,24 @@ class Config:
     # Output
     json_output: bool = False
     manifest_dir: str = "."
+
+    def __post_init__(self) -> None:
+        """Enforce the Literal-typed fields at runtime (typing alone does not).
+
+        Raises TypeError for non-string values, ValueError for empty or
+        unrecognised values, AssertionError for out-of-range pass_threshold.
+        """
+        for name, allowed in _LITERAL_FIELDS.items():
+            value = getattr(self, name)
+            if not isinstance(value, str):
+                raise TypeError(f"{name} must be a string, got {type(value).__name__}")
+            if value == "":
+                raise ValueError(f"{name} cannot be empty")
+            if value not in allowed:
+                raise ValueError(f"{name} must be one of {sorted(allowed)}, got '{value}'")
+        assert 0.0 < self.pass_threshold <= 1.0, (
+            f"pass_threshold must be in (0.0, 1.0], got {self.pass_threshold}"
+        )
 
     @classmethod
     def from_env(cls) -> "Config":

@@ -11,53 +11,49 @@ from aionsystem_test.forge_audit import merge_gate_registers
 
 
 @pytest.fixture
-def mock_finding(severity='HIGH'):
-    """Fixture factory for creating a PDEFinding with optional severity."""
+def mock_finding():
+    """Factory fixture: mock_finding(severity='HIGH') -> PDEFinding."""
     from helpers import build_finding
-    return build_finding(
-        finding="Test finding for unit tests",
-        severity=severity,
-        domain="TEST_DOMAIN",
-        region="test_region",
-        finding_confidence=0.85
-    )
+
+    def _make(severity="HIGH"):
+        return build_finding(
+            finding="Test finding for unit tests",
+            severity=severity,
+            domain="FLAWS",
+            region="test_region",
+            finding_confidence=0.85,
+        )
+    return _make
 
 
 @pytest.fixture
-def mock_register(findings=None):
-    """Fixture factory for creating a FindingsRegister with optional findings list."""
+def mock_register():
+    """Factory fixture: mock_register(findings=None) -> FindingsRegister."""
     from helpers import build_register
-    if findings is None:
-        findings = []
-    return build_register(findings=tuple(findings))
+
+    def _make(findings=None):
+        return build_register(findings=tuple(findings or ()))
+    return _make
 
 
 @pytest.fixture
 def mock_forge_result():
-    """Fixture factory for creating a ForgeAuditResult with two clean registers."""
+    """Factory fixture: mock_forge_result() -> ForgeAuditResult from two clean registers."""
     from helpers import build_register
-    cal_register = build_register(findings=())
-    fa_register = build_register(findings=())
-    return merge_gate_registers(cal_register, fa_register, skip_compliance=False)
+
+    def _make(skip_compliance=False):
+        return merge_gate_registers(build_register(), build_register(), skip_compliance=skip_compliance)
+    return _make
 
 
 @pytest.fixture
-def mock_llm_result(success=True):
-    """Fixture factory for creating an LLMResult based on success flag."""
-    if success:
-        return LLMResult(
-            success=True,
-            message="LLM operation completed successfully",
-            tools_used=["test_tool"],
-            output_artifacts={"test": "artifact"}
-        )
-    else:
-        return LLMResult(
-            success=False,
-            message="LLM operation failed",
-            tools_used=[],
-            output_artifacts={}
-        )
+def mock_llm_result():
+    """Factory fixture: mock_llm_result(success=True) -> LLMResult."""
+    def _make(success=True):
+        if success:
+            return LLMResult(success=True, text="Generated test content")
+        return LLMResult(success=False, text=None, error="LLM call failed")
+    return _make
 
 
 # Register hypothesis profiles
