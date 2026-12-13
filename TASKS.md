@@ -8,7 +8,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 - [ ] **Baseline: 450 collected → 326 pass, 110 fail, 13 skip. After Parts A+B: 369 pass, 65 fail, 2 xfail, 13 skip.** Triage the 110 failures (tests vs code). Do in parts:
   - [x] Part A (2026-12-13): test_pde_types.py — tests used a simplified API; added `tests/helpers.py` wrappers (`build_finding`/`build_register`) that fill defaults and delegate to the real functions. `build_finding` now rejects empty `finding_text`.
   - [x] Part B (2026-12-13): test_forge_audit.py — `ForgeAuditResult` is now `frozen=True`; tests fixed (inter-domain needs distinct `forge_role`; `dcg_score`→`ev_proxy`; verdict lives on `merged_register`).
-  - [ ] Part C: config / llm / pypi_checker / scanner / fsve / fa_gate / cal_gate unit fails
+  - [~] Part C (2026-12-13): config / fa_gate / cal_gate fixed (tests were wrong: docstrings contained the keywords they tested for, `dry_run` isn't a Config field, empty-source is a documented precondition). **Remaining 9 unit fails are in tests that don't import the package at all — see Part F.**
   - [ ] Part D: regression, integration, property, isolation, performance fails
   - [ ] Part E: tooling-dependent (bandit, safety, coverage gate) — may need env/tool setup, not code fixes
 
@@ -18,6 +18,16 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 - [ ] Remove stray `# FILE: /workspace/...` header lines in tests/config files; move `pytest.ini`/`.coveragerc` to repo root so they apply (`source = src` path check).
 - [ ] README: code fence for install block is broken (config table is inside it).
 - [ ] Audit whether tests exercise real package code or only local mock helpers (e.g. regression, observability tests define their own functions).
+
+## P1.4 — MAJOR FINDING: 45 of 50 test files never import `aionsystem_test`
+They define local mock copies of the code (e.g. `class ScoreTensor`, `def call_llm` inside the test file) and test those, so they pass/fail independent of the real package. Only unit tests for cal_gate, config, fa_gate, forge_audit, pde_types test real code. Rewire them to the real modules, one directory per step:
+- [ ] Part F1: unit/ — test_fsve_score, test_llm, test_pypi_checker, test_scanner, test_stages, test_manifest
+- [ ] Part F2: contract/ (5)
+- [ ] Part F3: property/ (6)
+- [ ] Part F4: integration/ (5)
+- [ ] Part F5: survivability/ + observability/ + isolation/ + mutation/ (13)
+- [ ] Part F6: regression/ + performance/ + security/ + cleanliness/ (14) — some are tool runners (bandit/safety/coverage) and need real src paths
+Rule: delete a test only if it tests nothing real; otherwise point it at the real function and fix expectations against real behaviour.
 
 ## P1.5 — Open design questions (found in Parts A/B, tests are xfail until decided)
 - [ ] A lone CRITICAL finding yields `forge_cgp_action == "PROCEED"` (CGP derives from PDES only; PDES≈0.13). Should CRITICAL force BLOCK / HUMAN_REVIEW? (`test_build_register_forge_cgp_action_block_on_critical`)

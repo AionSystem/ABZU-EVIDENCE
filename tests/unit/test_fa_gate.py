@@ -64,7 +64,7 @@ class TestFaGateSpeechAct:
         """Public function with no speech_act in docstring → HIGH finding."""
         code = """
 def public_function(x):
-    \"\"\"A function without speech_act.
+    \"\"\"A bare function.
     
     computability_class: FINITE
     abstraction_bargain: Simplifies input
@@ -73,7 +73,7 @@ def public_function(x):
 """
         result = run_fa_gate(code, tier='SOVEREIGN')
         # FTT-11 finding should be present
-        speech_act_findings = [f for f in result.findings if 'FTT-11' in f.finding or 'speech_act' in f.finding.lower()]
+        speech_act_findings = [f for f in result.findings if 'FTT-11' in f.finding or 'speech act' in f.finding.lower()]
         assert len(speech_act_findings) > 0
 
     def test_fa_gate_present_speech_act_no_finding(self):
@@ -90,7 +90,7 @@ def public_function(x):
 """
         result = run_fa_gate(code, tier='SOVEREIGN')
         # No FTT-11 finding should be present
-        speech_act_findings = [f for f in result.findings if 'FTT-11' in f.finding or 'speech_act' in f.finding.lower()]
+        speech_act_findings = [f for f in result.findings if 'FTT-11' in f.finding or 'speech act' in f.finding.lower()]
         assert len(speech_act_findings) == 0
 
 
@@ -101,7 +101,7 @@ class TestFaGateComputability:
         """Public function with no computability_class → HIGH finding."""
         code = """
 def public_function(x):
-    \"\"\"A function without computability_class.
+    \"\"\"A bare function.
     
     speech_act: ASSERTIVE
     abstraction_bargain: Simplifies input
@@ -138,7 +138,7 @@ class TestFaGateAbstractionBargain:
         """No 'abstraction_bargain' in docstring → MEDIUM finding."""
         code = """
 def public_function(x):
-    \"\"\"A function without abstraction_bargain.
+    \"\"\"A bare function.
     
     speech_act: ASSERTIVE
     computability_class: FINITE
@@ -147,7 +147,7 @@ def public_function(x):
 """
         result = run_fa_gate(code, tier='SOVEREIGN')
         # FTT-14 finding should be present
-        abstraction_findings = [f for f in result.findings if 'FTT-14' in f.finding or 'abstraction_bargain' in f.finding.lower()]
+        abstraction_findings = [f for f in result.findings if 'FTT-14' in f.finding or 'abstraction bargain' in f.finding.lower()]
         assert len(abstraction_findings) > 0
 
 

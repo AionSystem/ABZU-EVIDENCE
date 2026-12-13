@@ -50,5 +50,8 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `performance/` | pytest-benchmark for cal_gate and scanner. |
 | `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
 
+## Warning: most tests are mock-only
+45 of 50 test files define their own local copies of the code under test and never import `aionsystem_test` (only unit/test_cal_gate, config, fa_gate, forge_audit, pde_types are real). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+
 ## Current health (2026-12-13)
 Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

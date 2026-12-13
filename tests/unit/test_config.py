@@ -46,7 +46,6 @@ class TestConfigFromEnv:
         monkeypatch.setenv('AIONSYSTEM_FSVE_TM_VOLATILITY_CAP', '0.50')
         monkeypatch.setenv('AIONSYSTEM_MANIFEST_DIR', '/tmp')
         monkeypatch.setenv('AIONSYSTEM_JSON_OUTPUT', 'true')
-        monkeypatch.setenv('AIONSYSTEM_DRY_RUN', 'true')
 
         cfg = Config.from_env()
         assert cfg.pass_threshold == 0.90
@@ -57,7 +56,6 @@ class TestConfigFromEnv:
         assert cfg.fsve_tm_volatility_cap == 0.50
         assert cfg.manifest_dir == '/tmp'
         assert cfg.json_output is True
-        assert cfg.dry_run is True
 
     def test_config_from_env_postcondition_pass_threshold_bounds(self, monkeypatch):
         """pass_threshold=0.0 raises AssertionError; pass_threshold=1.0 passes."""
@@ -132,11 +130,6 @@ class TestConfigDefaults:
         """json_output defaults to False."""
         cfg = Config()
         assert cfg.json_output is False
-
-    def test_config_dry_run_default_false(self):
-        """dry_run defaults to False."""
-        cfg = Config()
-        assert cfg.dry_run is False
 
 
 class TestConfigMaxRetries:

@@ -6,6 +6,7 @@
 - Audit findings recorded in TASKS.md (no code changed): `forge_audit` import vs `forge_audits.py` filename, tests importing `src.*`, version drift 1.3.0 vs 1.4.0.
 - **P0 fixes:** renamed `forge_audits.py` → `forge_audit.py` (package now imports); tests now import `aionsystem_test.*` instead of `src.*`; fixed `conftest.py` imports (`ForgeAuditResult` from `forge_audit`, `LLMResult` from `llm`, `register_profile` via `settings`); escaped broken docstring quote in `test_fa_gate.py`; replaced misused `deal.inv` (function/method) with `deal.post` / class-level `deal.inv`; added root `pytest.ini`.
 - **Parts A+B:** added `tests/helpers.py`; `ForgeAuditResult` is now frozen; `build_finding` rejects empty text; fixed test_pde_types / test_forge_audit expectations; 2 tests xfail pending design decisions. Result: 369 pass / 65 fail.
+- **Part C (partial):** fixed test_cal_gate / test_config / test_fa_gate expectations (no src changes). Discovered 45/50 test files test local mock copies, not the package — new Parts F1–F6 in TASKS.md.
 - Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
 - Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
 

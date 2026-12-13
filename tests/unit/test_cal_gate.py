@@ -15,10 +15,9 @@ class TestCalGateBasic:
         assert isinstance(result, FindingsRegister)
 
     def test_cal_gate_empty_source_returns_clean(self):
-        """Empty string source → cert='CLEAN'; no crash."""
-        result = run_cal_gate("")
-        assert result.certification == 'CLEAN'
-        assert result.total_findings == 0
+        """Empty string source violates the documented non-empty precondition."""
+        with pytest.raises(AssertionError, match="non-empty"):
+            run_cal_gate("")
 
     def test_cal_gate_whitespace_only_source_returns_clean(self):
         """Source of only whitespace/newlines → cert='CLEAN'."""
@@ -68,7 +67,7 @@ def swallow():
         pass
 """
         result = run_cal_gate(code, tier='SOVEREIGN')
-        assert any('ECI' in f.finding for f in result.findings)
+        assert any('except Exception' in f.finding and f.severity == 'HIGH' for f in result.findings)
 
 
 class TestCalGateLoopInvariants:
