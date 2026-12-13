@@ -42,16 +42,16 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `contract/` | Invalid Config literals, fixture contracts, actionable error messages, schema versions, seal tamper detection. |
 | `property/` | Hypothesis invariants for cal, forge, fsve, pde, stages, plus impossible-state ("negative space") checks. |
 | `mutation/` | `mutmut.ini` + tests targeting mutation survivors. |
-| `security/` | Atheris fuzz harnesses (cal_gate, llm, pde_types), bandit static scan, unicode edge cases. |
+| `security/` | Atheris fuzz harnesses (cal/fa gates, llm, pde_types; run under pytest via a deterministic corpus, or standalone with atheris), bandit static scan with adversarial control, unicode edge cases. |
 | `survivability/` | Chaos/failure injection for LLM, manifest, PyPI; async/thread resilience. |
-| `cleanliness/` | Coverage gate, `safety` scan, benchmark baseline; `tox.ini` (py310–312). |
+| `cleanliness/` | Coverage gate (runs the suite under coverage; per-module floors), pip-audit dependency scan, benchmark baseline save/compare; `tox.ini` (py310–312). |
 | `isolation/` | `deal` contract liveness, memory ceiling, module global-state audit. |
 | `observability/` | Idempotency (freezegun), log structure, cross-version manifest compat. |
 | `performance/` | pytest-benchmark for cal_gate and scanner. |
-| `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
+| `regression/` | Syrupy snapshots (committed in `__snapshots__/`) of the real EV rationale/status and FORGE verdict text. Update with `--snapshot-update`. |
 
-## Warning: most tests are mock-only
-Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1-F5 only regression, performance, security and cleanliness remain mock-only: 11 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+## History: tests were mock-only (fixed)
+Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (Part F rewired ALL of them; every test file now imports the package in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
 
 ## Current health (2026-12-13)
 Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

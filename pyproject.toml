@@ -29,3 +29,11 @@ aionsystem-test = "aionsystem_test.cli:main"
 [project.urls]
 Homepage = "https://github.com/AionSystem/aionsystem-test"
 Issues = "https://github.com/AionSystem/aionsystem-test/issues"
+
+[tool.coverage.run]
+branch = true
+source = ["aionsystem_test"]
+
+[tool.coverage.report]
+fail_under = 80
+omit = ["*/tests/*", "*/conftest.py"]

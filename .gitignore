@@ -106,4 +106,5 @@ target/
 .Trashes
 ehthumbs.db
 Thumbs.db
-```
+```.coverage
+.benchmarks/

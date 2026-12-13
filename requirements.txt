@@ -1,4 +1,3 @@
-# FILE: /workspace/requirements.txt
 pytest
 hypothesis
 pytest-cov
@@ -21,3 +20,4 @@ coverage[toml]
 pydantic
 rich
 syrupy
+pip-audit

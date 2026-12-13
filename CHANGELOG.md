@@ -12,6 +12,7 @@
 - **Part F3:** property tests (cal, forge, fsve, negative-space, pde, stages) rewired to real code with real invariants. Overall 423 pass / 40 fail.
 - **Part F4:** integration tests rewritten against real gates/forge/manifest/magnify/amplify (41 pass). Overall 435 pass / 33 fail. Code smells logged in TASKS.md P2.5.
 - **Part F5:** survivability/observability/isolation/mutation rewritten on real code. Source: atomic manifest write; failed PyPI lookups not cached; stdlib logging + NullHandler; `load_previous_ev` rejects bool. Overall 512 pass / 29 fail.
+- **Part F6 (Part F complete):** regression/performance/security/cleanliness on real code. Source: gates tolerate lone surrogates / null bytes / deep nesting (found by fuzzing); PDE hashes use `surrogatepass`. Tooling: coverage config in pyproject (floor 80%), `pip-audit` replaces `safety`, bandit via `python -m bandit`. **Suite: 584 passed, 0 failed, 1 skipped, 2 expected failures** (was 326 pass / 110 fail at start; 45 of 50 files tested local mocks).
 - Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
 - Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
 
