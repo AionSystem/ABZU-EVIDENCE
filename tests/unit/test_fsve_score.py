@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_fsve_score.py
 import pytest
 from dataclasses import FrozenInstanceError
 from pathlib import Path
@@ -7,96 +6,25 @@ import hashlib
 import re
 from hypothesis import given, strategies as st
 
-# Mock ScoreTensor class
-class ScoreTensor:
-    def __init__(self, ev, f_x, r_s, t_m, seal_sha256, ev_weight_rationale, 
-                 fmia_status='OK', volatility_cap_applied=False, validity_status='VALID'):
-        self.ev = ev
-        self.f_x = f_x
-        self.r_s = r_s
-        self.t_m = t_m
-        self.seal_sha256 = seal_sha256
-        self.ev_weight_rationale = ev_weight_rationale
-        self.fmia_status = fmia_status
-        self.volatility_cap_applied = volatility_cap_applied
-        self.validity_status = validity_status
+from aionsystem_test.fsve_score import ScoreTensor, load_previous_ev
+from aionsystem_test import fsve_score as _fsve
 
-def build_score_tensor(ev=None, coverage_fraction=0.5, pass_rate=0.8, 
+
+def build_score_tensor(ev=None, coverage_fraction=0.5, pass_rate=0.8,
                        fragile_packages=0, total_packages=5, previous_ev=None,
                        volatility_cap=0.20):
-    # Calculate f_x
-    if total_packages == 0:
-        f_x = 0.0
-    else:
-        f_x = round(fragile_packages / total_packages, 4)
-    
-    # Calculate r_s
-    r_s = round(1.0 - f_x, 4)
-    
-    # Calculate t_m
-    if previous_ev is None:
-        t_m = 0.0
-    else:
-        raw_t_m = ev - previous_ev if ev else 0.0
-        # FMIA-G17 check
-        if raw_t_m > volatility_cap:
-            t_m = volatility_cap
-        else:
-            t_m = raw_t_m
-    
-    # Default ev if not provided
-    if ev is None:
-        ev = round((coverage_fraction * 0.4 + pass_rate * 0.6), 4)
-    
-    # Ensure ev is bounded
-    ev = max(0.0, min(1.0, ev))
-    
-    # Determine validity status
-    if ev >= 0.70:
-        validity_status = 'VALID'
-    elif ev >= 0.40:
-        validity_status = 'DEGRADED'
-    else:
-        validity_status = 'SUSPENDED'
-    
-    # Determine FMIA status
-    fmia_status = 'OK'
-    volatility_cap_applied = False
-    if previous_ev is not None and ev is not None:
-        raw_delta = ev - previous_ev
-        if raw_delta > volatility_cap:
-            fmia_status = 'G17_VOLATILITY_INHIBITION_FIRED'
-            volatility_cap_applied = True
-            ev = round(previous_ev + volatility_cap, 4)
-    
-    # Generate seal
-    seal_data = f"{ev}:{f_x}:{r_s}:{t_m}"
-    seal_sha256 = hashlib.sha256(seal_data.encode()).hexdigest()
-    
-    ev_weight_rationale = f"EV computed from coverage={coverage_fraction}, pass_rate={pass_rate}"
-    
-    return ScoreTensor(
-        ev=ev,
-        f_x=f_x,
-        r_s=r_s,
-        t_m=t_m,
-        seal_sha256=seal_sha256,
-        ev_weight_rationale=ev_weight_rationale,
-        fmia_status=fmia_status,
-        volatility_cap_applied=volatility_cap_applied,
-        validity_status=validity_status
-    )
+    """Thin wrapper over the real build_score_tensor.
 
-def load_previous_ev(manifest_path):
-    """Load previous EV from manifest file."""
-    if not manifest_path.exists():
-        return None
-    try:
-        with open(manifest_path, 'r') as f:
-            data = json.load(f)
-        return data.get('fsve_score', {}).get('ev', None)
-    except (json.JSONDecodeError, KeyError):
-        return None
+    Real EV = (coverage_fraction + pass_rate) / 2, so a target `ev` is
+    reached by setting both inputs to `ev`.
+    """
+    if ev is not None:
+        coverage_fraction = pass_rate = ev
+    return _fsve.build_score_tensor(
+        coverage_fraction=coverage_fraction, pass_rate=pass_rate,
+        fragile_packages=fragile_packages, total_packages=total_packages,
+        previous_ev=previous_ev, volatility_cap=volatility_cap,
+    )
 
 
 def test_build_score_tensor_returns_score_tensor():
@@ -138,6 +66,8 @@ def test_build_score_tensor_fx_calculation():
 @given(fragile_packages=st.integers(min_value=0, max_value=100),
        total_packages=st.integers(min_value=1, max_value=100))
 def test_build_score_tensor_rs_is_complement_of_fx(fragile_packages, total_packages):
+    from hypothesis import assume
+    assume(fragile_packages <= total_packages)
     result = build_score_tensor(fragile_packages=fragile_packages, total_packages=total_packages)
     assert result.r_s == round(1.0 - result.f_x, 4)
 

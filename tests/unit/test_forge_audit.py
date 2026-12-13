@@ -1,10 +1,10 @@
-# FILE: /workspace/tests/unit/test_forge_audit.py
 """Unit tests for forge_audit module."""
 import pytest
 import dataclasses
 
-from src.forge_audit import merge_gate_registers
-from src.pde_types import build_finding, build_register, ForgeAuditResult
+from aionsystem_test.forge_audit import merge_gate_registers
+from helpers import build_finding, build_register
+from aionsystem_test.forge_audit import ForgeAuditResult
 
 
 class TestForgeAuditBasic:
@@ -147,13 +147,15 @@ class TestForgeAuditInterDomain:
             finding="CAL issue",
             severity="HIGH",
             domain="CAL_DOMAIN",
-            region="same_region"
+            region="same_region",
+            forge_role="SA"
         )
         f_fa = build_finding(
             finding="FA issue",
             severity="HIGH",
             domain="FA_DOMAIN",
-            region="same_region"
+            region="same_region",
+            forge_role="EL"
         )
         cal_register = build_register(findings=(f_cal,))
         fa_register = build_register(findings=(f_fa,))
@@ -287,8 +289,8 @@ class TestForgeAuditDcgScore:
         result_clean = merge_gate_registers(clean_register, clean_register, skip_compliance=False)
         result_mixed = merge_gate_registers(mixed_register, clean_register, skip_compliance=False)
         
-        # dcg_score should decrease as severity drops (more findings = lower score)
-        assert result_mixed.dcg_score <= result_clean.dcg_score
+        # ev_proxy (the DCG score analogue) should decrease as severity drops (more findings = lower score)
+        assert result_mixed.ev_proxy <= result_clean.ev_proxy
 
 
 class TestForgeAuditVerdict:
@@ -299,7 +301,7 @@ class TestForgeAuditVerdict:
         cal_register = build_register(findings=())
         fa_register = build_register(findings=())
         result = merge_gate_registers(cal_register, fa_register, skip_compliance=False)
-        verdict_lower = result.forge_council_verdict.lower()
+        verdict_lower = result.merged_register.forge_council_verdict.lower()
         assert 'polymath' in verdict_lower or 'council' in verdict_lower
 
 

@@ -1,0 +1,73 @@
+# STRUCTURE.mf — AIONSYSTEM-TEST repository map
+# Maintained by hand/Claude. Update whenever files are added, moved or removed.
+# Last verified: 2026-12-13 (branch claude/gracious-brahmagupta-a58w52, base commit 0331f6d)
+# Companion files: SUMMARIES.md (what each file does) · TASKS.md (work plan) · CHANGELOG.md (history)
+
+project: aionsystem-test
+package: aionsystem_test        # src layout: src/aionsystem_test
+declared_version: 1.4.0
+python: ">=3.10"
+entrypoint: aionsystem-test -> aionsystem_test.cli:main
+license: MIT
+
+tree:
+  .gitignore
+  LICENSE
+  README.md                     # user-facing docs: features, install, env config, CLI usage
+  CHANGELOG.md                  # release history (v1.4.0 / v1.3.0 / v1.2.0) + repo work log
+  pyproject.toml                # build + metadata + console script
+  pytest.ini                    # markers, asyncio auto, timeout 30, --strict-markers (coverage config lives in pyproject.toml)
+  tox.ini                       # py310-312, extras=dev
+  .github/workflows/ci.yml      # pytest on py3.10-3.13
+  requirements.txt              # test/dev tool stack (pytest, hypothesis, mutmut, atheris, bandit...)
+  STRUCTURE.mf                  # this file
+  SUMMARIES.md                  # per-file summaries
+  TASKS.md                      # living task list / roadmap
+
+  src/aionsystem_test/          # the package (13 modules)
+    __init__.py                 # version + framework version constants; NullHandler on package logger
+    _validation.py              # require() -> ValueError (no asserts in the package)
+    _text.py                    # strip_code_fence()
+    cli.py                      # argparse CLI: magnify / amplify subcommands
+    config.py                   # frozen Config dataclass, env-var driven
+    magnify.py                  # scan tests -> ask LLM for missing tools -> PyPI freshness -> install
+    amplify.py                  # LLM test generation in sandbox venv, pytest loop, gates, manifest
+    stages.py                   # 5-stage testing taxonomy + coverage analysis
+    scanner.py                  # AST scan of test dir for imports/coverage
+    pypi_checker.py             # PyPI last-release lookup, freshness decay, cached
+    llm.py                      # OpenAI-compatible LLM call -> typed LLMResult
+    cal_gate.py                 # CAL v0.3 compliance gate (AST checks)
+    fa_gate.py                  # FA v4.0 compliance gate (praxis metadata checks)
+    pde_types.py                # PDE v0.5 finding / register types + PDES score
+    forge_audit.py              # FORGE v2.1 cross-gate merge, dedupe, verdict
+    fsve_score.py               # FSVE v4.3 sealed ScoreTensor
+    manifest.py                 # sealed compliance_manifest.json writer
+
+  tests/                        # 55 test files, 15 categories
+    helpers.py                  # build_finding/build_register wrappers with test defaults
+    conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
+    conftest_data.py            # shared sample test sources
+    regression/__snapshots__/   # syrupy snapshots
+    unit/                       # per-module tests + cli, policy, pypi robustness, text helpers (15 files)
+    integration/                # gate pipeline, amplify, magnify, manifest pipeline (4)
+    contract/                   # config literals, fixtures, error msgs, schema versions, seal tamper (5)
+    property/                   # hypothesis property tests (6)
+    mutation/                   # mutmut.ini + mutation target tests (1)
+    security/                   # atheris fuzz, bandit, unicode edge cases (5)
+    survivability/              # chaos tests: llm, manifest, pypi; async resilience (4)
+    cleanliness/                # coverage gate, safety scan, benchmark baseline, tox.ini (3)
+    isolation/                  # deal contracts, memory ceiling, module-state audit (3)
+    observability/              # idempotency, log structure, cross-version compat (3)
+    performance/                # pytest-benchmark: cal_gate, scanner (2)
+    regression/                 # syrupy snapshots: EV rationale, forge verdict (2)
+
+import_graph:                   # intra-package, from source
+  cli: [amplify, config, magnify]
+  amplify: [forge_audit, fsve_score, manifest, llm, scanner, cal_gate, fa_gate, config]
+  magnify: [config, forge_audit, llm, manifest, pypi_checker, scanner, stages]
+  manifest: [forge_audit, fsve_score]
+  forge_audit: [pde_types]
+  cal_gate: [config, pde_types]
+  fa_gate: [config, pde_types]
+
+known_issues: []                # none open; see TASKS.md NEXT for planned work

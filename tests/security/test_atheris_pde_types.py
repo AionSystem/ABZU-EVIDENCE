@@ -1,144 +1,85 @@
-# FILE: /workspace/tests/security/test_atheris_pde_types.py
-import pytest
-import atheris
+"""Fuzz harnesses for the real PDE builders.
+
+Run under real atheris:  python tests/security/test_atheris_pde_types.py
+"""
 import math
+import os
+import sys
+
+import atheris
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from aionsystem_test import pde_types as p
+from helpers import build_finding, build_register, run_fuzz_corpus
+
+SEVS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]
 
 
-def fuzz_build_finding_arbitrary_strings(data: atheris.FuzzedDataProvider):
-    """Random strings in all string fields → no crash; valid PDEFinding returned."""
-    try:
-        severity = data.ConsumeUtf8String()
-        finding = data.ConsumeUtf8String()
-        
-        class MockPDEFinding:
-            def __init__(self, severity, finding):
-                self.severity = severity
-                self.finding = finding
-                self.finding_hash = 'a' * 64
-        
-        return MockPDEFinding(severity, finding)
-    except Exception:
-        raise AssertionError("Crash on arbitrary strings")
+def fuzz_build_finding_strings(data: atheris.FuzzedDataProvider):
+    text = data.ConsumeUnicode(200)
+    region = data.ConsumeUnicode(50)
+    evidence = data.ConsumeUnicode(100)
+    if not text.strip():
+        try:
+            build_finding(finding=text)
+        except ValueError:
+            return
+        raise AssertionError("blank finding text must be rejected")
+    f = build_finding(finding=text, region=region, evidence=evidence, severity=data.PickValueInList(SEVS))
+    assert len(f.finding_hash) == 64 and f.finding == text
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_build_finding_arbitrary_strings():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_build_finding_arbitrary_strings)
-    atheris.Fuzz()
+def fuzz_confidence_floats(data: atheris.FuzzedDataProvider):
+    c = data.ConsumeFloat()
+    if math.isnan(c) or not (0.0 <= c <= 1.0):
+        try:
+            build_finding(finding_confidence=c)
+        except ValueError:
+            return
+        raise AssertionError(f"confidence {c!r} must be rejected")
+    f = build_finding(finding_confidence=c)
+    assert f.confidence_flag == ("ADEQUATE" if c >= p.CONFIDENCE_FLOOR else "LOW_CONFIDENCE")
 
 
-def fuzz_build_finding_confidence_float_range(data: atheris.FuzzedDataProvider):
-    """Arbitrary floats for finding_confidence.
-    Values outside [0.0, 1.0] → AssertionError; inside → valid result.
-    Non-finite values (NaN, +inf, -inf) → TypeError (documented behavior).
-    
-    v1.6 logic fix: silent acceptance of NaN is a logic error.
-    This implementation raises TypeError for non-finite values.
-    """
-    confidence = data.ConsumeDouble()
-    
-    # Check for non-finite values first (v1.6 logic fix)
-    if not math.isfinite(confidence):
-        # Documented behavior: raise TypeError for NaN/inf
-        raise TypeError(f"Non-finite confidence value {confidence} not allowed")
-    
-    # Check bounds
-    if confidence < 0.0 or confidence > 1.0:
-        raise AssertionError(f"Confidence {confidence} out of range [0.0, 1.0]")
-    
-    # Valid range - return mock finding
-    class MockPDEFinding:
-        def __init__(self, conf):
-            self.finding_confidence = conf
-            self.confidence_flag = 'ADEQUATE' if conf >= 0.65 else 'LOW_CONFIDENCE'
-    
-    return MockPDEFinding(confidence)
+def fuzz_register_many_findings(data: atheris.FuzzedDataProvider):
+    n = data.ConsumeIntInRange(0, 120)
+    fs = [build_finding(severity=data.PickValueInList(SEVS), finding_confidence=data.ConsumeProbability(),
+                        domain=data.PickValueInList(["FLAWS", "GAPS", "OVERSIGHTS"])) for _ in range(n)]
+    r = build_register(fs, scan_profile=data.PickValueInList(["QUICK", "FULL", "DEEP"]))
+    assert r.total_findings == n and 0.0 <= r.pdes <= 1.0 and len(r.findings_register_hash) == 64
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_build_finding_confidence_float_range():
-    """Fuzz test wrapper - run with atheris directly.
-    
-    Verifies that:
-    - Non-finite values (NaN, inf) raise TypeError (v1.6 fix)
-    - Out-of-range values raise AssertionError
-    - In-range values produce valid results
-    """
-    atheris.Setup([], fuzz_build_finding_confidence_float_range)
-    atheris.Fuzz()
+def fuzz_compute_pdes(data: atheris.FuzzedDataProvider):
+    fs = [build_finding(severity=data.PickValueInList(SEVS), finding_confidence=data.ConsumeProbability())
+          for _ in range(data.ConsumeIntInRange(0, 60))]
+    pdes, _, gap = p.compute_pdes(fs, data.ConsumeIntInRange(1, 12))
+    assert 0.0 <= pdes <= 1.0 and 0.0 <= gap <= 1.0 and not math.isnan(pdes)
 
 
-def fuzz_build_register_large_findings_list(data: atheris.FuzzedDataProvider):
-    """1000-element findings list → build_register completes; pdes <= 1.0."""
-    try:
-        count = data.ConsumeIntInRange(0, 1000)
-        
-        class MockFinding:
-            def __init__(self, conf):
-                self.finding_confidence = conf
-        
-        findings = []
-        for _ in range(count):
-            conf = data.ConsumeDoubleInRange(0.0, 1.0)
-            findings.append(MockFinding(conf))
-        
-        # Compute pdes with tanh bound
-        total_conf = sum(f.finding_confidence for f in findings)
-        pdes = min(1.0, total_conf / 10.0) if findings else 0.0
-        
-        assert 0.0 <= pdes <= 1.0, f"PDES {pdes} out of bounds"
-        
-        class MockRegister:
-            def __init__(self, pdes_val, count_val):
-                self.pdes = pdes_val
-                self.total_findings = count_val
-        
-        return MockRegister(pdes, count)
-    except AssertionError:
-        raise
-    except Exception:
-        raise AssertionError("Unexpected crash")
+def test_fuzz_build_finding_strings():
+    assert run_fuzz_corpus(fuzz_build_finding_strings) > 100
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_build_register_large_findings_list():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_build_register_large_findings_list)
-    atheris.Fuzz()
+def test_fuzz_confidence_floats():
+    assert run_fuzz_corpus(fuzz_confidence_floats) > 100
 
 
-def fuzz_compute_pdes_arbitrary_findings(data: atheris.FuzzedDataProvider):
-    """Random finding lists → pdes always in [0.0, 1.0]."""
-    try:
-        count = data.ConsumeIntInRange(0, 100)
-        
-        class MockFinding:
-            def __init__(self, conf):
-                self.finding_confidence = conf
-        
-        findings = []
-        for _ in range(count):
-            conf = data.ConsumeDoubleInRange(-10.0, 10.0)  # May be out of normal range
-            findings.append(MockFinding(conf))
-        
-        # Tanh-based computation ensures bounds
-        import math
-        total_conf = sum(f.finding_confidence for f in findings)
-        pdes = math.tanh(total_conf / 10.0) if findings else 0.0
-        
-        # Verify bound
-        assert 0.0 <= abs(pdes) <= 1.0, f"PDES {pdes} out of bounds"
-        
-        return {'pdes': pdes, 'count': count}
-    except AssertionError:
-        raise
-    except Exception:
-        raise AssertionError("Unexpected exception")
+def test_fuzz_register_many_findings():
+    assert run_fuzz_corpus(fuzz_register_many_findings, n=60) > 50
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_compute_pdes_arbitrary_findings():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_compute_pdes_arbitrary_findings)
+def test_fuzz_compute_pdes():
+    assert run_fuzz_corpus(fuzz_compute_pdes, n=100) > 50
+
+
+def test_extreme_floats_are_rejected():
+    import pytest
+    for c in (float("nan"), float("inf"), float("-inf"), 1e308, -1e-308 * 1e10):
+        with pytest.raises(ValueError):
+            build_finding(finding_confidence=c)
+
+
+if __name__ == "__main__":
+    atheris.Setup(sys.argv, fuzz_build_finding_strings)
     atheris.Fuzz()

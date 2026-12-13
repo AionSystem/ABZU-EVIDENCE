@@ -1,7 +1,7 @@
 """
 llm.py — LLM call abstraction.
 
-Version: 1.3.0
+Version: 1.4.0
 CAL v0.3:
   FTT-2 (Machine's Eye): every path through call_llm() is handled — HTTP error,
     JSON decode error, missing keys, and unexpected exception all produce
@@ -33,9 +33,15 @@ FA v4.0:
 from dataclasses import dataclass
 from typing import Optional
 
+import functools
+import logging
+
 import requests
 
+from ._validation import require
 from .config import Config
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -54,6 +60,18 @@ class LLMResult:
     status_code: Optional[int] = None
 
 
+def _log_failures(fn):
+    """Log (never raise) when a call_llm result is a failure. No traceback is emitted."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        result = fn(*args, **kwargs)
+        if not result.success:
+            logger.error("LLM call failed: %s", result.error)
+        return result
+    return wrapper
+
+
+@_log_failures
 def call_llm(
     system_prompt: str,
     user_prompt: str,
@@ -79,8 +97,8 @@ def call_llm(
       Path E: Missing keys in response → LLMResult(success=False, error="KeyError...")
       Path F: Any other exception → LLMResult(success=False, error="Unexpected...")
     """
-    assert system_prompt, "system_prompt must be non-empty"
-    assert user_prompt, "user_prompt must be non-empty"
+    require(system_prompt, "system_prompt must be non-empty")
+    require(user_prompt, "user_prompt must be non-empty")
 
     if config is None:
         config = Config.from_env()

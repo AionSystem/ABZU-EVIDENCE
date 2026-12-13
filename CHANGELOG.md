@@ -1,5 +1,25 @@
 # aionsystem-test — CHANGELOG
 
+## Unreleased — 2026-12-13 (repo documentation pass)
+
+- Added `STRUCTURE.mf` (repo map, import graph, known issues), `SUMMARIES.md` (per-file summaries) and `TASKS.md` (living task list).
+- Audit findings recorded in TASKS.md (no code changed): `forge_audit` import vs `forge_audits.py` filename, tests importing `src.*`, version drift 1.3.0 vs 1.4.0.
+- **P0 fixes:** renamed `forge_audits.py` → `forge_audit.py` (package now imports); tests now import `aionsystem_test.*` instead of `src.*`; fixed `conftest.py` imports (`ForgeAuditResult` from `forge_audit`, `LLMResult` from `llm`, `register_profile` via `settings`); escaped broken docstring quote in `test_fa_gate.py`; replaced misused `deal.inv` (function/method) with `deal.post` / class-level `deal.inv`; added root `pytest.ini`.
+- **Parts A+B:** added `tests/helpers.py`; `ForgeAuditResult` is now frozen; `build_finding` rejects empty text; fixed test_pde_types / test_forge_audit expectations; 2 tests xfail pending design decisions. Result: 369 pass / 65 fail.
+- **Part C (partial):** fixed test_cal_gate / test_config / test_fa_gate expectations (no src changes). Discovered 45/50 test files test local mock copies, not the package — new Parts F1–F6 in TASKS.md.
+- **Part F1:** rewrote unit tests for fsve_score, llm, pypi_checker, scanner, stages, manifest to import the real modules (they previously tested local copies). tests/unit is now 100% real: 199 pass, 2 xfail. Overall 395 pass / 47 fail.
+- **Part F2:** contract tests rewired to real code. Source changes: `Config` validates Literal fields in `__post_init__`; `schema_version` field added to PDEFinding/FindingsRegister/ScoreTensor/ForgeAuditResult and manifest (seal now covers it). conftest fixtures are factories. Real tamper tests added for manifest seal.
+- **Part F3:** property tests (cal, forge, fsve, negative-space, pde, stages) rewired to real code with real invariants. Overall 423 pass / 40 fail.
+- **Part F4:** integration tests rewritten against real gates/forge/manifest/magnify/amplify (41 pass). Overall 435 pass / 33 fail. Code smells logged in TASKS.md P2.5.
+- **Part F5:** survivability/observability/isolation/mutation rewritten on real code. Source: atomic manifest write; failed PyPI lookups not cached; stdlib logging + NullHandler; `load_previous_ev` rejects bool. Overall 512 pass / 29 fail.
+- **Part F6 (Part F complete):** regression/performance/security/cleanliness on real code. Source: gates tolerate lone surrogates / null bytes / deep nesting (found by fuzzing); PDE hashes use `surrogatepass`. Tooling: coverage config in pyproject (floor 80%), `pip-audit` replaces `safety`, bandit via `python -m bandit`. **Suite: 584 passed, 0 failed, 1 skipped, 2 expected failures** (was 326 pass / 110 fail at start; 45 of 50 files tested local mocks).
+- **CLI tests + fixes:** 27 tests for `cli.main()`; fixed env vars being overridden by argparse defaults and nested `None` serialised as `{}`. Coverage 94% overall; gate floor raised to 85%, cli floor 90%.
+- **Final cleanup (2026-12-13):** D1–D3 implemented (CRITICAL blocks by default w/ policy; verdict declares council weighting + bypass; `ValueError` instead of `assert`). pypi_checker: distinct failure reasons, per-package locks, bounded cache. cli: `--json-output` pure JSON on stdout. magnify/amplify fixes (fence parsing, trailing newline, F_x, fallback location). Version 1.4.0 everywhere. README rewritten; CI workflow, root `tox.ini`, mutmut config, dev extras. **651 passed, 0 failed, coverage 95%.**
+- Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
+- Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
+
+---
+
 ## v1.4.0 — June 5, 2026
 
 **Frameworks applied (new this version):** FORGE v2.1 · PDE v0.5

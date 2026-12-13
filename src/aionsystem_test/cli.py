@@ -14,6 +14,7 @@ FORGE v2.1 / PDE v0.5 findings resolved:
 """
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import sys
@@ -41,9 +42,7 @@ def _print_forge_summary(forge_result) -> None:
 
 def _to_json_safe(obj) -> dict:
     """Recursively convert result objects to JSON-safe dicts."""
-    if obj is None:
-        return {}
-    if isinstance(obj, (str, int, float, bool)):
+    if obj is None or isinstance(obj, (str, int, float, bool)):
         return obj
     if isinstance(obj, (list, tuple, frozenset, set)):
         return [_to_json_safe(i) for i in obj]
@@ -77,9 +76,10 @@ def main() -> None:
         cg = p.add_argument_group("Compliance (POLY-ENGINEER v2.2 + FORGE v2.1 + PDE v0.5)")
         cg.add_argument("--cal-compliance", action="store_true")
         cg.add_argument("--fa-compliance", action="store_true")
-        cg.add_argument("--cal-tier", default="HIGH",
+        # default=None so that AIONSYSTEM_*_TIER env vars are honoured unless the flag is given
+        cg.add_argument("--cal-tier", default=None,
                         choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
-        cg.add_argument("--fa-tier", default="HIGH",
+        cg.add_argument("--fa-tier", default=None,
                         choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
         cg.add_argument("--skip-compliance", action="store_true",
                         help="Bypass gates (audit trail still written)")
@@ -99,7 +99,7 @@ def main() -> None:
     mag.add_argument("--test-dir", default="tests")
     mag.add_argument("--max", type=int, default=20, dest="max_packages")
     mag.add_argument("--dry-run", action="store_true")
-    mag.add_argument("--pypi-fragility-mode", default="CONDITIONAL",
+    mag.add_argument("--pypi-fragility-mode", default=None,
                      choices=["STRICT", "CONDITIONAL", "PERMISSIVE"])
     add_compliance_flags(mag)
 
@@ -140,11 +140,25 @@ def main() -> None:
         overrides["manifest_dir"] = args.manifest_dir
     if getattr(args, "json_output", False):
         overrides["json_output"] = True
-    if args.command == "magnify" and hasattr(args, "pypi_fragility_mode"):
+    if args.command == "magnify" and getattr(args, "pypi_fragility_mode", None):
         overrides["pypi_fragility_mode"] = args.pypi_fragility_mode
 
     config = dataclasses.replace(base_config, **overrides) if overrides else base_config
 
+    # --json-output: stdout carries ONLY the JSON document; all human text goes to stderr.
+    real_stdout = sys.stdout
+    human = contextlib.redirect_stdout(sys.stderr) if config.json_output else contextlib.nullcontext()
+    with human:
+        result, exit_code = _dispatch(args, config)
+    if config.json_output:
+        print(json.dumps(_to_json_safe(result), indent=2), file=real_stdout)
+    if exit_code:
+        sys.exit(exit_code)
+
+
+def _dispatch(args, config: Config):
+    """Run the chosen command, printing human-readable output. Returns (result, exit_code)."""
+    exit_code = 0
     if config.skip_compliance:
         print("⚠️  --skip-compliance active. Bypass audit trail will be written to manifest.")
 
@@ -155,13 +169,11 @@ def main() -> None:
             dry_run=args.dry_run,
             config=config,
         )
-        if config.json_output:
-            print(json.dumps(_to_json_safe(result), indent=2))
         if result.install_failures:
             print(f"\n❌ {len(result.install_failures)} install failure(s):")
             for f in result.install_failures:
                 print(f"   {f}")
-            sys.exit(1)
+            exit_code = 1
 
     elif args.command == "amplify":
         result = amplify(
@@ -184,15 +196,13 @@ def main() -> None:
                 print(f"   ⚡ Volatility cap applied (cap={config.fsve_tm_volatility_cap})")
             print(f"   Seal: {t.seal_sha256[:16]}...")
 
-        if config.json_output:
-            print(json.dumps(_to_json_safe(result), indent=2))
-
         if result.forge_result and result.forge_result.action_taken == "BLOCK":
             print(f"\n🚫 FORGE BLOCK. Review compliance_manifest.json.")
-            sys.exit(1)
-        if not result.threshold_reached and not result.dry_run:
+            exit_code = 1
+        elif not result.threshold_reached and not result.dry_run:
             print(f"\n⚠️  Threshold not reached. Best: {result.best_pass_rate:.1%}")
-            sys.exit(1)
+            exit_code = 1
+    return result, exit_code
 
 
 if __name__ == "__main__":

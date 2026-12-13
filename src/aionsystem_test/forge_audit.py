@@ -48,7 +48,7 @@ from .pde_types import (
 )
 
 
-@dataclass
+@dataclass(frozen=True)
 class ForgeAuditResult:
     """
     Unified FORGE v2.1 audit result after cross-gate synthesis.
@@ -77,6 +77,7 @@ class ForgeAuditResult:
     pde_version: str = "0.5"
     uq_score: Optional[float] = None
     cq_score: float = 0.10
+    schema_version: str = "1.4"
 
 
 def _region_bucket(region: str) -> str:
@@ -176,6 +177,7 @@ def merge_gate_registers(
     pde_scan_profile: str = "FULL",
     skip_compliance: bool = False,
     skip_reason: Optional[str] = None,
+    block_on_critical: bool = True,
 ) -> ForgeAuditResult:
     """
     Merge CAL and FA registers into a unified ForgeAuditResult.
@@ -211,6 +213,11 @@ def merge_gate_registers(
             "This record satisfies PDE §5.4 audit requirement."
         )
         empty_register = build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
+        empty_register.forge_council_verdict = (
+            "FORGE v2.1 DCG: BYPASSED. Compliance gates were skipped; no findings were evaluated, "
+            "so this result is NOT evidence that the code is clean. CGP action: HUMAN_REVIEW."
+        )
+        empty_register.forge_cgp_action = "HUMAN_REVIEW"
         return ForgeAuditResult(
             merged_register=empty_register,
             cal_register=None,
@@ -248,7 +255,8 @@ def merge_gate_registers(
     merged_findings = list(dedup_map.values()) + inter_domain
 
     merged_register = build_register(
-        merged_findings, artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq
+        merged_findings, artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq,
+        block_on_critical=block_on_critical,
     )
 
     # ── FORGE v2.1 §7 Dual Convergence Gate ───────────────────────────────────
@@ -273,6 +281,10 @@ def merge_gate_registers(
     elif dcg_status == "CONVERGING" and ev_proxy >= 0.50:
         cgp_action = "PROCEED_WITH_WARNING"
         action_taken = "WARN"
+    elif dcg_status == "STALLED" and not block_on_critical and ev_proxy >= 0.30:
+        # Policy relaxed by the caller: criticals escalate to a human instead of blocking.
+        cgp_action = "HUMAN_REVIEW"
+        action_taken = "WARN"
     elif dcg_status == "STALLED" or ev_proxy < 0.30:
         cgp_action = "BLOCK"
         action_taken = "BLOCK"
@@ -287,7 +299,9 @@ def merge_gate_registers(
         f"Critical findings: {critical_count}. "
         f"CGP action: {cgp_action}. "
         f"Deduplication: {len(cal_findings) + len(fa_findings)} raw → "
-        f"{len(merged_findings) - len(inter_domain)} unique + {len(inter_domain)} inter-domain."
+        f"{len(merged_findings) - len(inter_domain)} unique + {len(inter_domain)} inter-domain. "
+        "Council weighting: gate findings are attributed to roles SA (CAL) and EL (FA) and counted "
+        "equally; no polymath/council weighting is applied (automated gates, not a human council)."
     )
     merged_register.forge_cq_adjusted_threshold = cq_threshold
     merged_register.forge_cgp_action = cgp_action

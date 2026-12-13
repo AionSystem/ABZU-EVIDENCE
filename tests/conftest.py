@@ -1,66 +1,65 @@
-# FILE: /workspace/tests/conftest.py
+import types
+
 import pytest
-from hypothesis import settings, register_profile
+from hypothesis import settings
 
-from src.pde_types import PDEFinding, FindingsRegister, ForgeAuditResult, LLMResult
-from src.cal_gate import run_cal_gate
-from src.fa_gate import run_fa_gate
-from src.forge_audit import merge_gate_registers
-
-
-@pytest.fixture
-def mock_finding(severity='HIGH'):
-    """Fixture factory for creating a PDEFinding with optional severity."""
-    from src.pde_types import build_finding
-    return build_finding(
-        finding="Test finding for unit tests",
-        severity=severity,
-        domain="TEST_DOMAIN",
-        region="test_region",
-        finding_confidence=0.85
-    )
+from aionsystem_test.pde_types import PDEFinding, FindingsRegister
+from aionsystem_test.forge_audit import ForgeAuditResult
+from aionsystem_test.llm import LLMResult
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.fa_gate import run_fa_gate
+from aionsystem_test.forge_audit import merge_gate_registers
 
 
 @pytest.fixture
-def mock_register(findings=None):
-    """Fixture factory for creating a FindingsRegister with optional findings list."""
-    from src.pde_types import build_register
-    if findings is None:
-        findings = []
-    return build_register(findings=tuple(findings))
+def mock_finding():
+    """Factory fixture: mock_finding(severity='HIGH') -> PDEFinding."""
+    from helpers import build_finding
+
+    def _make(severity="HIGH"):
+        return build_finding(
+            finding="Test finding for unit tests",
+            severity=severity,
+            domain="FLAWS",
+            region="test_region",
+            finding_confidence=0.85,
+        )
+    return _make
+
+
+@pytest.fixture
+def mock_register():
+    """Factory fixture: mock_register(findings=None) -> FindingsRegister."""
+    from helpers import build_register
+
+    def _make(findings=None):
+        return build_register(findings=tuple(findings or ()))
+    return _make
 
 
 @pytest.fixture
 def mock_forge_result():
-    """Fixture factory for creating a ForgeAuditResult with two clean registers."""
-    from src.pde_types import build_register
-    cal_register = build_register(findings=())
-    fa_register = build_register(findings=())
-    return merge_gate_registers(cal_register, fa_register, skip_compliance=False)
+    """Factory fixture: mock_forge_result() -> ForgeAuditResult from two clean registers."""
+    from helpers import build_register
+
+    def _make(skip_compliance=False):
+        return merge_gate_registers(build_register(), build_register(), skip_compliance=skip_compliance)
+    return _make
 
 
 @pytest.fixture
-def mock_llm_result(success=True):
-    """Fixture factory for creating an LLMResult based on success flag."""
-    if success:
-        return LLMResult(
-            success=True,
-            message="LLM operation completed successfully",
-            tools_used=["test_tool"],
-            output_artifacts={"test": "artifact"}
-        )
-    else:
-        return LLMResult(
-            success=False,
-            message="LLM operation failed",
-            tools_used=[],
-            output_artifacts={}
-        )
+def mock_llm_result():
+    """Factory fixture: mock_llm_result(success=True) -> LLMResult."""
+    def _make(success=True):
+        if success:
+            return LLMResult(success=True, text="Generated test content")
+        return LLMResult(success=False, text=None, error="LLM call failed")
+    return _make
 
 
 # Register hypothesis profiles
-register_profile('ci', max_examples=200)
-register_profile('dev', max_examples=50)
+settings.register_profile('ci', max_examples=200)
+settings.register_profile('dev', max_examples=50)
 
 
 @pytest.fixture
@@ -246,3 +245,45 @@ def complete_function(x):
     """
     return x * 2
 '''
+
+
+# ── amplify end-to-end scratch environment ──────────────────────────────────
+@pytest.fixture
+def amplify_env(tmp_path, monkeypatch):
+    """chdir into a scratch project; stub subprocess + pytest + LLM. Returns a control object."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "mod.py").write_text("def f():\n    return 1\n")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_seed.py").write_text("import pytest\n")
+
+    from conftest_data import GOOD_TESTS
+    ctl = types.SimpleNamespace(
+        llm_text=GOOD_TESTS, llm_ok=True, pass_rates=[1.0], pytest_calls=0, llm_calls=0,
+        out=str(tmp_path / "out"),
+    )
+
+    def fake_llm(system, user, config=None, timeout=60):
+        ctl.llm_calls += 1
+        if not ctl.llm_ok:
+            return LLMResult(success=False, text=None, error="boom")
+        return LLMResult(success=True, text=ctl.llm_text)
+
+    def fake_pytest(test_dir, venv, report):
+        i = min(ctl.pytest_calls, len(ctl.pass_rates) - 1)
+        ctl.pytest_calls += 1
+        rate = ctl.pass_rates[i]
+        return {"passed": int(rate * 10), "failed": 10 - int(rate * 10), "pass_rate": rate, "output": "out"}
+
+    from aionsystem_test import amplify as amp
+    from aionsystem_test.config import Config
+    from aionsystem_test.llm import LLMResult
+    monkeypatch.setattr(amp, "call_llm", fake_llm)
+    monkeypatch.setattr(amp, "_run_pytest_in_sandbox", fake_pytest)
+    monkeypatch.setattr(amp.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="", stderr="", returncode=0))
+    monkeypatch.setattr(amp.subprocess, "check_output", lambda *a, **k: b"pytest==8.0\nhypothesis==6.0\n")
+    ctl.cfg = lambda **kw: Config(manifest_dir=ctl.out, cal_compliance=True, fa_compliance=False, max_retries=3, **kw)
+    ctl.tmp = tmp_path
+    return ctl
+
+

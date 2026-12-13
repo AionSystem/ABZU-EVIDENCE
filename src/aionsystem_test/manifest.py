@@ -21,14 +21,21 @@ FORGE v2.1 / PDE v0.5 findings resolved:
 
 import hashlib
 import json
+import logging
+import os
 import shutil
+import threading
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from . import __version__
+from ._validation import require
 from .fsve_score import ScoreTensor
 from .forge_audit import ForgeAuditResult
+
+logger = logging.getLogger(__name__)
 
 
 def _serialise(obj: Any) -> Any:
@@ -72,7 +79,7 @@ def write_manifest(
       abstraction_bargain: callers receive the manifest dict; they do not
         need to manage file rotation or hash computation.
     """
-    assert role, "role must be non-empty"
+    require(role, "role must be non-empty")
 
     timestamp = datetime.now(tz=timezone.utc).isoformat()
 
@@ -106,7 +113,8 @@ def write_manifest(
         }
 
     manifest: dict = {
-        "engine_version": "1.4.0",
+        "schema_version": "1.4",
+        "engine_version": __version__,
         "frameworks_applied": {
             "CAL": "v0.3", "FA": "v4.0", "FSVE": "v4.3",
             "POLY_ENGINEER": "v2.2", "FORGE": "v2.1", "PDE": "v0.5",
@@ -137,6 +145,17 @@ def write_manifest(
             prev_path = out_dir / "compliance_manifest.json.prev"
             shutil.copy2(out_path, prev_path)
 
-        out_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+        # Atomic write: temp file in the same directory, then os.replace().
+        # A failure mid-write (e.g. ENOSPC) leaves the previous manifest intact.
+        tmp_path = out_dir / f".compliance_manifest.json.{os.getpid()}.{threading.get_ident()}.tmp"
+        try:
+            tmp_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+            os.replace(tmp_path, out_path)
+            logger.info("Manifest written to %s", out_path)
+        except BaseException:
+            tmp_path.unlink(missing_ok=True)
+            raise
 
+    if dry_run:
+        logger.info("Dry run: manifest not written")
     return manifest

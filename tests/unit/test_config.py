@@ -1,10 +1,9 @@
-# FILE: /workspace/tests/unit/test_config.py
 """Unit tests for config.Config module."""
 import os
 import dataclasses
 import pytest
 
-from src.config import Config
+from aionsystem_test.config import Config
 
 
 class TestConfigDefaultConstruction:
@@ -46,7 +45,6 @@ class TestConfigFromEnv:
         monkeypatch.setenv('AIONSYSTEM_FSVE_TM_VOLATILITY_CAP', '0.50')
         monkeypatch.setenv('AIONSYSTEM_MANIFEST_DIR', '/tmp')
         monkeypatch.setenv('AIONSYSTEM_JSON_OUTPUT', 'true')
-        monkeypatch.setenv('AIONSYSTEM_DRY_RUN', 'true')
 
         cfg = Config.from_env()
         assert cfg.pass_threshold == 0.90
@@ -57,12 +55,11 @@ class TestConfigFromEnv:
         assert cfg.fsve_tm_volatility_cap == 0.50
         assert cfg.manifest_dir == '/tmp'
         assert cfg.json_output is True
-        assert cfg.dry_run is True
 
     def test_config_from_env_postcondition_pass_threshold_bounds(self, monkeypatch):
-        """pass_threshold=0.0 raises AssertionError; pass_threshold=1.0 passes."""
+        """pass_threshold=0.0 raises ValueError; pass_threshold=1.0 passes."""
         monkeypatch.setenv('AIONSYSTEM_PASS_THRESHOLD', '0.0')
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             Config.from_env()
 
         monkeypatch.setenv('AIONSYSTEM_PASS_THRESHOLD', '1.0')
@@ -70,25 +67,25 @@ class TestConfigFromEnv:
         assert cfg.pass_threshold == 1.0
 
     def test_config_from_env_postcondition_volatility_cap_bounds(self, monkeypatch):
-        """fsve_tm_volatility_cap=0.0 raises AssertionError."""
+        """fsve_tm_volatility_cap=0.0 raises ValueError."""
         monkeypatch.setenv('AIONSYSTEM_FSVE_TM_VOLATILITY_CAP', '0.0')
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             Config.from_env()
 
     def test_config_from_env_postcondition_forge_cq_bounds(self, monkeypatch):
         """forge_cq=-0.1 and forge_cq=1.1 both raise AssertionError."""
         monkeypatch.setenv('AIONSYSTEM_FORGE_CQ', '-0.1')
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             Config.from_env()
 
         monkeypatch.setenv('AIONSYSTEM_FORGE_CQ', '1.1')
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             Config.from_env()
 
     def test_config_from_env_postcondition_confidence_floor_bounds(self, monkeypatch):
-        """pde_confidence_floor=1.5 raises AssertionError."""
+        """pde_confidence_floor=1.5 raises ValueError."""
         monkeypatch.setenv('AIONSYSTEM_PDE_CONFIDENCE_FLOOR', '1.5')
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             Config.from_env()
 
 
@@ -115,7 +112,7 @@ class TestConfigValidLiterals:
 
     def test_config_forge_council_tier_valid_literals(self):
         """forge_council_tier accepts all five tier literals."""
-        for tier in ['SOVEREIGN', 'HIGH', 'MEDIUM', 'LOW', 'MINIMAL']:
+        for tier in ['CORE', 'STANDARD', 'FULL', 'DEEP', 'FULL_SWEEP']:
             cfg = Config(forge_council_tier=tier)
             assert cfg.forge_council_tier == tier
 
@@ -132,11 +129,6 @@ class TestConfigDefaults:
         """json_output defaults to False."""
         cfg = Config()
         assert cfg.json_output is False
-
-    def test_config_dry_run_default_false(self):
-        """dry_run defaults to False."""
-        cfg = Config()
-        assert cfg.dry_run is False
 
 
 class TestConfigMaxRetries:

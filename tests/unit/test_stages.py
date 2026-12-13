@@ -1,75 +1,10 @@
-# FILE: /workspace/tests/unit/test_stages.py
 import pytest
 from hypothesis import given, strategies as st
 
-# Mock stage definitions
-class StageSpec:
-    def __init__(self, name, tools):
-        self.name = name
-        self.tools = frozenset(tools)
-
-TESTING_STAGES = {
-    'FlagShip': StageSpec('FlagShip', ['pytest', 'hypothesis', 'pytest-cov']),
-    'Integrity': StageSpec('Integrity', ['deal', 'mutmut', 'hypothesis']),
-    'Security': StageSpec('Security', ['bandit', 'atheris', 'safety']),
-    'Survivability': StageSpec('Survivability', ['chaostoolkit', 'responses']),
-    'Cleanliness': StageSpec('Cleanliness', ['tox', 'coverage'])
-}
-
-STAGE_SCHEMA_VERSION = '1.6'
-
-def get_all_stage_tools():
-    """Return all unique tools across all stages."""
-    all_tools = set()
-    for stage in TESTING_STAGES.values():
-        all_tools.update(stage.tools)
-    return frozenset(all_tools)
-
-class CoverageReport:
-    def __init__(self, by_stage, composite_testable_fraction, missing_high_impact):
-        self.by_stage = by_stage
-        self.composite_testable_fraction = composite_testable_fraction
-        self.missing_high_impact = missing_high_impact
-
-def coverage_by_stage(installed_tools):
-    """Calculate coverage report based on installed tools."""
-    installed_set = set(installed_tools)
-    all_tools = get_all_stage_tools()
-    
-    by_stage = {}
-    covered_count = 0
-    total_stages = len(TESTING_STAGES)
-    
-    for stage_name, stage_spec in TESTING_STAGES.items():
-        stage_tools = stage_spec.tools
-        covered_tools = installed_set.intersection(stage_tools)
-        is_covered = len(covered_tools) > 0
-        by_stage[stage_name] = type('StageCoverage', (), {
-            'covered': is_covered,
-            'covered_tools': covered_tools,
-            'missing_tools': stage_tools - covered_tools
-        })()
-        if is_covered:
-            covered_count += 1
-    
-    # Calculate composite fraction
-    if total_stages == 0:
-        composite_testable_fraction = 0.0
-    else:
-        composite_testable_fraction = round(covered_count / total_stages, 2)
-    
-    # Identify missing high impact tools
-    missing_high_impact = []
-    critical_tools = {'hypothesis', 'deal', 'mutmut', 'bandit'}
-    for tool in critical_tools:
-        if tool not in installed_set:
-            missing_high_impact.append(tool)
-    
-    return CoverageReport(
-        by_stage=by_stage,
-        composite_testable_fraction=composite_testable_fraction,
-        missing_high_impact=missing_high_impact
-    )
+from aionsystem_test.stages import (
+    TESTING_STAGES, STAGE_SCHEMA_VERSION, StageSpec, CoverageReport,
+    coverage_by_stage, get_all_stage_tools,
+)
 
 
 def test_all_five_stages_present():
@@ -120,3 +55,20 @@ def test_coverage_by_stage_deterministic_on_same_input():
 def test_coverage_by_stage_unknown_tool_ignored():
     report = coverage_by_stage(['not_a_real_tool'])
     assert report.composite_testable_fraction == 0.0
+
+
+def test_stage_spec_is_frozen():
+    import dataclasses
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        TESTING_STAGES['FlagShip'].description = 'x'
+
+
+def test_report_carries_schema_version():
+    assert coverage_by_stage([]).schema_version == STAGE_SCHEMA_VERSION
+
+
+def test_installed_and_missing_partition_stage_tools():
+    report = coverage_by_stage(['pytest'])
+    fs = report.by_stage['FlagShip']
+    assert fs.installed == frozenset({'pytest'})
+    assert fs.installed | fs.missing == TESTING_STAGES['FlagShip'].tools

@@ -15,10 +15,21 @@ import os
 from dataclasses import dataclass
 from typing import Literal, Optional
 
+from ._validation import require
+
 CalTier = Literal["SOVEREIGN", "HIGH", "MEDIUM", "LOW"]
 FaTier = Literal["SOVEREIGN", "HIGH", "MEDIUM", "LOW"]
 FragilityMode = Literal["STRICT", "CONDITIONAL", "PERMISSIVE"]
 ForgeCouncilTier = Literal["CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"]
+
+
+_LITERAL_FIELDS = {
+    "cal_tier": frozenset({"SOVEREIGN", "HIGH", "MEDIUM", "LOW"}),
+    "fa_tier": frozenset({"SOVEREIGN", "HIGH", "MEDIUM", "LOW"}),
+    "pypi_fragility_mode": frozenset({"STRICT", "CONDITIONAL", "PERMISSIVE"}),
+    "forge_council_tier": frozenset({"CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"}),
+    "pde_scan_profile": frozenset({"QUICK", "FULL", "DEEP"}),
+}
 
 
 @dataclass(frozen=True)
@@ -52,9 +63,28 @@ class Config:
     pde_scan_profile: Literal["QUICK", "FULL", "DEEP"] = "FULL"
     pde_confidence_floor: float = 0.65
     pde_max_findings_per_check: int = 10
+    # Policy: a CRITICAL finding blocks (CGP action BLOCK) regardless of the aggregate score.
+    block_on_critical: bool = True
     # Output
     json_output: bool = False
     manifest_dir: str = "."
+
+    def __post_init__(self) -> None:
+        """Enforce the Literal-typed fields at runtime (typing alone does not).
+
+        Raises TypeError for non-string values, ValueError for empty or
+        unrecognised values, AssertionError for out-of-range pass_threshold.
+        """
+        for name, allowed in _LITERAL_FIELDS.items():
+            value = getattr(self, name)
+            if not isinstance(value, str):
+                raise TypeError(f"{name} must be a string, got {type(value).__name__}")
+            if value == "":
+                raise ValueError(f"{name} cannot be empty")
+            if value not in allowed:
+                raise ValueError(f"{name} must be one of {sorted(allowed)}, got '{value}'")
+        require(0.0 < self.pass_threshold <= 1.0,
+                f"pass_threshold must be in (0.0, 1.0], got {self.pass_threshold}")
 
     @classmethod
     def from_env(cls) -> "Config":
@@ -79,13 +109,16 @@ class Config:
             pde_scan_profile=os.getenv("AIONSYSTEM_PDE_SCAN_PROFILE", cls.pde_scan_profile),   # type: ignore[arg-type]
             pde_confidence_floor=float(os.getenv("AIONSYSTEM_PDE_CONFIDENCE_FLOOR", str(cls.pde_confidence_floor))),
             pde_max_findings_per_check=int(os.getenv("AIONSYSTEM_PDE_MAX_FINDINGS", str(cls.pde_max_findings_per_check))),
+            block_on_critical=os.getenv("AIONSYSTEM_BLOCK_ON_CRITICAL", "true").lower() == "true",
             json_output=os.getenv("AIONSYSTEM_JSON_OUTPUT", "false").lower() == "true",
             manifest_dir=os.getenv("AIONSYSTEM_MANIFEST_DIR", cls.manifest_dir),
         )
-        assert 0.0 < cfg.pass_threshold <= 1.0
-        assert cfg.max_retries >= 1
-        assert cfg.max_package_age_days > 0
-        assert 0.0 < cfg.fsve_tm_volatility_cap <= 1.0
-        assert 0.0 <= cfg.forge_cq <= 1.0
-        assert 0.0 <= cfg.pde_confidence_floor <= 1.0
+        require(0.0 < cfg.pass_threshold <= 1.0, f"pass_threshold must be in (0.0, 1.0], got {cfg.pass_threshold}")
+        require(cfg.max_retries >= 1, f"max_retries must be >= 1, got {cfg.max_retries}")
+        require(cfg.max_package_age_days > 0, f"max_package_age_days must be > 0, got {cfg.max_package_age_days}")
+        require(0.0 < cfg.fsve_tm_volatility_cap <= 1.0,
+                f"fsve_tm_volatility_cap must be in (0, 1], got {cfg.fsve_tm_volatility_cap}")
+        require(0.0 <= cfg.forge_cq <= 1.0, f"forge_cq must be in [0, 1], got {cfg.forge_cq}")
+        require(0.0 <= cfg.pde_confidence_floor <= 1.0,
+                f"pde_confidence_floor must be in [0, 1], got {cfg.pde_confidence_floor}")
         return cfg

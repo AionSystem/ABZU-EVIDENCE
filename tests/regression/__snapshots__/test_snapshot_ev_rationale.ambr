@@ -1,0 +1,29 @@
+# serializer version: 1
+# name: test_disclaimer_text
+  'MVS Basic ScoreTensor — 4 of 13 FSVE v4.3 axes. Do not treat as equivalent to a full FSVE run.'
+# ---
+# name: test_ev_rationale_text
+  'EV = (coverage_fraction + pass_rate) / 2.0. Equal weighting is a design choice made under data scarcity: no empirical calibration data exists to justify differential weights. This choice is [R] Reasoned — it will be revisited when FCL data is available. Per FSVE Principle 3 (Scores Are Claims), this assumption is declared, not hidden.'
+# ---
+# name: test_rationale_declares_equal_weighting_and_reasoned_tag[again]
+  'EV = (coverage_fraction + pass_rate) / 2.0. Equal weighting is a design choice made under data scarcity: no empirical calibration data exists to justify differential weights. This choice is [R] Reasoned — it will be revisited when FCL data is available. Per FSVE Principle 3 (Scores Are Claims), this assumption is declared, not hidden.'
+# ---
+# name: test_status_snapshot_standard_run
+  dict({
+    'ev': 0.85,
+    'f_x': 0.0,
+    'fmia_status': 'OK',
+    'r_s': 1.0,
+    't_m': 0.0,
+    'validity': 'VALID',
+  })
+# ---
+# name: test_status_snapshot_when_volatility_cap_fires
+  dict({
+    'capped': True,
+    'ev': 0.7,
+    'fmia_status': 'G17_VOLATILITY_INHIBITION_FIRED',
+    't_m': 0.5,
+    'validity': 'VALID',
+  })
+# ---

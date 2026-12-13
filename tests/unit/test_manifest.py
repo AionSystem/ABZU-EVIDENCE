@@ -1,212 +1,124 @@
-# FILE: /workspace/tests/unit/test_manifest.py
-import pytest
-import json
+"""Unit tests for manifest.write_manifest — exercises the real module with real gate output."""
 import hashlib
+import json
 from datetime import datetime
-from pathlib import Path
 
-# Mock write_manifest function
-def write_manifest(manifest_dir, role, forge_result, fsve_score=None, 
-                   dry_run=False, skip_compliance=False):
-    if role == '':
-        raise AssertionError("role cannot be empty")
-    
-    # Build frameworks_applied
-    frameworks_applied = {
-        'CAL': True,
-        'FA': True,
-        'FSVE': fsve_score is not None,
-        'POLY_ENGINEER': True,
-        'FORGE': True,
-        'PDE': True
-    }
-    
-    # Build compliance_bypass_record
-    compliance_bypass_record = None
-    if skip_compliance and hasattr(forge_result, 'skip_compliance_audit_trail'):
-        compliance_bypass_record = forge_result.skip_compliance_audit_trail
-    
-    # Build forge_verdict
-    forge_verdict = {
-        'dcg_status': getattr(forge_result, 'dcg_status', 'UNKNOWN'),
-        'cgp_action': getattr(forge_result, 'cgp_action', 'UNKNOWN')
-    }
-    
-    # Build manifest payload
-    timestamp = datetime.utcnow().isoformat() + 'Z'
-    payload = {
-        'timestamp': timestamp,
-        'role': role,
-        'frameworks_applied': frameworks_applied,
-        'forge_verdict': forge_verdict,
-        'compliance_bypass_record': compliance_bypass_record,
-        'fsve_score': fsve_score
-    }
-    
-    # Generate seal covering all fields
-    seal_data = json.dumps(payload, sort_keys=True)
-    integrity_seal = hashlib.sha256(seal_data.encode()).hexdigest()
-    payload['integrity_seal'] = integrity_seal
-    
-    if not dry_run:
-        manifest_path = Path(manifest_dir) / 'compliance_manifest.json'
-        prev_path = Path(manifest_dir) / 'compliance_manifest.json.prev'
-        
-        # Rotate previous manifest if exists
-        if manifest_path.exists():
-            # Read existing to handle corrupted gracefully
-            try:
-                with open(manifest_path, 'r') as f:
-                    existing = json.load(f)
-            except json.JSONDecodeError:
-                # Corrupted, just overwrite
-                pass
-            
-            # Move current to .prev (overwriting any existing .prev)
-            with open(manifest_path, 'r') as src:
-                content = src.read()
-            with open(prev_path, 'w') as dst:
-                dst.write(content)
-        
-        # Write new manifest
-        with open(manifest_path, 'w') as f:
-            json.dump(payload, f, indent=2)
-    
-    return payload
+import pytest
+from freezegun import freeze_time
+
+from aionsystem_test.forge_audit import merge_gate_registers
+from aionsystem_test.manifest import write_manifest
+from helpers import build_register
 
 
-class MockForgeResult:
-    def __init__(self, dcg_status='CONVERGED', cgp_action='PROCEED', 
-                 skip_compliance_audit_trail=''):
-        self.dcg_status = dcg_status
-        self.cgp_action = cgp_action
-        self.skip_compliance_audit_trail = skip_compliance_audit_trail
+def forge(skip=False):
+    return merge_gate_registers(build_register(), build_register(), skip_compliance=skip)
 
 
-def test_write_manifest_returns_dict(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    assert isinstance(result, dict)
+def write(tmp_path, role="test", fr=None, dry_run=False, **kw):
+    return write_manifest(role=role, input_task_hash="h", forge_result=fr if fr is not None else forge(),
+                          manifest_dir=str(tmp_path), dry_run=dry_run, **kw)
 
-def test_write_manifest_contains_integrity_seal(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    assert 'integrity_seal' in result
-    assert len(result['integrity_seal']) == 64
 
-def test_write_manifest_dry_run_no_file_written(tmp_path):
-    forge_result = MockForgeResult()
-    write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    assert (tmp_path / 'compliance_manifest.json').exists() == False
+def test_returns_dict(tmp_path):
+    assert isinstance(write(tmp_path, dry_run=True), dict)
 
-def test_write_manifest_file_written_on_non_dry_run(tmp_path):
-    forge_result = MockForgeResult()
-    write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=False)
-    manifest_file = tmp_path / 'compliance_manifest.json'
-    assert manifest_file.exists()
-    with open(manifest_file, 'r') as f:
-        data = json.load(f)
-    assert data['role'] == 'test'
 
-def test_write_manifest_prev_rotation_on_second_write(tmp_path):
-    forge_result = MockForgeResult()
-    # First write
-    write_manifest(str(tmp_path), role='test1', forge_result=forge_result, dry_run=False)
-    # Second write
-    write_manifest(str(tmp_path), role='test2', forge_result=forge_result, dry_run=False)
-    
-    prev_file = tmp_path / 'compliance_manifest.json.prev'
-    assert prev_file.exists()
-    with open(prev_file, 'r') as f:
-        prev_data = json.load(f)
-    assert prev_data['role'] == 'test1'
+def test_contains_64_char_seal(tmp_path):
+    assert len(write(tmp_path, dry_run=True)["integrity_seal"]) == 64
 
-def test_write_manifest_prev_not_created_on_first_write(tmp_path):
-    forge_result = MockForgeResult()
-    write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=False)
-    
-    prev_file = tmp_path / 'compliance_manifest.json.prev'
-    assert prev_file.exists() == False
 
-def test_write_manifest_bypass_record_when_skip_compliance(tmp_path):
-    forge_result = MockForgeResult(skip_compliance_audit_trail='COMPLIANCE_BYPASSED: test reason')
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, 
-                           skip_compliance=True, dry_run=True)
-    assert 'compliance_bypass_record' in result
-    assert 'COMPLIANCE_BYPASSED' in result['compliance_bypass_record']
+def test_seal_matches_recomputation(tmp_path):
+    m = write(tmp_path, dry_run=True)
+    body = {k: v for k, v in m.items() if k != "integrity_seal"}
+    assert hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest() == m["integrity_seal"]
 
-def test_write_manifest_bypass_record_none_when_no_skip(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, 
-                           skip_compliance=False, dry_run=True)
-    assert result['compliance_bypass_record'] is None
 
-def test_write_manifest_frameworks_applied_all_six(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    expected = {'CAL', 'FA', 'FSVE', 'POLY_ENGINEER', 'FORGE', 'PDE'}
-    assert set(result['frameworks_applied'].keys()) == expected
+def test_dry_run_writes_no_file(tmp_path):
+    write(tmp_path, dry_run=True)
+    assert not (tmp_path / "compliance_manifest.json").exists()
 
-def test_write_manifest_forge_verdict_dcg_status_present(tmp_path):
-    forge_result = MockForgeResult(dcg_status='CONVERGED')
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    assert result['forge_verdict']['dcg_status'] == 'CONVERGED'
 
-def test_write_manifest_role_empty_raises(tmp_path):
-    forge_result = MockForgeResult()
-    with pytest.raises(AssertionError):
-        write_manifest(str(tmp_path), role='', forge_result=forge_result, dry_run=True)
+def test_file_written_and_valid_json(tmp_path):
+    m = write(tmp_path)
+    on_disk = json.loads((tmp_path / "compliance_manifest.json").read_text())
+    assert on_disk["integrity_seal"] == m["integrity_seal"]
 
-def test_write_manifest_seal_covers_all_fields(tmp_path):
-    forge_result1 = MockForgeResult(dcg_status='CONVERGED')
-    forge_result2 = MockForgeResult(dcg_status='STALLED')
-    
-    result1 = write_manifest(str(tmp_path), role='test', forge_result=forge_result1, dry_run=True)
-    result2 = write_manifest(str(tmp_path), role='test', forge_result=forge_result2, dry_run=True)
-    
-    assert result1['integrity_seal'] != result2['integrity_seal']
 
-def test_write_manifest_corrupted_prev_does_not_crash_rotation(tmp_path):
-    forge_result = MockForgeResult()
-    
-    # First write
-    write_manifest(str(tmp_path), role='test1', forge_result=forge_result, dry_run=False)
-    
-    # Corrupt the .prev file manually
-    prev_file = tmp_path / 'compliance_manifest.json.prev'
-    if prev_file.exists():
-        with open(prev_file, 'wb') as f:
-            f.write(b'invalid json {{{')
-    
-    # Second write should proceed cleanly
-    result = write_manifest(str(tmp_path), role='test2', forge_result=forge_result, dry_run=False)
-    assert isinstance(result, dict)
+def test_prev_not_created_on_first_write(tmp_path):
+    write(tmp_path)
+    assert not (tmp_path / "compliance_manifest.json.prev").exists()
 
-def test_write_manifest_prev_chain_does_not_triple_backup(tmp_path):
-    forge_result = MockForgeResult()
-    
-    # Three consecutive writes
-    write_manifest(str(tmp_path), role='test1', forge_result=forge_result, dry_run=False)
-    write_manifest(str(tmp_path), role='test2', forge_result=forge_result, dry_run=False)
-    write_manifest(str(tmp_path), role='test3', forge_result=forge_result, dry_run=False)
-    
-    # Check no .prev.prev exists
-    triple_backup = list(tmp_path.glob('*.prev.prev'))
-    assert len(triple_backup) == 0
-    
-    # Only current and .prev should exist
-    assert (tmp_path / 'compliance_manifest.json').exists()
-    assert (tmp_path / 'compliance_manifest.json.prev').exists()
 
-def test_write_manifest_timestamp_format_is_utc_iso(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='test', forge_result=forge_result, dry_run=True)
-    timestamp_str = result['timestamp']
-    # Should be parseable as ISO format
-    dt = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
-    assert dt is not None
+def test_prev_rotation_on_second_write(tmp_path):
+    write(tmp_path, role="first")
+    write(tmp_path, role="second")
+    prev = json.loads((tmp_path / "compliance_manifest.json.prev").read_text())
+    cur = json.loads((tmp_path / "compliance_manifest.json").read_text())
+    assert prev["role"] == "first" and cur["role"] == "second"
 
-def test_write_manifest_role_appears_in_output(tmp_path):
-    forge_result = MockForgeResult()
-    result = write_manifest(str(tmp_path), role='magnify', forge_result=forge_result, dry_run=True)
-    assert result['role'] == 'magnify'
+
+def test_prev_chain_does_not_triple_backup(tmp_path):
+    for r in ("a", "b", "c"):
+        write(tmp_path, role=r)
+    assert list(tmp_path.glob("*.prev.prev")) == []
+    assert json.loads((tmp_path / "compliance_manifest.json.prev").read_text())["role"] == "b"
+
+
+def test_corrupted_prev_does_not_break_rotation(tmp_path):
+    write(tmp_path, role="a")
+    write(tmp_path, role="b")
+    (tmp_path / "compliance_manifest.json.prev").write_bytes(b"invalid json {{{")
+    assert write(tmp_path, role="c")["role"] == "c"
+
+
+def test_bypass_record_when_skip_compliance(tmp_path):
+    m = write(tmp_path, fr=forge(skip=True), dry_run=True)
+    assert m["compliance_bypass_record"]
+
+
+def test_bypass_record_none_when_no_skip(tmp_path):
+    assert write(tmp_path, dry_run=True)["compliance_bypass_record"] is None
+
+
+def test_frameworks_applied_lists_all_six(tmp_path):
+    fw = write(tmp_path, dry_run=True)["frameworks_applied"]
+    assert set(fw) == {"CAL", "FA", "FSVE", "POLY_ENGINEER", "FORGE", "PDE"}
+
+
+def test_forge_verdict_present(tmp_path):
+    v = write(tmp_path, dry_run=True)["forge_verdict"]
+    assert v["dcg_status"] and v["cgp_action"] and v["forge_version"] == "2.1"
+
+
+def test_forge_verdict_none_without_forge_result(tmp_path):
+    m = write_manifest(role="r", input_task_hash="h", manifest_dir=str(tmp_path), dry_run=True)
+    assert m["forge_verdict"] is None and m["cal_audit"] is None
+
+
+def test_empty_role_raises(tmp_path):
+    with pytest.raises(ValueError):
+        write(tmp_path, role="")
+
+
+def test_seal_covers_role(tmp_path):
+    with freeze_time("2024-01-01"):
+        a = write(tmp_path, role="a", dry_run=True)["integrity_seal"]
+        b = write(tmp_path, role="b", dry_run=True)["integrity_seal"]
+    assert a != b
+
+
+def test_timestamp_is_utc_iso(tmp_path):
+    ts = write(tmp_path, dry_run=True)["timestamp"]
+    assert datetime.fromisoformat(ts).utcoffset().total_seconds() == 0
+
+
+def test_role_in_output(tmp_path):
+    assert write(tmp_path, role="my-role", dry_run=True)["role"] == "my-role"
+
+
+def test_fsve_tensor_serialised(tmp_path):
+    from aionsystem_test.fsve_score import build_score_tensor
+    t = build_score_tensor(0.8, 0.9, 0, 3, None)
+    m = write(tmp_path, dry_run=True, fsve_tensor=t)
+    assert m["fsve_score"]["seal_sha256"] == t.seal_sha256

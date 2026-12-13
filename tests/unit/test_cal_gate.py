@@ -1,9 +1,8 @@
-# FILE: /workspace/tests/unit/test_cal_gate.py
 """Unit tests for cal_gate module."""
 import pytest
 
-from src.cal_gate import run_cal_gate
-from src.pde_types import FindingsRegister
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.pde_types import FindingsRegister
 
 
 class TestCalGateBasic:
@@ -15,10 +14,9 @@ class TestCalGateBasic:
         assert isinstance(result, FindingsRegister)
 
     def test_cal_gate_empty_source_returns_clean(self):
-        """Empty string source → cert='CLEAN'; no crash."""
-        result = run_cal_gate("")
-        assert result.certification == 'CLEAN'
-        assert result.total_findings == 0
+        """Empty string source violates the documented non-empty precondition."""
+        with pytest.raises(ValueError, match="non-empty"):
+            run_cal_gate("")
 
     def test_cal_gate_whitespace_only_source_returns_clean(self):
         """Source of only whitespace/newlines → cert='CLEAN'."""
@@ -68,7 +66,7 @@ def swallow():
         pass
 """
         result = run_cal_gate(code, tier='SOVEREIGN')
-        assert any('ECI' in f.finding for f in result.findings)
+        assert any('except Exception' in f.finding and f.severity == 'HIGH' for f in result.findings)
 
 
 class TestCalGateLoopInvariants:

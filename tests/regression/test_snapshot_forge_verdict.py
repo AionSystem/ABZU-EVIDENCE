@@ -1,40 +1,42 @@
-import pytest
+"""Snapshot (regression) tests of the real FORGE council-verdict text.
+
+Update intentionally with:  pytest tests/regression --snapshot-update
+"""
 from syrupy.assertion import SnapshotAssertion
 
-def generate_forge_verdict(clean_code=True, critical=False, bypass=False, inter_domain=False):
-    if bypass:
-        return "Compliance bypassed for test run."
-    if critical:
-        return "CRITICAL findings detected. Action: BLOCK."
-    if inter_domain:
-        return "Inter-domain synthesis detected. Escalation required."
-    if clean_code:
-        return "Code quality converged. Action: ALLOW."
-    return "Findings present. Review required."
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.fa_gate import run_fa_gate
+from aionsystem_test.forge_audit import merge_gate_registers
+from helpers import build_finding, build_register
 
-def test_snapshot_forge_verdict_clean_code(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(clean_code=True)
-    assert verdict == snapshot
+CLEAN = 'def f():\n    """speech_act: ASSERTIVE\n    computability_class: FINITE\n    abstraction_bargain: x"""\n    return 1\n'
+BARE = "def f():\n    try:\n        pass\n    except:\n        pass\n"
 
-def test_snapshot_forge_verdict_critical_finding_present(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(critical=True)
-    assert verdict == snapshot
 
-def test_snapshot_forge_verdict_bypassed_run(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(bypass=True)
-    assert verdict == snapshot
+def verdict(cal, fa, **kw):
+    return merge_gate_registers(cal, fa, **kw).merged_register.forge_council_verdict
 
-def test_snapshot_forge_verdict_stalled_inter_domain(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(inter_domain=True)
-    assert verdict == snapshot
 
-def test_snapshot_forge_verdict_contains_no_placeholder_text(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(clean_code=True)
-    assert "TODO" not in verdict
-    assert "FIXME" not in verdict
-    assert "[PLACEHOLDER]" not in verdict
-    assert verdict == snapshot
+def test_verdict_clean_code(snapshot: SnapshotAssertion):
+    assert verdict(run_cal_gate(CLEAN), run_fa_gate(CLEAN)) == snapshot
 
-def test_snapshot_forge_verdict_update_requires_explicit_flag(snapshot: SnapshotAssertion):
-    verdict = generate_forge_verdict(clean_code=True)
-    assert verdict == snapshot
+
+def test_verdict_critical_finding(snapshot: SnapshotAssertion):
+    assert verdict(run_cal_gate(BARE), run_fa_gate(CLEAN)) == snapshot
+
+
+def test_verdict_bypassed_run(snapshot: SnapshotAssertion):
+    r = merge_gate_registers(None, None, skip_compliance=True, skip_reason="snapshot")
+    assert r.merged_register.forge_council_verdict == snapshot
+    assert r.skip_compliance_audit_trail == snapshot(name="audit_trail")
+
+
+def test_verdict_inter_domain_synthesis(snapshot: SnapshotAssertion):
+    cal = build_register([build_finding(severity="HIGH", region="line 3", forge_role="SA")])
+    fa = build_register([build_finding(severity="HIGH", region="function 'g' line 3", forge_role="EL")])
+    assert verdict(cal, fa) == snapshot
+
+
+def test_verdict_has_no_placeholder_text():
+    for text in (verdict(run_cal_gate(CLEAN), run_fa_gate(CLEAN)), verdict(run_cal_gate(BARE), None)):
+        assert text and not any(p in text for p in ("TODO", "FIXME", "[PLACEHOLDER]", "None"))

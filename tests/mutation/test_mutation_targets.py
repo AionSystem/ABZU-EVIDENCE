@@ -1,162 +1,149 @@
-# FILE: /workspace/tests/mutation/test_mutation_targets.py
+"""Mutation-killing tests: pin the exact constants / boundaries / formulas of the real code.
+
+Each assertion is chosen so that a plausible mutant (off-by-one threshold, changed constant,
+swapped operator) makes it fail. They run as ordinary tests; `mutmut` uses them as its oracle.
+"""
+import math
+
 import pytest
-import deal
+
+from aionsystem_test.config import Config
+from aionsystem_test.forge_audit import merge_gate_registers
+from aionsystem_test.fsve_score import build_score_tensor
+from aionsystem_test.pde_types import CONFIDENCE_FLOOR, compute_pdes
+from helpers import build_finding, build_register
 
 
-@deal.pre(lambda coverage_fraction, pass_rate: 0.0 <= coverage_fraction <= 1.0)
-@deal.pre(lambda coverage_fraction, pass_rate: 0.0 <= pass_rate <= 1.0)
-@deal.post(lambda result: 0.0 <= result.ev <= 1.0)
-def build_score_tensor_mock(coverage_fraction, pass_rate):
-    """Mock function with contracts for mutation testing."""
-    ev = round((coverage_fraction + pass_rate) / 2.0, 4)
-    
-    class Result:
-        def __init__(self, ev_val):
-            self.ev = ev_val
-    
-    return Result(ev)
+# ── PDE confidence floor (0.65) ─────────────────────────────────────────────
+def test_confidence_floor_constant():
+    assert CONFIDENCE_FLOOR == 0.65
 
 
-def test_deal_contract_build_score_tensor_ev_bounds():
-    """@deal.pre: coverage_fraction in [0,1], pass_rate in [0,1].
-    @deal.post: result.ev in [0,1].
-    Asserts: deal contract holds under mutmut arithmetic mutations."""
-    # Test valid inputs
-    result = build_score_tensor_mock(0.5, 0.8)
-    assert 0.0 <= result.ev <= 1.0
-    
-    result = build_score_tensor_mock(0.0, 0.0)
-    assert 0.0 <= result.ev <= 1.0
-    
-    result = build_score_tensor_mock(1.0, 1.0)
-    assert 0.0 <= result.ev <= 1.0
+@pytest.mark.parametrize("conf,flag", [(0.64, "LOW_CONFIDENCE"), (0.65, "ADEQUATE"), (0.66, "ADEQUATE"),
+                                       (0.0, "LOW_CONFIDENCE"), (1.0, "ADEQUATE")])
+def test_confidence_flag_boundary(conf, flag):
+    assert build_finding(finding_confidence=conf).confidence_flag == flag
 
 
-@deal.post(lambda result: 0.0 <= result.pdes <= 1.0)
-def compute_pdes_mock(findings):
-    """Mock compute_pdes with tanh bound contract."""
-    import math
-    if not findings:
-        pdes = 0.0
-    else:
-        total_conf = sum(f['confidence'] for f in findings)
-        pdes = math.tanh(total_conf / 10.0)
-    
-    class Result:
-        def __init__(self, pdes_val):
-            self.pdes = pdes_val
-    
-    return Result(pdes)
+@pytest.mark.parametrize("bad", [-0.0001, 1.0001])
+def test_confidence_range_is_inclusive_0_1(bad):
+    with pytest.raises(ValueError):
+        build_finding(finding_confidence=bad)
+    build_finding(finding_confidence=0.0)
+    build_finding(finding_confidence=1.0)
 
 
-def test_deal_contract_compute_pdes_tanh_bound():
-    """@deal.post: 0.0 <= pdes <= 1.0.
-    Mutmut target: tanh formula — killed if mutation causes > 1.0.
-    Asserts: tanh bound is mutation-tested."""
-    findings = [{'confidence': 0.9} for _ in range(100)]
-    result = compute_pdes_mock(findings)
-    assert 0.0 <= result.pdes <= 1.0
-    
-    result = compute_pdes_mock([])
-    assert 0.0 <= result.pdes <= 1.0
+# ── PDES formula: tanh(sum(weight*conf) / domains) ──────────────────────────
+@pytest.mark.parametrize("sev,w", [("CRITICAL", 1.0), ("HIGH", 0.6), ("MEDIUM", 0.3), ("LOW", 0.1)])
+def test_pdes_severity_weights_exact(sev, w):
+    f = build_finding(severity=sev, finding_confidence=0.5)
+    pdes, _, _ = compute_pdes([f], 6)
+    assert pdes == round(math.tanh(w * 0.5 / 6), 4)
 
 
-@deal.post(lambda result: result.cq_threshold >= 0.70)
-def compute_cq_threshold_mock(forge_cq):
-    """Mock CQ threshold calculation with minimum bound contract."""
-    cq_threshold = round(0.70 + forge_cq * 0.30, 4)
-    
-    class Result:
-        def __init__(self, threshold):
-            self.cq_threshold = threshold
-    
-    return Result(cq_threshold)
+def test_pdes_empty_is_zero_and_domain_none():
+    assert compute_pdes([], 6) == (0.0, "NONE", round((12 - 6) / 12, 4))
 
 
-def test_deal_contract_cq_threshold_minimum():
-    """@deal.post: cq_adjusted_threshold >= 0.70.
-    Mutmut target: 0.70 constant — killed if mutated to 0.69.
-    Asserts: lower bound is mutation-tested."""
-    result = compute_cq_threshold_mock(0.0)
-    assert result.cq_threshold >= 0.70
-    
-    result = compute_cq_threshold_mock(1.0)
-    assert result.cq_threshold >= 0.70
+def test_pdes_divisor_is_active_domains():
+    f = build_finding(severity="CRITICAL", finding_confidence=1.0)
+    assert compute_pdes([f], 3)[0] == round(math.tanh(1 / 3), 4)
+    assert compute_pdes([f], 12)[0] == round(math.tanh(1 / 12), 4)
 
 
-@deal.inv(lambda result: result.r_s == round(1.0 - result.f_x, 4))
-def compute_rs_mock(f_x):
-    """Mock r_s computation with invariant contract."""
-    r_s = round(1.0 - f_x, 4)
-    
-    class Result:
-        def __init__(self, f_x_val, r_s_val):
-            self.f_x = f_x_val
-            self.r_s = r_s_val
-    
-    return Result(f_x, r_s)
+def test_pdes_max_domain_is_most_pressured():
+    a = build_finding(domain="FLAWS", severity="LOW", finding_confidence=0.5)
+    b = build_finding(domain="GAPS", severity="CRITICAL", finding_confidence=0.5)
+    assert compute_pdes([a, b], 6)[1] == "GAPS"
 
 
-def test_deal_contract_r_s_complement():
-    """@deal.inv: r_s == round(1.0 - f_x, 4).
-    Mutmut target: complement formula — killed if subtracted from wrong value.
-    Asserts: invariant mutation-tested."""
-    result = compute_rs_mock(0.4)
-    assert result.r_s == round(1.0 - result.f_x, 4)
-    
-    result = compute_rs_mock(0.0)
-    assert result.r_s == round(1.0 - result.f_x, 4)
+def test_coverage_gap_formula():
+    assert compute_pdes([], 3)[2] == 0.75 and compute_pdes([], 12)[2] == 0.0
 
 
-@deal.pre(lambda finding_confidence: 0.0 <= finding_confidence <= 1.0)
-@deal.post(lambda result: (result.confidence_flag == 'ADEQUATE') == (result.confidence >= 0.65))
-def compute_confidence_flag_mock(finding_confidence):
-    """Mock confidence flag computation with boundary contract."""
-    confidence_flag = 'ADEQUATE' if finding_confidence >= 0.65 else 'LOW_CONFIDENCE'
-    
-    class Result:
-        def __init__(self, conf, flag):
-            self.confidence = conf
-            self.confidence_flag = flag
-    
-    return Result(finding_confidence, confidence_flag)
+# ── Register certification ladder ───────────────────────────────────────────
+@pytest.mark.parametrize("sev,cert", [("CRITICAL", "CRITICAL_PRESENT"), ("HIGH", "FINDINGS_PRESENT"),
+                                      ("MEDIUM", "CONDITIONAL"), ("LOW", "FINDINGS_PRESENT")])
+def test_certification_by_worst_severity(sev, cert):
+    assert build_register([build_finding(severity=sev)]).certification == cert
 
 
-def test_deal_contract_finding_confidence_floor():
-    """@deal.pre: finding_confidence in [0.0, 1.0].
-    @deal.post: confidence_flag correct relative to 0.65.
-    Mutmut target: 0.65 constant — killed if mutated to 0.64/0.66.
-    Asserts: boundary mutation-tested."""
-    result = compute_confidence_flag_mock(0.65)
-    assert result.confidence_flag == 'ADEQUATE'
-    
-    result = compute_confidence_flag_mock(0.64)
-    assert result.confidence_flag == 'LOW_CONFIDENCE'
-    
-    result = compute_confidence_flag_mock(0.66)
-    assert result.confidence_flag == 'ADEQUATE'
+def test_certification_uses_worst_not_first_or_last():
+    fs = [build_finding(severity="LOW"), build_finding(severity="CRITICAL"), build_finding(severity="LOW")]
+    assert build_register(fs).certification == "CRITICAL_PRESENT"
 
 
-@deal.post(lambda result: result.ev == round((result.coverage + result.pass_rate) / 2.0, 4))
-def compute_ev_equal_weight_mock(coverage, pass_rate):
-    """Mock EV computation with equal-weight formula contract."""
-    ev = round((coverage + pass_rate) / 2.0, 4)
-    
-    class Result:
-        def __init__(self, cov, pr, ev_val):
-            self.coverage = cov
-            self.pass_rate = pr
-            self.ev = ev_val
-    
-    return Result(coverage, pass_rate, ev)
+def test_register_profile_active_domains_3_6_12():
+    f = build_finding(severity="CRITICAL", finding_confidence=1.0)
+    gaps = {p: build_register([f], scan_profile=p).coverage_gap for p in ("QUICK", "FULL", "DEEP")}
+    assert gaps == {"QUICK": 0.75, "FULL": 0.5, "DEEP": 0.0}
 
 
-def test_deal_contract_ev_equal_weight_formula():
-    """@deal.post: ev == round((coverage + pass_rate) / 2.0, 4).
-    Mutmut target: divisor 2.0 — killed if mutated to 1.0 or 3.0.
-    Asserts: equal-weight formula mutation-tested."""
-    result = compute_ev_equal_weight_mock(0.8, 0.6)
-    assert result.ev == round((result.coverage + result.pass_rate) / 2.0, 4)
-    
-    result = compute_ev_equal_weight_mock(0.0, 1.0)
-    assert result.ev == round((result.coverage + result.pass_rate) / 2.0, 4)
+# ── Cq-adjusted threshold: 0.70 + 0.30 * cq ─────────────────────────────────
+@pytest.mark.parametrize("cq,expected", [(0.0, 0.70), (0.5, 0.85), (1.0, 1.0), (0.1, 0.73)])
+def test_cq_threshold_formula(cq, expected):
+    r = merge_gate_registers(build_register(), build_register(), forge_cq=cq)
+    assert r.cq_adjusted_threshold == expected
+
+
+def test_cgp_action_ladder_thresholds():
+    """ev_proxy bands: >=thr PROCEED, >=0.50 WARN, >=0.30 HUMAN_REVIEW, else BLOCK."""
+    def action(pdes_target_findings):
+        return build_register(pdes_target_findings).forge_cgp_action
+    assert action([]) == "PROCEED"
+    heavy = [build_finding(severity="CRITICAL", finding_confidence=1.0, domain=f"D{i}") for i in range(40)]
+    assert action(heavy) == "BLOCK"
+
+
+# ── FSVE tensor ─────────────────────────────────────────────────────────────
+def t(cov, pr, **kw):
+    return build_score_tensor(cov, pr, kw.get("frag", 0), kw.get("total", 4), kw.get("prev"), **({"volatility_cap": kw["cap"]} if "cap" in kw else {}))
+
+
+def test_ev_is_equal_weight_average():
+    assert t(0.8, 0.6).ev == 0.7 and t(0.0, 1.0).ev == 0.5 and t(1.0, 1.0).ev == 1.0
+
+
+@pytest.mark.parametrize("ev,status", [(0.70, "VALID"), (0.6999, "DEGRADED"), (0.40, "DEGRADED"),
+                                       (0.3999, "SUSPENDED"), (0.0, "SUSPENDED"), (1.0, "VALID")])
+def test_validity_status_boundaries(ev, status):
+    assert t(ev, ev).validity_status == status
+
+
+def test_fx_and_rs_formulas():
+    x = t(0.5, 0.5, frag=1, total=4)
+    assert x.f_x == 0.25 and x.r_s == 0.75
+    assert t(0.5, 0.5, frag=0, total=0).f_x == 0.0
+
+
+def test_tm_is_ev_minus_previous_signed():
+    assert t(0.6, 0.6, prev=0.5).t_m == 0.1
+    assert t(0.4, 0.4, prev=0.5).t_m == -0.1
+
+
+def test_volatility_cap_boundary_exactly_at_cap_does_not_fire():
+    x = t(0.7, 0.7, prev=0.5, cap=0.2)
+    assert x.fmia_status == "OK" and x.ev == 0.7
+
+
+def test_volatility_cap_fires_just_above_and_clamps_up():
+    x = t(0.71, 0.71, prev=0.5, cap=0.2)
+    assert x.fmia_status == "G17_VOLATILITY_INHIBITION_FIRED" and x.volatility_cap_applied and x.ev == 0.7
+
+
+def test_volatility_cap_clamps_downward_drops():
+    x = t(0.2, 0.2, prev=0.7, cap=0.2)
+    assert x.volatility_cap_applied and x.ev == 0.5
+
+
+def test_volatility_cap_default_is_0_20():
+    assert t(0.71, 0.71, prev=0.5).volatility_cap_applied  # default cap 0.20
+    assert not t(0.69, 0.69, prev=0.5).volatility_cap_applied
+
+
+# ── Config defaults that behaviour depends on ───────────────────────────────
+def test_config_defaults_pinned():
+    c = Config()
+    assert (c.max_retries, c.pass_threshold, c.max_package_age_days, c.pypi_cache_ttl) == (3, 0.95, 365, 86400)
+    assert (c.forge_cq, c.fsve_tm_volatility_cap, c.pde_confidence_floor) == (0.10, 0.20, 0.65)
+    assert c.pypi_fragility_mode == "CONDITIONAL" and c.enable_diamond_hunt is True

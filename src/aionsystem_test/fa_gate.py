@@ -18,6 +18,7 @@ All outputs are PDEFinding instances.
 
 import ast
 from typing import Optional
+from ._validation import require
 from .config import FaTier
 from .pde_types import PDEFinding, build_finding, build_register, FindingsRegister
 
@@ -155,11 +156,11 @@ def run_fa_gate(
       abstraction_bargain: callers receive FindingsRegister; private functions
         are excluded by design (declared in verdict).
     """
-    assert source_code, "source_code must be non-empty"
+    require(source_code, "source_code must be non-empty")
 
     try:
         tree = ast.parse(source_code)
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
 
     required_ftts = _TIER_REQUIRED_FA.get(tier, set())
