@@ -115,6 +115,44 @@ ANCHORS = [
     ("SBUP-v1.1.0.md", 139, "## §4 — Version Update Protocol"),
     ("SBUP-v1.1.0.md", 189, "## §6 — SBUP Exit Gate"),
     ("SBUP-v1.1.0.md", 209, "## §7 — Integration"),
+    # SCORING BEDROCK
+    ("SCORING-BEDROCK-v0.6.md", 8, "§0 — What this is"),
+    ("SCORING-BEDROCK-v0.6.md", 54, "§0.4 FSVE disposition"),
+    ("SCORING-BEDROCK-v0.6.md", 59, "§0.5 Declared sources"),
+    ("SCORING-BEDROCK-v0.6.md", 76, "§1 — The subject"),
+    ("SCORING-BEDROCK-v0.6.md", 106, "§2 — The scale"),
+    ("SCORING-BEDROCK-v0.6.md", 153, "§3 — The purpose"),
+    ("SCORING-BEDROCK-v0.6.md", 196, "§4 — The three checks"),
+    ("SCORING-BEDROCK-v0.6.md", 238, "§4.2 Fixed consequence-class list"),
+    ("SCORING-BEDROCK-v0.6.md", 322, "§5.1 The complete score"),
+    ("SCORING-BEDROCK-v0.6.md", 504, "§6 — The invariant"),
+    ("SCORING-BEDROCK-v0.6.md", 769, "§15 — SB Default Registry"),
+    # USR
+    ("USR-v1.0.md", 7, "## SECTION 0"),
+    ("USR-v1.0.md", 19, "## SECTION 1"),
+    ("USR-v1.0.md", 118, "## SECTION 6"),
+    ("USR-v1.0.md", 188, "## SECTION 9"),
+    # FSVE v4.4
+    ("FSVE-v4.4.md", 268, "## §0 — System Classification"),
+    ("FSVE-v4.4.md", 935, "## §6 — Score Object"),
+    ("FSVE-v4.4.md", 1331, "## §6-A"),
+    ("FSVE-v4.4.md", 1367, "## §7 — Epistemic Cartography"),
+    ("FSVE-v4.4.md", 4034, "## §39 — Execution Trace"),
+    # FSVE-EXTENSIONS
+    ("FSVE-EXTENSIONS-v2.0.md", 22, "## §EXT-0"),
+    ("FSVE-EXTENSIONS-v2.0.md", 171, "## §EXT-1"),
+    ("FSVE-EXTENSIONS-v2.0.md", 326, "## §EXT-2"),
+    ("FSVE-EXTENSIONS-v2.0.md", 387, "## §EXT-3"),
+    ("FSVE-EXTENSIONS-v2.0.md", 1205, "## §EXT-9"),
+    # RMF
+    ("RMF-v0.6.md", 80, "§1 — PURPOSE"),
+    ("RMF-v0.6.md", 117, "§2 — FOUNDATIONAL PRINCIPLES"),
+    ("RMF-v0.6.md", 288, "§4 — ENUMERATION LAYER"),
+    ("RMF-v0.6.md", 991, "§7 — VERIFICATION LAYER"),
+    ("RMF-v0.6.md", 1476, "§8 — CONSTITUTIONAL LAYER"),
+    ("RMF-v0.6.md", 2082, "§11 — NBP ENTRIES"),
+    ("RMF-v0.6.md", 2380, "§14 — DECLARED LIMITATIONS"),
+    ("RMF-v0.6.md", 2694, "§16 — INTEGRITY SEAL"),
     # DUAL-HELIX
     ("DUAL-HELIX-v2.0.md", 16, "## THE ARCHITECTURE"),
     ("DUAL-HELIX-v2.0.md", 30, "## THE PROMPT"),
@@ -133,10 +171,14 @@ def test_readme_line_anchor_is_accurate(name, line, prefix):
 def test_spec_files_are_not_empty_and_keep_their_version_headers():
     expected = {"CAL-v0.3.md": "CODE‑AS‑LANGUAGE v0.3", "FUNCTIONAL-ARCHITECTURE-v4.0.md": "FUNCTIONAL-ARCHITECTURE v4.0",
                 "POLY-ENGINEER-v2.2.md": "POLY-ENGINEER v2.2", "PRAXIS-v0.7.md": "PRAXIS v0.7",
-                "SBUP-v1.1.0.md": "(SBUP) v1.1.0", "DUAL-HELIX-v2.0.md": "DUAL-HELIX v2.0"}
+                "SBUP-v1.1.0.md": "(SBUP) v1.1.0", "DUAL-HELIX-v2.0.md": "DUAL-HELIX v2.0",
+                "SCORING-BEDROCK-v0.6.md": "SCORING BEDROCK v0.6", "FSVE-v4.4.md": "FSVE v4.4",
+                "FSVE-EXTENSIONS-v2.0.md": "FSVE-EXTENSIONS v2.0", "RMF-v0.6.md": "(RMF) v0.6"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
+    # USR has a title but no version header block
+    assert "USR v1.0" in "\n".join((FW / "scoring" / "USR-v1.0.md").read_text(encoding="utf-8").splitlines()[:2])
     # CAL v0.2 is supplied without a title line; its version is stated in the header block instead.
     v02 = (FW / "coding" / "CAL-v0.2.md").read_text(encoding="utf-8").splitlines()
     assert "Version: 0.2" in "\n".join(v02[:8])
@@ -165,9 +207,10 @@ def test_every_domain_folder_is_in_the_top_level_layout_diagram():
 
 
 def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
-    text = (FW / "coding" / "README.md").read_text()
-    rows = re.findall(r"^\| (D\d+) \|", text, re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 13
+    rows = []
+    for d in domain_dirs():
+        rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
+    assert len(rows) == len(set(rows)) and len(rows) >= 19
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"
