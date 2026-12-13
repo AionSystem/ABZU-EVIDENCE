@@ -19,6 +19,15 @@ frameworks/
 │   ├── CAL-v0.3.md            ← Code-As-Language: 59-check code governance
 │   ├── FUNCTIONAL-ARCHITECTURE-v4.0.md   ← "FA": function design, FQI scoring, anti-patterns
 │   └── POLY-ENGINEER-v2.2.md  ← orchestrator that applies CAL + FA as compliance gates
+├── scoring/                   ← frameworks about scores, validity and assessment (Scoring Bedrock replaces the shelved FSVE)
+│   ├── README.md
+│   ├── SCORING-BEDROCK-v0.6.md   ← "a score is a subject on a scale under a purpose"
+│   ├── USR-v1.0.md            ← rubric for grading reasoning quality
+│   ├── FSVE-v4.4.md           ← SHELVED: epistemic state-machine scoring engine
+│   └── FSVE-EXTENSIONS-v2.0.md ← SHELVED: optional add-ons to FSVE v4.2
+├── math/                      ← mathematical-discovery frameworks
+│   ├── README.md
+│   └── RMF-v0.6.md            ← Ramanujan-McCulloch Framework (continued-fraction identity search)
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
 │   └── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
@@ -38,6 +47,11 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **CAL** — CODE-AS-LANGUAGE | v0.3 | 2026-05-04 | M-NASCENT, fully fused | Three-layer governance of code: conceptual honesty (PRAXIS, 14 checks) → algorithmic soundness (APD, 25 checks) → implementation integrity (CAL 10 + ECI 10 checks). **59 checks**, 11 source texts, 28 principles. | coding | [`coding/CAL-v0.3.md`](coding/CAL-v0.3.md) |
 | **FA** — FUNCTIONAL-ARCHITECTURE | v4.0 | 2026-04-16 | M-NASCENT, active build | A universal vocabulary and scoring system for **functions**: 5-axis taxonomy, 20 design principles, Function Quality Index (FQI), 19 anti-patterns, 15 testing patterns, metadata schema, and a pre-write checklist ("PRAXIS Function Pre-Check v1.2"). | coding | [`coding/FUNCTIONAL-ARCHITECTURE-v4.0.md`](coding/FUNCTIONAL-ARCHITECTURE-v4.0.md) |
 | **POLY-ENGINEER** | v2.2 | 2026-06-03 | SPECIFICATION COMPLETE – FROZEN | Orchestrator that runs engineering personas ("roles") and enforces **CAL** and **FA** as optional compliance gates by criticality tier, producing a sealed `compliance_manifest.json`. | coding | [`coding/POLY-ENGINEER-v2.2.md`](coding/POLY-ENGINEER-v2.2.md) |
+| **SCORING BEDROCK** ("SB") | v0.6 | 2026-10-09 | DRAFT · UNAUDITED | "A score is a subject placed on a scale, under a purpose": 3 parts, 3 checks, 1 invariant, a complete `Score` object schema, 9 consequence classes. **Declares FSVE shelved and replaces it.** | scoring | [`scoring/SCORING-BEDROCK-v0.6.md`](scoring/SCORING-BEDROCK-v0.6.md) |
+| **USR** — Universal Structural-Reasoning Assessment Rubric | v1.0 | — | (none) | Six-dimension (0–10 each) rubric for grading the *quality of a reasoning operation* in open-ended answers, with a pressure modifier, grader-uncertainty metric and calibration method. Not about code. | scoring | [`scoring/USR-v1.0.md`](scoring/USR-v1.0.md) |
+| **FSVE** — Foundational Scoring and Validation Engine | v4.4 | — | **shelved** (by SB §0.4) | Epistemic state-machine scoring engine: 13 axes, ScoreTensor, FMIA gates, C-Mode, topology. Kept as reference. | scoring | [`scoring/FSVE-v4.4.md`](scoring/FSVE-v4.4.md) |
+| **FSVE-EXTENSIONS** | v2.0 | 2026-05 | **shelved** with FSVE | Opt-in add-ons for FSVE v4.2 (aviation, CARA, Monte Carlo, Kalman, time-budget statuses…). | scoring | [`scoring/FSVE-EXTENSIONS-v2.0.md`](scoring/FSVE-EXTENSIONS-v2.0.md) |
+| **RMF** — Ramanujan-McCulloch Framework | v0.6 | 2026-05-21 | M-NASCENT | Constitutional framework for auditable continued-fraction identity discovery (enumeration, PSLQ, MasseySeries, McCulloch-Pitts neural layer, append-only sealed registry). | math | [`math/RMF-v0.6.md`](math/RMF-v0.6.md) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 
@@ -85,12 +99,13 @@ Every framework must work **on its own** — no required dependency on another f
 
 ## Referenced but not yet supplied
 
-These are named as dependencies or integrations in the supplied specs. The owner has said more frameworks are coming. (Now supplied and therefore removed from this list: PRAXIS v0.7, CAL v0.2, SBUP v1.1.0 — which also **replaces VUP v1.0 and SBD v1.0**.)
+These are named as dependencies or integrations in the supplied specs. The owner has said more frameworks are coming. (Now supplied and therefore removed from this list: PRAXIS v0.7, CAL v0.2, SBUP v1.1.0 — which also **replaces VUP v1.0 and SBD v1.0** — and, in the third batch, FSVE v4.4 + FSVE-EXTENSIONS v2.0 (shelved, replaced by Scoring Bedrock).)
 
 | Framework | Referenced by | Why it matters |
 |---|---|---|
-| **FSVE** (math framework) | POLY, SBUP, `src/` | **Being rebuilt from scratch by the owner; deliberately not reviewed yet.** `src/fsve_score.py` is only a placeholder. Cited as v4.3 (CAL, package) and v4.0 (SBUP). |
-| **FORGE v2.1**, **PDE v0.5** | POLY, SBUP, `src/` | `forge_audit.py` and `pde_types.py` were built from changelog descriptions; their specs have not been supplied. |
+| **STRUCTURAL GRAMMAR (SG)** | SB, (grounding of the whole newer stack) | SB is traced to SG primitives (Bound, Container, Relation, Substrate, purpose tuple, evidence rungs, Collapse Test) — **not supplied**; SB cannot be fully audited or stood alone without it. |
+| **FORGE v2.1**, **PDE v0.5**, **EAE v0.3**, **STP v2.0** (sovereign-trace) | POLY, SBUP, RMF, FSVE, `src/` | `forge_audit.py` and `pde_types.py` were built from changelog descriptions; their specs have not been supplied. |
+| **PSA v3.2** (Master Grader), **FCL / ADA / SAR v0.2**, **House Constitution v1.3**, **TRIAGE v0.9**, **Fusion Workshop** | USR, FSVE, RMF | Sources/instruments named by the scoring and math specs; not supplied. |
 | **SECH v0.1** | CAL, FA | Structured error codes, syndrome completeness — the "error code" side of the planned risk/failure-code catalogue. |
 | **EVC v1.0** | CAL | Epistemic verification of claims (the `[D][R][S][?]` tags). |
 | **ADA v2.0**, **STP**, **FCL registry**, **SAR audit** | SBUP | Refinement-loop framework, "STP seal", calibration log, audit type — used by SBUP's depth tiers and update triggers. |

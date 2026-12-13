@@ -6,6 +6,8 @@ This is the **work list for the specifications themselves** (the `.md` framework
 
 > **Owner rulings recorded (2026-12-13, second batch):** (1) FSVE is a **math framework being rebuilt from scratch** — listed here only as a placeholder, *not reviewed*; (2) "drop the Pioneer framework" — see Q10 (no framework by that name exists in anything supplied; nothing was removed); (3) CAL v0.2, PRAXIS v0.7, SBUP v1.1.0 and DUAL-HELIX v2.0 supplied and filed.
 
+> **Batch 3 (2026-12-13):** supplied from the owner's *math and scoring folder*: FSVE v4.4, FSVE-EXTENSIONS v2.0, RMF v0.6, SCORING BEDROCK v0.6, USR v1.0 → `scoring/` and `math/`. **Scoring Bedrock §0.4 declares FSVE (v1.4–v4.4) shelved and replaced by SB — so the "FSVE rebuild from scratch" is Scoring Bedrock.** FSVE and its extensions are kept as shelved reference.
+
 Status legend: `[ ]` todo · `[~]` in progress · `[x]` done · `NS` = not yet supplied to the repo · `?` = needs the owner's confirmation.
 
 ---
@@ -65,7 +67,7 @@ Findings from reading the supplied specs against S1–S8. ✗ = violates the rul
 | S7 | ~ | Manifest example given; no rule-base catalogue. |
 | S8 | ✗ | Tier tables disagree with CAL §10 (HIGH, MEDIUM). Placeholder seal hash. |
 
-Full discrepancy log: `coding/README.md` §5 (D1–D13).
+Full discrepancy logs: `coding/README.md` §5 (D1–D13) and `scoring/README.md` §7 (D14–D19).
 
 ### PRAXIS v0.7 — `coding/PRAXIS-v0.7.md`
 | Rule | Result | Evidence |
@@ -99,6 +101,33 @@ Note: it **supersedes VUP v1.0 and SBD v1.0**, so those are no longer separate f
 | S7 | ✗ | Prompt steps not machine-readable. |
 Domain note: prose/prompt framework — **not** part of the code-checking pipeline.
 
+
+### SCORING BEDROCK v0.6 — `scoring/SCORING-BEDROCK-v0.6.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ✗ | Grounded in **STRUCTURAL GRAMMAR** (revised_v2) — a framework not supplied. |
+| S2 | ✗ | Uses SG primitives (Substrate, Bound, Container-Categorize, Relation, N-ary-Connect), evidence rungs `[D][R][S][M][?]`, the purpose tuple and purpose metric (CS-88…101), termination modes, Collapse Test — none defined in the file. Cites internal audit ids (SBRT*, IA-*). |
+| S3 | ✔ | No integrations in the flow. |
+| S4 | ~ | Changelog, fix record and trajectory present; status `DRAFT · UNAUDITED`; no exit gate. |
+| S7 | ✔ | §5.1 is already a complete, structured schema; §5.4 states the validator-friendly projection rule. |
+| S8 | ✔ | Designed for bidirectional consistency (every requirement has a field, every field a requirement). **Best-structured spec in the library; the natural replacement for FSVE.** |
+
+### USR v1.0 — `scoring/USR-v1.0.md`
+S1 ✔ (no required dependency; PSA v3.2 is origin only) · S2 ✔ · S3 ✔ · S4 ✗ (no version header / changelog / exit gate) · S7 ✗ (scoring sheet template only) · S8 ~. **Closest to standalone of all supplied specs.** Domain is human-reasoning assessment, not code.
+
+### FSVE v4.4 and FSVE-EXTENSIONS v2.0 — `scoring/` *(shelved; audit skipped on purpose)*
+Fail S1–S3 and S5 (FSVE depends on PDE, ADA, FCL, STP, CAL, RMF patterns, FORGE and a very large internal vocabulary; EXTENSIONS is a companion that *requires* FSVE v4.2). Not worth remediating while Scoring Bedrock replaces them — see **D14–D16** in `scoring/README.md`.
+
+### RMF v0.6 — `math/RMF-v0.6.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ✗ | *Dependencies: PDE v0.5, EAE v0.3, FSVE v4.0, STP v2.0 (FROZEN-2.0), CAL v0.3, SymPy; governed by SBUP v1.1.0* — despite the "STANDALONE" filename. |
+| S2 | ✔ for own history | Explicit: "No references to 'see v0.5' or 'transfer intact'"; every section physically present. ✗ for STP/FSVE/PDE/EAE concepts it uses. |
+| S3 | ✗ | STP sealing (§8.4) and FSVE scoring (§8.5) are inside the constitutional layer, not optional. |
+| S4 | ✔ | Version history, FORGE record (pending), integrity-seal procedure (seal still `PROVISIONAL`). |
+| S7 | ~ | Registry/map/KIC schemas explicit; no id catalogue. |
+| S8 | ✔ | Self-consistent. Note: RMF depends on FSVE v4.0 while FSVE ≥ 4.1 imports patterns from RMF (**D16**). |
+Implementation status per its own §10.1/§14: several features specified-only; no real enumeration run yet.
 ---
 
 ## 3. Build / update list
@@ -123,12 +152,13 @@ Requirements:
 - [ ] Preservation + changelog v0.3 → v0.4; exit gate written inline.
 Open questions for the owner: new checks or sources to add in v0.4? Keep "59" as the headline number or renumber? Keep the v0.3 layer lettering (A PRAXIS · B APD · C CAL · D ECI) or the v0.2 one (A PRAXIS · B CAL · C ECI)?
 
-#### [ ] FSVE — **math framework, rebuild from scratch** *(placeholder entry — not reviewed)*
-Owner ruling (2026-12-13): FSVE is a **math framework** that must be **rebuilt from scratch**; no review of any existing FSVE material is needed yet. This entry only reserves its place in the plan.
-- [ ] Owner supplies the rebuilt spec (suggested domain folder: `frameworks/math/`).
-- [ ] Audit against S1–S8 and write the standalone version.
-- [ ] Only then: decide what replaces `src/aionsystem_test/fsve_score.py` (today a **placeholder**, not a faithful implementation), the manifest `fsve_score` block, and the 15 test files that use it.
-- Cited elsewhere as "FSVE v4.3" (CAL, package) and "FSVE v4.0" (SBUP, D13) — version naming to be settled by the rebuild.
+#### [~] FSVE → **replaced by SCORING BEDROCK** *(owner ruling + SB §0.4)*
+FSVE v4.4 and FSVE-EXTENSIONS v2.0 are **shelved**; they stay in `scoring/` as reference only. The scoring framework going forward is Scoring Bedrock. Work list:
+- [ ] **SCORING BEDROCK → v0.7:** resolve its 10 open items (O-1…O-10: class extension rules, tolerance verification, minimum report format, default contest resolution, qualified-person definition, regressive-mode measurement, earliest-expiry rule, cross-language scoring, versioning whitelist); make it **standalone** by defining the Structural Grammar primitives it uses inline (S1/S2) — or supply SG and treat it as an explicit dependency (`?`); add an exit gate (S4); run the independent audit its status says is missing.
+- [ ] **Re-point every framework that cites FSVE (D15):** SBUP (T4 "FSVE ScoreTensor"), CAL v0.3, POLY-ENGINEER v2.2, RMF v0.6 §8.5/§9.3 → Scoring Bedrock's `Score` object or nothing.
+- [ ] **Decide the fate of `src/aionsystem_test/fsve_score.py`** (a placeholder that is *not* an FSVE v4.4 implementation — D14), the manifest `fsve_score` block, and the 15 test files that use it: replace with an SB `Score` projection (design first, **no code until SB is signed off**).
+- [ ] Map the package's outputs onto SB §5.1 fields (Applicable-classes, Valid-until, Verified-by/level, Contest-status, Threshold-sources, Supersedes) — see `scoring/README.md` §6.
+- [ ] Owner to confirm FSVE v4.4 / EXTENSIONS are archive-only (Q14).
 
 ### 3.2 Updates to frameworks already supplied
 
@@ -166,8 +196,10 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 
 | Framework | Last known version | Referenced by | Why we need it / notes |
 |---|---|---|---|
-| **FSVE** | "v4.3" / "v4.0" | POLY, SBUP, `src/` | Math framework — **rebuild from scratch** (see 3.1). |
+| **FSVE** | v4.4 (now supplied) | POLY, SBUP, RMF, `src/` | **Supplied and shelved** — replaced by Scoring Bedrock (see 3.1). |
 | **FORGE** | v2.1 | POLY, SBUP, `src/` (`forge_audit.py`) | Implemented from changelog descriptions (DCG, CGP, Cq). Needs its real spec and a standalone pass. |
+| **STRUCTURAL GRAMMAR (SG)** | revised_v2 | SCORING BEDROCK | Grounding of SB (primitives, rungs, purpose metric, Collapse Test). **Needed to make SB standalone or to audit it.** |
+| **EAE**, **STP / sovereign-trace**, **SAR**, **House Constitution**, **PSA v3.2**, **TRIAGE**, **Fusion Workshop** | v0.3, v2.0, v0.2, v1.3, v3.2, v0.9, — | RMF, FSVE, USR | Engines/instruments/sources named by the math and scoring specs. |
 | **PDE** | v0.5 | `src/` (`pde_types.py`) | Finding/register schema, PDES score, 12 domains — implemented from descriptions. Needs its real spec. |
 | **SECH** | v0.1 | CAL, FA | Structured error codes, syndrome completeness. Directly relevant to the planned **risk and failure-code catalogue**. |
 | **EVC** | v1.0 | CAL | Epistemic verification of claims (`[D][R][S][?]`). |
@@ -201,15 +233,20 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | # | Question | Blocks |
 |---|---|---|
 | Q1 | Approve the **standalone rule** S1–S8 and the "copy, then guard with a catalogue" approach. | everything |
-| Q2 | Priority order for CAL v0.4 vs FSVE rebuild vs the other frameworks. | scheduling |
+| Q2 | Priority order: CAL v0.4 vs Scoring Bedrock v0.7 vs PRAXIS standalone pass vs the rest. | scheduling |
 | Q3 | ~~CAL v0.2 and PRAXIS v0.7 documents~~ **Supplied 2026-12-13 — answered.** Remaining: confirm PRAXIS is the authority for FTT text where CAL v0.2 differs (D11). | CAL v0.4 |
 | Q4 | Which tier table is authoritative (D2/D3) — or define a fresh one in v0.4. | CAL v0.4, POLY v2.3 |
 | Q5 | FTT-5 at function level: include or exclude (D4). | FA update, CAL v0.4 |
 | Q6 | CAL audience statement ("not a public product") vs the universal-package goal. | CAL v0.4 |
-| Q7 | ~~What FSVE measures~~ **Deferred by owner** — FSVE is a math framework being rebuilt; the owner will supply it. | FSVE rebuild |
+| Q7 | ~~What FSVE measures~~ **Answered by batch 3:** FSVE is shelved; Scoring Bedrock replaces it. | — |
 | Q8 | Scope of POLY-ENGINEER roles/personas in this package. | POLY v2.3 |
 | Q9 | Confirm the list of other frameworks that need updating (§3.3) and add any I don't know about. | audit queue |
 | Q10 | **"Drop the Pioneer framework"** — I find no framework by that name in anything supplied or in the repo, so nothing was removed. Did you mean **POLY-ENGINEER** (the "engineer" framework)? If so, should it be removed from `frameworks/coding/`, or only deprioritised? | POLY-ENGINEER v2.3 |
 | Q11 | DUAL-HELIX is a prose/prompt framework: keep it in this repo under `prompts/` as a reference, or treat it as out of scope for the code-checking product? | scope |
 | Q12 | SBUP supersedes VUP/SBD: confirm VUP and SBD no longer need their own entries. | audit queue |
 | Q13 | Which PRAXIS v0.8 candidates (esp. *domain profiles*, *inverse mode*) should drive the package roadmap? | PRAXIS v0.8 |
+| Q14 | Confirm **FSVE v4.4 and FSVE-EXTENSIONS v2.0 are archive/reference only** and that Scoring Bedrock is the single scoring framework going forward. | scoring plan |
+| Q15 | Supply **Structural Grammar (SG)** — or decide whether SB should inline the SG primitives it needs. | SB standalone |
+| Q16 | After SB replaces FSVE: should SBUP's depth tier T4 ("FSVE ScoreTensor"), CAL, POLY and RMF be re-pointed at SB? | D15 |
+| Q17 | **USR** grades human/LLM reasoning, **RMF** is continued-fraction math discovery: keep both as library reference only, or are they meant to feed the package (e.g. USR as an LLM-explanation grader; RMF's ledger/expiry/ERQS ideas)? | scope |
+| Q18 | SB's pass/fail-only rule ("no middle category") vs the package's ALLOW/WARN/BLOCK/HUMAN_REVIEW: which governs the LLM-plugin output? | D15 |

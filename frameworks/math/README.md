@@ -1,0 +1,33 @@
+# frameworks/math — mathematical-discovery frameworks
+
+| File | Framework | Version | Date | Status | Lines |
+|---|---|---|---|---|---|
+| [`RMF-v0.6.md`](RMF-v0.6.md) | RAMANUJAN-MCCULLOCH FRAMEWORK ("RMF") | v0.6 (supersedes v0.5) | 2026-05-21 | M-NASCENT — PDE v0.5 + SAR v0.2 full scan applied (29 findings) | 2,745 |
+
+> **Reading depth.** Read **in full**, line by line.
+
+## RMF v0.6
+
+**Identity.** Architects Sheldon K. Salmon & ALBEDO. *Dependencies: PDE v0.5, EAE v0.3, FSVE v4.0, STP v2.0 (FROZEN-2.0 required), CAL v0.3, SymPy (optional). Governed by SBUP v1.1.0.* The file is named "STANDALONE" in the sense that it is **one physical document with no "see v0.5" references** (its closing note says so) — *not* in the sense of having no framework dependencies.
+
+**What it is.** "A constitutional framework for adaptive mathematical discovery": it turns brute-force searches for **continued-fraction identities** (the *Ramanujan Machine* style — find integer sequences `a_n`, `b_n` whose continued fraction equals a target constant such as π, e, ζ(2), ζ(3), Catalan) into **auditable, verifiable, sealed** processes. Principle: *"A framework does not assert truth. It maps the shape of the tested search space — the survivors, the refuted, and the untestable — and seals every step with cryptographic integrity."* Results are never "PROVEN" — the top status is **SURVIVOR** (tested, not refuted).
+
+| Layer / § | Content | Line |
+|---|---|---|
+| §1 Purpose · §2 Principles P1–P16 | exhaustion with bounds; negative results first-class; provenance; adaptive convergence; two-phase falsification; caching; FR is a heuristic; PSLQ tolerance; abstract enumerator contract; domain/enumerator orthogonality; neural equivalence; inhibition = rejection; TPE language; **P14 MasseySeries compactness is information**; **P15 survivors age**; **P16 the mathematical adversary is precision-aware** | 80 · 117 |
+| §3 Architecture — Domain · Enumeration · McCulloch-Pitts neural · Verification · Constitutional layers | | 226 |
+| §4 Enumeration | fixed-depth (numpy chunking), adaptive-depth (bursts), efficient (cached recurrence), **FR-PSLQ** (factorial-reduction filter then integer-relation reconstruction), **MasseySeries** domain type (LFSR `(shift_reg, initials)`), two-phase protocol with hash-collision detection and an algebraic-target guard, resource reporting, caching | 288 |
+| §5 McCulloch-Pitts neural logic · §6 fused enumeration via neural nets | neurons as threshold gates, TPEs, nets with/without circles, equivalence theorems, polynomial symmetry detection, GraphML canonicalisation | 650 · 878 |
+| §7 Verification | numeric re-evaluation at 2× precision · symbolic stub · Known-Identity DB + **KIC (30 identities, 6 constant families)** · over-enumeration (incl. MasseySeries strategies) · PSLQ · **Anomalous Target Protocol** · **Survivor Certification Expiration (730-day default)** · **External Proof Receipt** | 991 |
+| §8 Constitutional layer | **append-only JSONL Conjecture Registry** with hash chain and STP seals; Conjecture Map output with **ERQS** run-quality score; failure-mode taxonomy; FSVE ScoreTensor with **E-axis ceiling 0.95**; Priority Claim Protocol | 1476 |
+| §9 Integration (PDE, EAE, FSVE, STP, CAL, House Constitution, SBUP) · §10 self-application roadmap + first-real-run mandate | | 1836 · 2000 |
+| §11 **NBP-RMF-01…21** (falsifiable claims, all `[S]`) · §12 FORGE gate + certification record · §13 history · §14 declared limitations 14.1–14.13 · §15 appendices A–D · §16 integrity seal | | 2082 · 2253 · 2317 · 2380 · 2506 · 2694 |
+
+**Relevance to this package.** It is not a code-testing framework, but it is the clearest worked example in the library of ideas the package wants:
+- an **append-only, hash-chained, canonically serialised ledger** (JSONL, `json.dumps(sort_keys=True, separators=(',',':'))`, UTF-8) — stricter than the manifest's current serialisation and a model for the planned risk/failure-code ledger;
+- **status vocabulary that refuses to overclaim** (`SURVIVOR` vs proven; a **confidence ceiling below 1.0**; mandatory consumer-guidance text) — compare the package's ALLOW/WARN/BLOCK;
+- **expiry of certifications** (`SURVIVOR_STALE`) — compare SB's `Valid-until`;
+- a **run-quality score (ERQS)** combining coverage, survival, stability — a template for a package-level run score;
+- a "first real run before further theory" **empirical-milestone rule** (§10.1) — the architect's own warning against specification without execution.
+
+**Standalone status (see `../FRAMEWORK-TASKS.md`).** ✗ S1 (six framework dependencies — STP/sovereign-trace, FSVE, PDE, EAE, CAL, SBUP — plus the AION House Constitution v1.3), ✗ S3 (STP sealing and FSVE scoring are inside the constitutional layer, not optional), ✔ S2 for its **own history** (explicit "no references to v0.5"), ✔ S4 (own version history; seal procedure; integrity seal still `PROVISIONAL`), ~ S7 (registry and map formats are explicit schemas), ✔ S8. Several features are specified but **not implemented** (symbolic verification stub, `rmf_net_builder`, `rmf_equivalence`, self-application scanner, `rmf_massey_extract`) and the architect's own §10.1 notes **no real enumeration run has ever been made**.

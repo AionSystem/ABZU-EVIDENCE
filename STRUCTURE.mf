@@ -34,6 +34,15 @@ tree:
       CAL-v0.3.md               # CODE-AS-LANGUAGE v0.3 (59 FTT checks; 34 only by reference)
       FUNCTIONAL-ARCHITECTURE-v4.0.md   # FA v4.0 (function taxonomy, FQI, anti-patterns, Pre-Check)
       POLY-ENGINEER-v2.2.md     # orchestrator applying CAL+FA as compliance gates
+    scoring/                    # scoring / validity / assessment frameworks
+      README.md                 # SB vs FSVE comparison, per-file guides, mapping to src/, discrepancies D14-D19
+      SCORING-BEDROCK-v0.6.md   # replaces FSVE: subject/scale/purpose, 3 checks, Score object schema, 9 consequence classes
+      USR-v1.0.md               # reasoning-quality assessment rubric (6 dimensions)
+      FSVE-v4.4.md              # SHELVED epistemic state-machine engine (13 axes)
+      FSVE-EXTENSIONS-v2.0.md   # SHELVED companion to FSVE v4.2
+    math/
+      README.md
+      RMF-v0.6.md               # Ramanujan-McCulloch Framework (continued-fraction identity discovery)
     governance/                 # how artifacts are built/versioned/signed off
       README.md
       SBUP-v1.1.0.md            # Sovereign Build & Update Protocol (supersedes VUP v1.0, SBD v1.0)
