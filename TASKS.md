@@ -1,6 +1,22 @@
 # TASKS.md — Living task list
 Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the bottom of the right section; move to Done with date.
 
+## NORTH STAR (owner's direction, 2026-12-13)
+`aionsystem-test` is meant to be a **universal PyPI package**: any Python developer can point it at their code and get tests built *and* the code tested. It is also intended to become an **LLM plugin** (tool/MCP-style), so everything must be usable programmatically, non-interactively and with machine-readable output. Scope will grow to cover **risk and failure codes**: code, frameworks and documents can be run through it and the test/assurance suite is built up from the result. The owner has **30+ proprietary frameworks** to supply; each will be implemented as code. Owner is spending the next month building this out.
+
+Design consequences (guide every decision below):
+1. **Safe by default, configurable by policy** — a universal tool must not need our internal conventions to be useful to a stranger.
+2. **Frameworks are plugins**, not hard-wired modules: a common `Framework` interface (id, version, `applies_to(artifact)`, `run(artifact) -> FindingsRegister`), a registry, tiers/profiles, and risk/failure-code catalogues as data. CAL, FA, FSVE, PDE, FORGE become the first plugins (today they are hard-wired in `amplify.py`).
+3. **Artifacts are not only Python source**: add an artifact abstraction (code file, directory, framework spec, document/markdown) so the same pipeline can audit documents and frameworks.
+4. **Library/LLM-friendly API**: stable public API (`aionsystem_test.api`), typed results, JSON output on stdout only, human text on stderr, no `input()` prompts in library paths, no cwd side effects, exit codes documented.
+5. **Risk & failure codes** = a versioned catalogue (code, name, severity, framework, detection method, remediation) that findings reference; the manifest records which codes were checked.
+
+## DECISIONS (answers to the three open questions, derived from the north star)
+- [ ] **D1 — CRITICAL findings block by default** (CGP action BLOCK/HUMAN_REVIEW regardless of PDES), with a policy setting so other teams can relax it. Fixes xfail `test_build_register_forge_cgp_action_block_on_critical`.
+- [ ] **D2 — Merged verdict states council weighting and bypass explicitly** (never "CONVERGING" for a bypassed run). Fixes xfail `test_merge_polymath_council_weighting_declared_in_verdict`.
+- [ ] **D3 — Replace validation `assert`s with real exceptions** (ValueError/TypeError) in the public API; asserts vanish under `python -O` and a public package can't rely on them. Update tests that expect AssertionError.
+Status: recommended; implement on owner's go-ahead (next step).
+
 ## P0 — Repo is currently broken
 - [x] (2026-12-13) **Fix import mismatch:** `amplify.py`, `magnify.py`, `manifest.py` import `.forge_audit` but file is `forge_audits.py`. Rename file to `forge_audit.py` (matches docs/tests) — then verify `import aionsystem_test.amplify`.
 - [x] (2026-12-13) **Fix test import paths:** `tests/conftest.py` and tests use `from src.xxx import …`; package is `aionsystem_test`. Switch to `from aionsystem_test.xxx import …` (+ `pip install -e .`). Also `conftest.py` imports `ForgeAuditResult`/`LLMResult` from `pde_types`, where they don't live.
