@@ -47,9 +47,12 @@ tree:
       README.md                 # TEF + PKPF guides, mapping to src/, discrepancies D20-D31
       TEF-v0.3.md               # Evidential Framework: claim source-tagging, fracture detector
       PKPF-v0.6.md              # Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
+      BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   # six-check minimum-depth review block
+      ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  # seven-check adversarial review, EU AI Act demonstration
     governance/                 # how artifacts are built/versioned/signed off
       README.md
       SBUP-v1.1.0.md            # Sovereign Build & Update Protocol (supersedes VUP v1.0, SBD v1.0)
+      BUILD-PROTOCOL-v1.0.md    # session governance: purpose + tau, 3-round cap (supersedes PROTOCOL v3.3)
     prompts/                    # prompt / prose-transformation frameworks
       README.md
       DUAL-HELIX-v2.0.md        # VELA/TOPOS/VELA-C prompt wrapper

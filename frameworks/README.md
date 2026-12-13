@@ -31,13 +31,18 @@ frameworks/
 ├── review/                    ← frameworks for reviewing documents (not code)
 │   ├── README.md
 │   ├── TEF-v0.3.md            ← Evidential Framework: source-tagging of claims, fracture detector
-│   └── PKPF-v0.6.md           ← Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
+│   ├── PKPF-v0.6.md           ← Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
+│   ├── BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   ← six-check minimum-depth review block
+│   └── ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  ← seven-check adversarial review from the canonization process
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
-│   └── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
+│   ├── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
+│   └── BUILD-PROTOCOL-v1.0.md ← session governance: purpose + τ per document, 3-round cap (supersedes PROTOCOL v3.3)
 └── prompts/                   ← prompt / prose-transformation frameworks
     ├── README.md
-    └── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
+    ├── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
+    ├── BEDROCK-PROMPTING-PROTOCOL-v1.0.md  ← six LLM failure modes + 7-line directive block
+    └── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
 ```
 
 More domain folders will be added as further frameworks are supplied (see *Not yet supplied* below).
@@ -58,6 +63,11 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **RMF** — Ramanujan-McCulloch Framework | v0.6 | 2026-05-21 | M-NASCENT | Constitutional framework for auditable continued-fraction identity discovery (enumeration, PSLQ, MasseySeries, McCulloch-Pitts neural layer, append-only sealed registry). | math | [`math/RMF-v0.6.md`](math/RMF-v0.6.md) |
 | **TEF** — The Evidential Framework | v0.3 | 2026-09 | DRAFT · UNAUDITED | Source-tagging for document review: every claim gets an apparent and an actual tag (`[D] [R-doc] [R-ext] [Q-2nd] [Q-3rd] [Q-folk] [S] [K] [?] [M]`); a mismatch is a *fracture*. Judges source structure, not truth. Grounded in seven evidential traditions. | review | [`review/TEF-v0.3.md`](review/TEF-v0.3.md) |
 | **PKPF** — Plankton's Krabby Patty Formula | v0.6 | — | DRAFT · UNAUDITED | Dual-mode review-coverage framework: tracks which review lenses were tried per document class (Dead Batch, Repertoire), computes the untried complement, detects anomalies, emits one Harvest Block. Third live run was on its own companion ASRF. | review | [`review/PKPF-v0.6.md`](review/PKPF-v0.6.md) |
+| **BUILD PROTOCOL** | v1.0 | after 2026-10 | ACTIVE · STANDALONE (claimed) · UNAUDITED, round 1 of 3 | Session governance for AI builds: every document declares a purpose and a testable τ, 3-round cap, Build State block, prime directives P1–P9, 7 CAR laws, verifier separation (the building session never certifies). Supersedes PROTOCOL v3.3. | governance | [`governance/BUILD-PROTOCOL-v1.0.md`](governance/BUILD-PROTOCOL-v1.0.md) |
+| **BEDROCK PROMPTING PROTOCOL** | v1.0 | 2026-08-28 | (changelog v0.1–v1.0) | Six LLM failure modes (fabrication, frame absorption, no memory, sycophancy, can't verify, tool output ≠ truth), each with counter-prompt and test, plus a 7-line paste-ready directive block. | prompts | [`prompts/BEDROCK-PROMPTING-PROTOCOL-v1.0.md`](prompts/BEDROCK-PROMPTING-PROTOCOL-v1.0.md) |
+| **CURRENT RIDER PROTOCOL** | v3.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Tests whether identity-framing the Bedrock directives changes output vs the plain directive list; scope boundary, paste-ready block, A/B falsifiability test, EVIDENCE_ROW. | prompts | [`prompts/CURRENT-RIDER-PROTOCOL-v3.1.md`](prompts/CURRENT-RIDER-PROTOCOL-v3.1.md) |
+| **BEDROCK RED-TEAM PROTOCOL** | v3.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Six-check minimum-depth review block (traceability, self-consistency, purpose-fit, empirical grounding, source tier, extrapolation) with Check Disposition line; silent skipping fails. | review | [`review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`](review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md) |
+| **ADVOCATUS DIABOLI PROTOCOL** | v0.9 | 2026-08-31 | red-team method; self-tested + one independent run | Seven-check adversarial review borrowed from the canonization process (full-dossier objection, hard gate, natural-explanation-first, motive, interrogatories, Lambertini's seven admissibility questions, counter-expert), Tier-1/Tier-2 split, EU AI Act Arts 51–56 demonstration. | review | [`review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`](review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 

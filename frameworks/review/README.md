@@ -6,8 +6,10 @@ Frameworks for reviewing **documents** (specifications, regulations, contracts, 
 |---|---|---|---|---|---|
 | [`TEF-v0.3.md`](TEF-v0.3.md) | THE EVIDENTIAL FRAMEWORK ("TEF") | v0.3 (supersedes v0.2) | 2026-09 (ledger dated 2026-09-18) | DRAFT — v0.3 standalone build, single-lineage, UNAUDITED | 748 |
 | [`PKPF-v0.6.md`](PKPF-v0.6.md) | PLANKTON'S KRABBY PATTY FORMULA ("PKPF") | v0.6 (supersedes v0.5) | — (undated) | DRAFT — v0.6 fused build, single-lineage, UNAUDITED | 1,709 |
+| [`BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`](BEDROCK-RED-TEAM-PROTOCOL-v3.1.md) | BEDROCK RED-TEAM PROTOCOL | v3.1 (stopped, round 3 of 3) | (undated) | UNAUDITED | 452 |
+| [`ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`](ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) | ADVOCATUS DIABOLI PROTOCOL (ADP) | v0.9 (2026-08-31) | 2026-08-31 | red-team method; self-tested plus one independent run | 502 |
 
-> **Reading depth.** Both files were read **in full**, line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
+> **Reading depth.** All four files were read **in full**, line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
 
 **How the two fit together.** TEF answers *"where does each claim in this document come from?"* (source-tagging, per claim). PKPF answers *"which review lenses have we run, which haven't we, and what did they find?"* (coverage tracking, per document class). TEF is a lens; PKPF is the bookkeeping that decides which lenses to run next. They do not reference each other.
 
@@ -91,3 +93,65 @@ Per the owner's direction **no code changes follow from this**; the specs are st
 | D29 | PKPF names only ASRF as a companion, yet depends on unsupplied/undeclared frameworks: 4LRR ("Risk in the Risk in the Risk" method), LUDIC, "Ember reservoir", PROPORTION, OCTOPUS, AA, PDE, "Do No Harm", "Constitution stack". | PKPF 5–7, 207, 261, 345, 488, 587, 612 |
 | D30 | PKPF §4.7 says a single review "cannot rewrite the repertoire it depends on" (one-way, stable), yet §4.4 and every worked example add receptors **during** the pass. Only §4.10's severity rule gates this. | PKPF 344–345 vs 293, 925 |
 | D31 | TEF v0.3 says it **replaces the flat `[D]/[R]/[S]/[?]/[M]` tag system** "used in prior documents", but every other supplied spec (CAL, PRAXIS — which call them "ECF tags" — and the others that quote `[D]/[R]/[S]/[?]`) still uses the flat tags. No re-tagging plan exists, and TEF's `[S]` ("author's position") differs from the flat `[S]` of CAL/PRAXIS ("strategic"). | TEF 54 vs CAL v0.3 1235, PRAXIS v0.7 1130 ("ECF tags") |
+
+---
+
+## 5. Batch 5 additions — two more review protocols
+
+### 5a. BEDROCK RED-TEAM PROTOCOL v3.1 — `BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`
+
+**Identity.** Round 3 of 3 under BP v1.0, `UNAUDITED`, status `STOPPED at v3.1`. Built by Claude at Architect charge.
+
+**What it is.** A directive block that forces a **specific minimum depth** when a fresh AI is just told "review this": six checks — **(1) traceability, (2) self-consistency, (3) purpose-fit, (4) empirical grounding, (5) source tier, (6) extrapolation vs established** — each with What / Why / Evidenced precedent / Counter-prompt / Test / Failure mode. Invariant (§P.3): every check is *applied* (with findings or the declared no-findings state) or *explicitly skipped with a reason*; **silent skipping fails**; no whole-output certainty score. Output ends with a `Check Disposition` line (`findings-present | no-findings | skipped` per check) and one `EVIDENCE_ROW`. It "raises the floor, not the ceiling" of the default review.
+
+| Part | Line |
+|---|---|
+| §P purpose · τ · invariant · reflexivity | 15 |
+| §0 cross-framework **inheritance rule** (inherit a framework's *fixes*, not just its structure) | 40 |
+| §1 subject · §2 scale (HIGH/MEDIUM/LOW, ±1 tier) · §3 output purpose | 55 · 65 · 88 |
+| §4 the six checks · §4.7 Collapse Test (primary element = Transform) | 110 · 191 |
+| §5 how they run (one operation, six object classes; conflicts both emitted) | 226 |
+| §6 four unevidenced candidates (steelman, unstated assumptions, severity weighting, absence check) — tagged `[?]` | 243 |
+| §7 grounded references (Bai 2022, Perez 2022) | 254 |
+| §8 **paste-ready directive block** | 273 |
+| §9 handoff + evidence rows · §10 limits · §11 migration · §12 integrity · STOP | 324 · 359 · 370 · 395 · 433 |
+
+**Relevance to this package.** Its **disposition-line invariant** (declare applied / no-findings / skipped-with-reason; never skip silently) is the same rule the package applies to bypassed gates, and `Check Disposition` + `EVIDENCE_ROW` is a ready **result shape** for the document-review path. The six counter-prompts are directly usable as LLM-plugin review prompts.
+
+### 5b. ADVOCATUS DIABOLI PROTOCOL v0.9 — `ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`
+
+**Identity.** Written in the model's voice; v0.9 dated 2026-08-31; bound by Bedrock Prompting Protocol v1.0 and "Current Rider Protocol v2.0" (the supplied CRP is v3.1 — **D41**). It describes itself as an *analogy*: the historical mechanics (the Promotor Fidei, Lambertini, the 1983 reform, with the primary text read) are sourced; applying them to modern document review is the document's own claim.
+
+**What it is.** Seven checks, each from the canonization process: **(1) full-dossier objection duty** (every section flagged or checked-clean — no sampling), **(2) hard gate, not advisory log**, **(3) natural-explanation-first**, **(4) motive-adversarial duty**, **(5) interrogatory pre-design**, **(6) extraordinary-claim admissibility gate** (Lambertini's seven sub-questions), **(7) independent counter-expert requirement**. Plus a phased **operating sequence** (Phase 0 scope intake → Phase 5 report), a **Tier-1 (tooling) / Tier-2 (human) split**, a fixed **Output format**, a worked example, an honest **meta-check** (a secondary source overstated the 1983 reform; corrected from the primary text), five **open findings**, and **two demonstrations**: a self-test (v0.7–v0.8, including a falsifiability diff against a plain-skeptic pass) and an independent run on EU AI Act Arts 51–56 as amended by Reg. (EU) 2026/1744 (7 findings).
+
+| Part | Line |
+|---|---|
+| Epistemic status · Purpose & scope · Definitions | 20 · 32 · 42 |
+| **The seven checks** | 55 |
+| Operating sequence (Phases 0–5) · Tier-split · Output format | 118 · 141 · 162 |
+| Worked example (illustrative) · meta-check | 197 · 244 |
+| Open findings (5) | 256 |
+| Independent demonstration (EU AI Act Arts 51–56) | 274 |
+| Self-test demonstration (Stage 1) · Grounded references · **Directive block (paste-ready)** | 420 · 436 · 458 |
+
+**Its own honest finding about itself (line 266):** most of what ADP catches, careful generic skepticism also catches; the **non-redundant contribution is check 6's structured admissibility gate**, and the plain pass found something ADP has no check for — **selective disclosure** — left as an unadded eighth-check candidate.
+
+**Relevance to this package.** ADP's **check 1** (list every section as flagged / checked-clean) is mechanical — a natural **Tier-1 tool** in the document-review path — and its output template (`Sections reviewed / Findings / Extraordinary claims / Expert corroboration / Interrogatories`) is a ready finding report. The Tier-1/Tier-2 split is the same human-in-the-loop line the package draws with `HUMAN_REVIEW`. Check 7 (who selected the verifier?) is what the package's own D2 "council weighting" disclosure is about.
+
+**Standalone status of 5a and 5b** (`../FRAMEWORK-TASKS.md`): Red-Team Protocol — ✗ S1/S2 (SG v0.3.1, SB v0.6, **RESEARCH v3.1**, BP v1.0 inherited by name), though it says "Standalone: YES" (D35); ✔ S4, ~ S7, ✗ S8 (D32, D33, D34). ADP — ✔ S1 in the strict sense (it names no AION framework except the two Bedrock protocols it is "bound by", and one of those is stale), ✔ S2 for its method (all seven checks fully defined), ✔ S4 (changelog, open findings, honest limits), ✔ S7 (Output format), ✗ S5 (S1/S2 severity levels undefined — D40), ~ S8 (D40, D41, D42).
+
+## 6. Discrepancies and gaps found while reading batch 5 (also covers `governance/` and `prompts/`)
+
+| # | Finding | Where |
+|---|---|---|
+| D32 | **τ reachability contradicts BP.** BP requires a τ that "can be run by someone other than the author" and gives as its own τ "a fresh AI … can run one complete build cycle" (cross-party). The Red-Team Protocol's "RT2-BR-01 fix" makes τ "**reachable by the protocol author**" ("the block exists and is self-contained") and its Cross-Framework rule presents that as a *fix* to inherit; CRP §P.2 then makes the falsifiability test part of its τ. Three documents under the same BP, two opposite τ doctrines. | BP 50, 99 vs RT 21–26, 47; CRP 16–17 |
+| D33 | **Red-Team Protocol contradicts itself on round-2 outcomes.** Build State: "12 from round 2 — **9 applied, 3 closed by declared rule**"; §11: "All 12 round-2 findings **applied**. No findings deferred"; §12: "all applied". | RT 11, 393, 415 |
+| D34 | **Rounds 2–3 were red-teamed inside the build lineage.** BP's own Build State says "Round 2 requires fresh-context red team (§V1)" and §V1 says the building session never certifies. RT §P.4: "v3.1 was red-teamed in round 2 **of the same build cycle**". Both RT and CRP then claim round 3 of 3. Their `UNAUDITED` status is honest, but the cap was reached without the fresh-context pass BP's state block required. | BP 62, 484 vs RT 38; CRP 402 |
+| D35 | **"Standalone: YES" overstated.** BP, RT and CRP all declare "Standalone: YES — … available/standing frameworks", yet RT §0/§P.4 and CRP §P.4 inherit the **reflexivity rule from RESEARCH v3.1 §0**, which is not supplied; SG, SB and RESEARCH are needed to read RT §4.7 and CRP §5.4. | BP 620; RT 34, 401; CRP 27, 401 |
+| D36 | **SG version drift.** BP, RT and CRP cite **SG v0.3.1**; Scoring Bedrock v0.6 cites its grounding as "STRUCTURAL GRAMMAR (**revised_v2**, post-purpose-metric)". Two version labels for one unsupplied framework (see D17). | BP 181, 632; CRP 6 vs SB 5 |
+| D37 | **BP undefined terms and counts.** `CTG-as-Law-6` (CORE set) and `PEAP` are used but not defined in v1.0; BPRT-05 speaks of "40+ modules" but §M's table has 39 rows. | BP 233, 384, 29, 533–571 |
+| D38 | **Third and fourth tag vocabularies.** BP's **EMT** defines `[D][R][S][?][M]` again (`[D]` = "directly readable from a source in context; model memory never `[D]`") and defines **EVC v2.0** as a section, whereas CAL cites **EVC v1.0** as a separate framework ("epistemic verification of claims"). With TEF's ten tags (D31) the library has no single tag set. | BP 317–335; CAL-v0.3 10, 1410; TEF 65–78 |
+| D39 | **Certainty-number rules disagree.** Bedrock Prompting: "No scores, percentages, or certainty tags anywhere below". BP allows HIGH/MODERATE/LOW **confidence bands** (EHG) and a session-integrity band; RT/CRP forbid a "whole-output certainty score… or summary tag". CRP §13 then prints "**confidence 50**" in its own status table. | BPP 19; BP 360–361, 476; RT 29; CRP 453–454 |
+| D40 | **Severity vocabularies and direction collide.** ADP uses **S3 (Structural) / S4 (Catastrophic)**, S4 highest, S1/S2 undefined; ASRF/PKPF use S1–S4 where **S1/S2 are the severe tiers** (PKPF §4.10: "S1 and S2 … mandate the full AEM evaluation"; S2 Critical, S3 Marginal); RT, CRP and BP use HIGH/MEDIUM/LOW. A finding "S3" means different things in different frameworks. | ADP 48 vs PKPF 488, 1360; RT 79–82 |
+| D41 | **ADP binds to a stale CRP.** ADP v0.9 says "Bound by … Current Rider Protocol **v2.0**"; the supplied CRP is **v3.1**. | ADP 5 vs CRP 1–4 |
+| D42 | **Four review frameworks, no shared finding schema.** Red-Team Protocol (`Check Disposition` + `EVIDENCE_ROW`), ADP (Output format), PKPF (Harvest Block) and TEF (evidential map) each define a different result shape for overlapping jobs (RT check 1 traceability ≈ TEF source-tagging ≈ ADP check 1 coverage). The package's own finding/register schema (PDE) matches none. | RT 303–306, 349–357; ADP 162–191; PKPF 1482; TEF 385–400 |

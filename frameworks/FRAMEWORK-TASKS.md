@@ -139,6 +139,28 @@ Fail S1–S3 and S5 (FSVE depends on PDE, ADA, FCL, STP, CAL, RMF patterns, FORG
 | S8 | ✗ | **D25** (default rule contradicts runs), **D26** (confidence bands vs promotions), **D27**, **D28**, **D30**. |
 Also: 203 KB, mostly evidence record. A standalone v0.7 should separate the normative core (§1–§5, §7) from the worked-example record (§6, §10).
 
+### BUILD PROTOCOL v1.0 — `governance/BUILD-PROTOCOL-v1.0.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ~ | Claims "Standalone: YES"; SG v0.3.1 and SB v0.6 are "standing frameworks" (optional); supersedes unsupplied PROTOCOL v3.3. |
+| S2 | ✗ | READ set and purpose tuple (CS-88…101) live in SG (unsupplied); EVC, EMT, CIG etc. *are* defined inside. |
+| S3 | ✔ | SG/SB optional; module sets are task-scoped. |
+| S4 | ✔ | Full v3.3 migration table, integrity record, Build State (IN CYCLE, round 1 of 3). |
+| S7 | ~ | Build State / handoff / audit blocks are fixed text formats, no schema. |
+| S8 | ✗ | D37 (undefined `CTG`, `PEAP`; "40+" vs 39), and D32/D34 against the protocols built under it. |
+
+### BEDROCK PROMPTING PROTOCOL v1.0 — `prompts/BEDROCK-PROMPTING-PROTOCOL-v1.0.md`
+S1–S3 ✔ (no dependencies), S4 ✔ (changelog), S7 ✗ (prose), S8 ~ (D39). **Closest to a usable LLM-plugin system prompt in the library.**
+
+### CURRENT RIDER PROTOCOL v3.1 — `prompts/CURRENT-RIDER-PROTOCOL-v3.1.md`
+S1/S2 ✗ (BP, SG, SB, RESEARCH v3.1 needed to read §0/§5.4/§P.4), S4 ✔, S7 ~ (EVIDENCE_ROW fields), S8 ✗ (D35, D39). Its own τ requires a test that has **not been run**.
+
+### BEDROCK RED-TEAM PROTOCOL v3.1 — `review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`
+S1/S2 ✗ (RESEARCH v3.1, SG, SB, BP), S3 ✔, S4 ✔, S7 ~ (Check Disposition + EVIDENCE_ROW), S8 ✗ (D32, D33, D34, D35).
+
+### ADVOCATUS DIABOLI PROTOCOL v0.9 — `review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`
+S1 ✔ (strict), S2 ✔ (method fully defined), S4 ✔, S5 ✗ (S1/S2 severities undefined — D40), S7 ✔ (Output format), S8 ~ (D40–D42). **Best standalone of the review frameworks**; its own open findings (no independent reviewer, selective-disclosure gap, unverified 1917 canon) are disclosed.
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -220,6 +242,9 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | **ASRF** — Anomaly Stratification & Response Framework | v0.5 (reviewed as v0.4 in PKPF §6.5) | PKPF | Companion of PKPF; supplies 8 domains D1–D8, strain types, severity S1–S4. **Needed to make PKPF standalone or to audit §4.10.** |
 | **TEF Research Ledger** | CES-01…21, 2026-09-18 | TEF | Grounding source list for TEF v0.3 (**D23**). |
 | **4LRR (Risk in the Risk in the Risk)**, **LUDIC**, **Ember reservoir**, **PROPORTION**, **OCTOPUS**, **AA** | ?, ?, ?, v1.2.2, v1.3, v0.1 | PKPF, ASRF | Named by PKPF (**D29**); owner to say which are separate frameworks and which are sections of others. |
+| **STRUCTURAL GRAMMAR (SG)** — second reference | v0.3.1 (BP/RT/CRP) vs revised_v2 (SB) | BP, RT, CRP, SB | Version drift **D36**; owner to say which is current. |
+| **RESEARCH** | v3.1 | RT §0/§P.4, CRP §P.4 | Source of the **reflexivity rule** and evidence-cycle (INTERNAL mode, gap_map); not supplied (**D35**). |
+| **PROTOCOL v3.3** | v3.3 (Oct 2026) | BUILD PROTOCOL | Retired by BP v1.0; owner to say archive-only. |
 | **FSVE** | v4.4 (now supplied) | POLY, SBUP, RMF, `src/` | **Supplied and shelved** — replaced by Scoring Bedrock (see 3.1). |
 | **FORGE** | v2.1 | POLY, SBUP, `src/` (`forge_audit.py`) | Implemented from changelog descriptions (DCG, CGP, Cq). Needs its real spec and a standalone pass. |
 | **STRUCTURAL GRAMMAR (SG)** | revised_v2 | SCORING BEDROCK | Grounding of SB (primitives, rungs, purpose metric, Collapse Test). **Needed to make SB standalone or to audit it.** |
@@ -277,3 +302,8 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q19 | **TEF v0.3** retires the flat `[D][R][S][?][M]` tags that CAL, PRAXIS and others still use (D31). Should the library move to TEF's tag set, keep both, or leave TEF as a review-only vocabulary? | CAL v0.4, PRAXIS v0.8 |
 | Q20 | **PKPF/TEF are document-review frameworks.** Confirm they belong in the package roadmap as the "documents and frameworks" review path (north star), and whether PKPF should be split into a normative core + evidence record for v0.7. | review path scope |
 | Q21 | Supply **ASRF v0.5** (and the TEF Research Ledger), or say they are archive-only. PKPF §4.10 and TEF's grounding cannot be audited without them. | D23, D29 |
+| Q22 | **Reconcile the review frameworks.** TEF, PKPF, Bedrock Red-Team, ADP overlap and define four different result shapes (D42). Pick one as the primary document-review spec for the package, or merge into one standalone spec with a single finding schema? | review path |
+| Q23 | **Use the Bedrock directives as the LLM plugin's system prompt?** Bedrock Prompting's 7-line block (and CRP's wrapped version, only after its §8 A/B test is run) are ready candidates. Should the package ship them, and should the A/B test become a package benchmark? | LLM plugin |
+| Q24 | **τ doctrine (D32):** must a τ be runnable by someone other than the author (BP) or only reachable by the author (Red-Team/CRP fix)? | BP, RT, CRP |
+| Q25 | **One severity scale?** ADP's S3/S4 (S4 highest), ASRF's S1–S4 (S1/S2 severe) and HIGH/MEDIUM/LOW disagree (D40). Which is canonical for risk/failure codes? | risk catalogue |
+| Q26 | Adopt **BP's purpose + τ + 3-round cap + Build State** as the lifecycle rule for this repository's own framework work? Supply SG, RESEARCH v3.1 (or mark archive-only)? | process, audits |
