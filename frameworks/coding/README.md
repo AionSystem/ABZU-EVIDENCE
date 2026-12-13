@@ -1,15 +1,17 @@
 # frameworks/coding — frameworks for designing, writing and checking code
 
-Three specifications live here, stored **verbatim** (do not edit them; commentary belongs in this README).
+Five specifications live here, stored **verbatim** (do not edit them; commentary belongs in this README).
 Line numbers quoted below refer to those files, so an AI agent or person can jump straight to the relevant section.
 
 | File | Framework | Version | Lines |
 |---|---|---|---|
+| [`PRAXIS-v0.7.md`](PRAXIS-v0.7.md) | PRAXIS — PL Theory Activation Layer | v0.7 (2026-04-16) | 1,281 |
+| [`CAL-v0.2.md`](CAL-v0.2.md) | CODE-AS-LANGUAGE ("CAL") | v0.2 (2026-05-04) — superseded by v0.3, kept: it holds the full text of 34 checks | 1,315 |
 | [`CAL-v0.3.md`](CAL-v0.3.md) | CODE-AS-LANGUAGE ("CAL") | v0.3 (2026-05-04) | 1,440 |
 | [`FUNCTIONAL-ARCHITECTURE-v4.0.md`](FUNCTIONAL-ARCHITECTURE-v4.0.md) | FUNCTIONAL-ARCHITECTURE ("FA") | v4.0 (2026-04-16) | 1,281 |
 | [`POLY-ENGINEER-v2.2.md`](POLY-ENGINEER-v2.2.md) | POLY-ENGINEER | v2.2 (2026-06-03) | 247 |
 
-**Contents:** 1 [Big picture](#1-the-big-picture) · 2 [CAL](#2-cal--code-as-language-v03) · 3 [FA](#3-fa--functional-architecture-v40) · 4 [POLY-ENGINEER](#4-poly-engineer-v22) · 5 [Discrepancies](#5-discrepancies-and-gaps-found-while-reading) · 6 [Mapping to `src/`](#6-how-this-maps-onto-the-code-in-src) · 7 [Reading guide](#7-reading-guide-where-to-look-for-what)
+**Contents:** 1 [Big picture](#1-the-big-picture) · 2 [CAL v0.3](#2-cal--code-as-language-v03) · 2A [PRAXIS v0.7](#2a-praxis-v07) · 2B [CAL v0.2](#2b-cal-v02-the-source-of-the-full-check-text) · 3 [FA](#3-fa--functional-architecture-v40) · 4 [POLY-ENGINEER](#4-poly-engineer-v22) · 5 [Discrepancies](#5-discrepancies-and-gaps-found-while-reading) · 6 [Mapping to `src/`](#6-how-this-maps-onto-the-code-in-src) · 7 [Reading guide](#7-reading-guide-where-to-look-for-what)
 
 ---
 
@@ -19,7 +21,7 @@ All three frameworks come from the same idea: **code generation always makes sil
 
 | Level | Framework | Question it asks | Unit it governs |
 |---|---|---|---|
-| Conceptual design | PRAXIS FTT-1..14 (embedded in CAL & FA) | Is the problem understood? Is this calculation or judgment? Is the domain really systematic? | A build / a function design |
+| Conceptual design | **PRAXIS** FTT-1..14 (the root source; embedded in CAL & FA) | Is the problem understood? Is this calculation or judgment? Is the domain really systematic? | A build / a function design |
 | Algorithmic | CAL **APD** layer (FTT-APD-01..25) | Is the algorithm well chosen, analysed, proven, and honest about complexity? | An algorithm |
 | Function | **FA** (FQI, anti-patterns, metadata) | Is each function pure/effectful on purpose, honestly named, contract-bound, certifiable and measurable? | A function |
 | Implementation integrity | CAL layers C+D (FTT-CAL, FTT-ECI) | Does the code carry correctness contracts, tolerances, and integrity/error-control against a hostile environment? | A module / data store |
@@ -165,6 +167,57 @@ P-1..P-16 (carried from v0.2) cover declared correctness, justified state compre
 
 ---
 
+## 2A. PRAXIS v0.7
+
+**Identity.** Sheldon K. Salmon & ALBEDO · 2026-04-16 · supersedes v0.6 · classification *pre-build instrument / code-generation framework* · register BUILD · stack *PUF v1.5 | SS v1.0 | AION Constitutional Stack* (PUF and SS are not supplied). Cumulative source stack: Bowden/FTT (1953), Abelson & Sussman/SICP (1996), Hoare (1969), McCarthy (1960), Weizenbaum (1976), Winograd & Flores (1986), Minsky (1967) — plus **Sebesta, *Concepts of Programming Languages*** as the evaluation spine of Stage 3.
+
+**What it is.** The root framework from which CAL and FA take their "FTT" checks. Before an AI writes code it must run a **pre-build reasoning layer**: fourteen foundational checks (FTT-1..14), then declare the **naive path** (what statistical completion would have silently produced), apply a **lens** of programming-language-theory dimensions, build, and show the **delta**. *"The naive path is not wrong. It is uninspected."* It is explicitly **not** a linter or correctness prover; it is a reasoning layer, FTT-5 and FTT-9..14 are explicitly **non-blocking** (they *name and flag*); the loop-invariant and recursive-domain requirements of FTT-4 are mandatory.
+
+**Why it matters here.** It is the **fuller, authoritative** text of FTT-1..14 — more detailed than the copies in CAL v0.2 (see D11) — and the only place with the Stage 3 dimension map, the Systematic-Domain and Computability-Class output formats, the Display Format, and the v0.8 roadmap (domain profiles, inverse mode).
+
+| Section | Content | Line |
+|---|---|---|
+| Header + "Change from v0.6" | what v0.7 adds (Minsky source, FTT-13, FTT-14, upgrades to FTT-4/8) | 1–13 |
+| SOURCE SUMMARIES | 7 sources, 41 foundational ideas (identical ideas to CAL §2 Sources 3–9) | 17 |
+| CORE THESIS · THE PROBLEM IT SOLVES | version-by-version narrative v0.2→v0.7 | 252 · 272 |
+| STAGE 0 — FTT Pre-Layer | FTT-1 … FTT-14 (each: source, quote, check, version additions, *when it fires*, output block) | 290 |
+| STAGE 1 Intake · STAGE 2 Naive Path · STAGE 3 Lens · STAGE 4 Build + Delta | | 863 · 881 · 906 · 1022 |
+| DISPLAY FORMAT · ACTIVATION PROTOCOL · CONSTRAINTS · WHAT THIS IS NOT | | 1045 · 1086 · 1102 · 1134 |
+| THEORETICAL FOUNDATION · OPEN DEVELOPMENT (v0.8) · DELTAs | | 1146 · 1196 · 1210/1241 |
+
+**FTT definitions (line of each definition).** FTT-1 Lovelace 296 · FTT-2 Machine's Eye 318 · FTT-3 Cycle Structure 341 · FTT-4 Impossibility 369 · FTT-5 Turing Test 410 · FTT-6 Subroutine Contract 445 · FTT-7 Reader 487 · FTT-8 Metalinguistic 525 · FTT-9 Delegation 560 · FTT-10 Breakdown Domain 598 · FTT-11 Speech Act 645 · FTT-12 Commitment Accountability 702 · FTT-13 Computability 763 · FTT-14 Abstraction Bargain 813. (Summary table of triggers: §2.2.)
+
+**Stage 3 — the dimension map (14 dimensions, line 910).** Evaluation Weight · Type Discipline · Binding Time · Scope Model · Parameter Passing · Control Structure · Abstraction Level + Barrier + Ontological Clarity · Exception Strategy · Functional Honesty (HOF pattern naming) · State Cost Declaration · Concurrency Model · Semantic Precision · **Systematic Domain Classification** (always on builds that formalise a human domain; systematic vs background-dependent vs MIXED, output block at line 931) · **Computability Class Declaration** (FINITE-STATE APPROPRIATE / TURING-COMPLETE APPROPRIATE / OVERCLAIMS / UNDERDECLARED, block at line 976). Each dimension outputs: *default assumption → principled choice → rationale → tradeoff named → ECF tag*. The first dimensions apply Sebesta's criteria: **R**eadability, **W**ritability, **Re**liability, **C**ost.
+
+**Constraints worth knowing (line 1102):** FTT-1, 5, 7 always fire; FTT-10 mandates a *design-cycle declaration*; FTT-11 is conditional on FTT-6; FTT-12 fires automatically when FTT-9 flags judgment-adjacent territory; **a termination claim without a named invariant carries `[?]` — "non-negotiable"**; FTT-4's loop invariant is mandatory when loops exist; relevance filter applies; naive path is always `[R]`; delta is never optional; tradeoffs always named.
+
+**v0.8 candidates (line 1196)** — relevant to the package roadmap: Dijkstra weakest-precondition layer; Brooks conceptual integrity; NATO 1968/69 reports; Minsky Ch. 4 (Kleene/regular languages) and Ch. 10; **calibration data** (run on 10+ real builds and measure each check's hit-rate); **domain profiles** (which checks to weight for systems / web / embedded / human-consequential / expert-ML / reliability-dominant code); **inverse mode** (run PRAXIS *backward* over existing code to see which choices are implicit — i.e. a static analyser); the **coordinator pattern** (explicit request/promise/completion state machine).
+
+---
+
+## 2B. CAL v0.2 — the source of the full check text
+
+**Identity.** Same authors and date as v0.3 (2026-05-04), supersedes CAL v0.1, *nine sources, 34 checks* (14 PRAXIS + 10 CAL + 10 ECI), 16 principles. Same stated dependencies (FA v4.0, SECH v0.1, SBUP v1.1.0, EVC v1.0). **Superseded by v0.3 — but it is the only file that contains the complete text of FTT-CAL-01..10 and FTT-ECI-01..10**, which v0.3 "incorporates by reference". That makes it the key input for CAL v0.4 (see `../FRAMEWORK-TASKS.md`).
+
+| § | Content | Line |
+|---|---|---|
+| Changelog v0.1→v0.2 · §0 Thesis · §1 Problem | | 12 · 24 · 31 |
+| §2 Source Summaries (9 sources) | shorter than v0.3's Sources 1–2 | 42 |
+| §3 FTT Pre-Layer — **Layer A**: FTT-1..14 (source, quote, check, when-fires, output block) | condensed versions of the PRAXIS definitions | 343 / 346 |
+| **Layer B — FTT-CAL-01..10** (complete) | | 673 |
+| **Layer C — FTT-ECI-01..10** (complete) | | 841 |
+| §4 PRAXIS Stage Architecture · §5 CAL Intake · §6 CAL Naive Path | | 1003 · 1042 · 1052 |
+| **§7 CAL Lens — Dimension Map (20 rows: dimension, source check, decision question, when it fires)** | not in v0.3 | 1062 |
+| §8 Delta · §9 Principles P-1..P-16 · §10 Constraints · §11 Display · §12 Activation · §13 What This Is Not · §14 Foundation · §15 History · §16 Exit gate | | 1087 · 1099 · 1117 · 1152 · 1218 · 1247 · 1260 · 1289 · 1293 |
+
+**What v0.3 changed relative to v0.2** (verified by reading both): adds Sources 10–11 and the 25 APD checks (Layer B in v0.3) and principles P-17..P-28; **renames the layers** (v0.2 "Layer B/C" = v0.3 "Layer C/D"); stack order gains APD (`PRAXIS → APD → FA → CAL → SECH`; v0.2 had `PRAXIS → FA → CAL → SECH`); expands the Source 1–2 summaries; and **loses** the v0.2 constraint lines listed in D10 and the v0.2 Dimension Map.
+
+**Tier constraints in v0.2 (line 1117):** SOVEREIGN all 34 · HIGH all CAL + ECI-01,03,05,06 · MEDIUM CAL-02,05,06,07 + ECI-01,03 · LOW CAL-05,07 + ECI-01 — identical to v0.3's CAL/ECI rows, so **POLY-ENGINEER is the outlier** in D2.
+
+**File hygiene.** The supplied file has a `.md.txt` extension and no title line (line 1 is the subtitle; the name "CODE-AS-LANGUAGE v0.2" only appears in the display format and exit gate).
+
+---
+
 ## 3. FA — FUNCTIONAL-ARCHITECTURE v4.0
 
 **Identity.** Architects Sheldon K. Salmon & ALBEDO · 2026-04-16 · supersedes v3.0 · status M-NASCENT · VUP-compliant (version header, preservation declaration, exit gate). Grounded in programming-language theory and PRAXIS v0.7. (POLY-ENGINEER and CAL refer to it as "FA v4.0".)
@@ -262,15 +315,19 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 
 | # | Finding | Where |
 |---|---|---|
-| D1 | **CAL v0.3 does not contain the full text of FTT-1..14, FTT-CAL-01..10, FTT-ECI-01..10 or §4–§8's stage architecture**; it "incorporates them by reference" to CAL v0.2 / PRAXIS v0.7. Only one-line triggers (Layer A) and the Source-1/2 summaries are present. To implement these checks faithfully, **CAL v0.2 and PRAXIS v0.7 are needed.** (Partial substitute: FA §14's Pre-Check, line 803, gives the *function-level* output blocks for FTT-1, 2, 3, 4, 6–14.) | CAL lines 573–604, 1109–1138 |
-| D2 | **Tier tables disagree between CAL §10 and POLY-ENGINEER §3.2.** HIGH: CAL = *all 25 APD* and *all CAL checks* + ECI-01,03,05,06; POLY = APD-01..11, 12-13, 23, 24 and only CAL-02,05,06,07 + same ECI. MEDIUM: CAL requires APD-02,05,10,12,13,23 and CAL-02,05,06,07; POLY lists only APD-12-13, 23 and CAL-05,07. SOVEREIGN and LOW agree. | CAL 1210–1229 vs POLY 75–80 |
-| D3 | **CAL §10 contradicts itself:** it states "all 20 CAL checks" are mandatory, then lists subsets per tier. | CAL 1215 vs 1223–1229 |
+| D1 | **RESOLVED BY SUPPLY (2026-12-13):** CAL v0.3 only *lists* FTT-1..14, FTT-CAL-01..10, FTT-ECI-01..10 and §4–§8 and "incorporates them by reference". The full text is now in the repo: FTT-1..14 in [`PRAXIS-v0.7.md`](PRAXIS-v0.7.md) (fullest) and `CAL-v0.2.md`; CAL-01..10 / ECI-01..10 / the 20-row Lens map only in `CAL-v0.2.md`. CAL v0.4 must still **inline** them (standalone rule). | CAL v0.3 lines 573–604, 1109–1138 |
+| D2 | **Tier tables disagree between CAL §10 and POLY-ENGINEER §3.2.** HIGH: CAL = *all 25 APD* and *all CAL checks* + ECI-01,03,05,06; POLY = APD-01..11, 12-13, 23, 24 and only CAL-02,05,06,07 + same ECI. MEDIUM: CAL requires APD-02,05,10,12,13,23 and CAL-02,05,06,07; POLY lists only APD-12-13, 23 and CAL-05,07. SOVEREIGN and LOW agree. **CAL v0.2 and v0.3 agree with each other, so POLY-ENGINEER is the outlier.** | CAL v0.3 1210–1229, CAL v0.2 1117–1134 vs POLY 75–80 |
+| D3 | **CAL §10 contradicts itself:** it states "all 20 CAL checks" are mandatory, then lists subsets per tier. *Inherited from v0.2* (line 1120 vs 1128–1134). | CAL v0.3 1215 vs 1223–1229 |
 | D4 | **FA's Pre-Check has 13 blocks, not 14.** It omits FTT-5 (Turing Check), yet POLY-ENGINEER calls it "the full PRAXIS Pre-Check (14 FTTs)" and counts `praxis_checks_passed + failed = 14`. | FA 803–1110 vs POLY 102, 107, 134 |
 | D5 | **Naming:** the supplied file is `FUNCTIONAL-ARCHITECTURE`; the other specs call it "FA v4.0". This repo's code and docs use "FA". | — |
 | D6 | **ID mismatch between this repo's code and the spec.** `cal_gate.py` uses ids that mean something different in CAL v0.3 (table in §6.2). `fa_gate.py` ids (FTT-11/13/14) match. | `src/aionsystem_test/cal_gate.py` |
 | D7 | POLY-ENGINEER describes `--role`, `--list-roles`, `--register`, `--safe-mode`, `--update-deps`, `--role-version` and eleven personas; none of these exist in the repo (the CLI only has `magnify` / `amplify` plus the compliance flags). The spec itself defers real analysers to a future sovereign platform. | POLY 32–53, 229 |
-| D8 | CAL §4–§8 text for the CAL "Lens" refers to a "Dimension Map from v0.2 §7" (twenty implementation dimensions) not reproduced here. | CAL 1165 |
+| D8 | **RESOLVED BY SUPPLY:** CAL v0.3 §7 refers to the "Dimension Map from v0.2 §7" (twenty implementation dimensions); it is in `CAL-v0.2.md` line 1062. v0.4 must inline it. | CAL v0.3 1165 |
 | D9 | POLY-ENGINEER §10 integrity seal is a placeholder hash ("actual hash computed at release"). | POLY 243 |
+| D10 | **CAL v0.3 silently drops four constraint lines that CAL v0.2 §10 has** — "FTT-4 Minsky certification status is mandatory for all loops", "FTT-14 fires on any new system design", "FTT-ECI-03 fires on every read path (no data consumed without verification)", "FTT-ECI-06 is non-negotiable for any archival or training data" — while v0.3 states all v0.2 content is preserved. This is exactly the silent compression SBUP §4.3 forbids. v0.3 also drops v0.2's §7 Dimension Map. | CAL v0.2 1142–1148 vs CAL v0.3 1210–1237 |
+| D11 | **CAL v0.2's FTT-1..14 are condensed copies of PRAXIS v0.7** although v0.2 claims PRAXIS content is "preserved without compression": e.g. FTT-11 lacks the *conversation-structure* block, FTT-12 lacks the three named accountability failures and the *Weizenbaum connection* field, FTT-4 lacks the "if not reachable" / "if invariant cannot be named: FLAG" lines, FTT-13 lacks the unbounded-memory model choice and the general-non-termination-claim field, FTT-12's trigger text differs. PRAXIS is the authority. | CAL v0.2 343–672 vs PRAXIS 290–861 |
+| D12 | **Two sources of FTT text, two trigger wordings.** CAL v0.3 says FTT-12 fires "when the system acts as an intermediary"; v0.2/PRAXIS say "on any system that produces outputs used for consequential decisions" (+ more conditions in PRAXIS). | CAL v0.3 line 598 vs CAL v0.2 586 / PRAXIS 726 |
+| D13 | **Version drift in cited frameworks:** SBUP cites FSVE **v4.0**; CAL, POLY and the package say **v4.3**. PRAXIS names **PUF v1.5** and **SS v1.0**; SBUP names **ADA v2.0**, **STP**, **FCL**, **SAR** — none supplied. | SBUP 10 · CAL 10 · PRAXIS 9 |
 
 ---
 
@@ -300,7 +357,7 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 | Missing complexity annotation | `FTT-APD-01` | Performance Certification | **FTT-CAL-07** Complexity Annotation / APD-13 |
 | Unhandled paths | `FTT-2` | Machine's Eye View | FTT-2 ✔ |
 
-### 6.3 Everything else in `src/` that is *not* from these three specs
+### 6.3 Everything else in `src/` that is *not* from these specs
 
 `fsve_score.py` (FSVE v4.3), `forge_audit.py` (FORGE v2.1), `pde_types.py` (PDE v0.5) implement frameworks whose specifications have **not yet been supplied** — they were built from changelog descriptions. They should be re-checked against the real specs when those arrive. `stages.py`/`scanner.py`/`magnify.py` are package features unrelated to the frameworks.
 
@@ -310,7 +367,12 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 
 | If you need… | Open |
 |---|---|
-| The exact check text/format for an algorithmic check | `CAL-v0.3.md` lines 606–1108 |
+| The exact check text/format for an algorithmic (APD) check | `CAL-v0.3.md` lines 606–1108 |
+| The full definition of FTT-1..14 (fullest) | `PRAXIS-v0.7.md` lines 290–861 |
+| The full definition of FTT-CAL-01..10 and FTT-ECI-01..10 | `CAL-v0.2.md` lines 673–1002 |
+| The 20-row implementation Dimension Map | `CAL-v0.2.md` line 1062 |
+| The PRAXIS Stage 3 dimension map / Systematic Domain / Computability Class formats | `PRAXIS-v0.7.md` lines 906–1020 |
+| How artifacts are built/versioned/signed off (PAI, anti-compression, handoff) | [`../governance/SBUP-v1.1.0.md`](../governance/SBUP-v1.1.0.md) |
 | The tier requirements | CAL 1210–1229 and POLY 75–80, 132–137 (and see D2) |
 | What a CAL check's source book is | CAL §2, lines 82–568 |
 | The pre-write checklist to paste into an LLM prompt | `FUNCTIONAL-ARCHITECTURE-v4.0.md` line 803 |

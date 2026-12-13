@@ -70,21 +70,76 @@ ANCHORS = [
     ("POLY-ENGINEER-v2.2.md", 100, "§4 — FA Compliance Integration"),
     ("POLY-ENGINEER-v2.2.md", 192, "§6 — Output Manifest"),
     ("POLY-ENGINEER-v2.2.md", 210, "§7 — Dry"),
+    # PRAXIS v0.7
+    ("PRAXIS-v0.7.md", 17, "## SOURCE SUMMARIES"),
+    ("PRAXIS-v0.7.md", 252, "## CORE THESIS"),
+    ("PRAXIS-v0.7.md", 290, "### STAGE 0"),
+    ("PRAXIS-v0.7.md", 296, "**FTT-1 "),
+    ("PRAXIS-v0.7.md", 318, "**FTT-2 "),
+    ("PRAXIS-v0.7.md", 341, "**FTT-3 "),
+    ("PRAXIS-v0.7.md", 369, "**FTT-4 "),
+    ("PRAXIS-v0.7.md", 410, "**FTT-5 "),
+    ("PRAXIS-v0.7.md", 445, "**FTT-6 "),
+    ("PRAXIS-v0.7.md", 487, "**FTT-7 "),
+    ("PRAXIS-v0.7.md", 525, "**FTT-8 "),
+    ("PRAXIS-v0.7.md", 560, "**FTT-9 "),
+    ("PRAXIS-v0.7.md", 598, "**FTT-10 "),
+    ("PRAXIS-v0.7.md", 645, "**FTT-11 "),
+    ("PRAXIS-v0.7.md", 702, "**FTT-12 "),
+    ("PRAXIS-v0.7.md", 763, "**FTT-13 "),
+    ("PRAXIS-v0.7.md", 813, "**FTT-14 "),
+    ("PRAXIS-v0.7.md", 863, "### STAGE 1"),
+    ("PRAXIS-v0.7.md", 906, "### STAGE 3"),
+    ("PRAXIS-v0.7.md", 931, "#### Systematic Domain Classification"),
+    ("PRAXIS-v0.7.md", 976, "#### Computability Class Declaration"),
+    ("PRAXIS-v0.7.md", 1022, "### STAGE 4"),
+    ("PRAXIS-v0.7.md", 1102, "## CONSTRAINTS"),
+    ("PRAXIS-v0.7.md", 1196, "## OPEN DEVELOPMENT"),
+    # CAL v0.2
+    ("CAL-v0.2.md", 24, "§0 — Core Thesis"),
+    ("CAL-v0.2.md", 343, "§3 — FTT Pre"),
+    ("CAL-v0.2.md", 346, "LAYER A"),
+    ("CAL-v0.2.md", 673, "LAYER B"),
+    ("CAL-v0.2.md", 674, "FTT‑CAL‑01"),
+    ("CAL-v0.2.md", 841, "LAYER C"),
+    ("CAL-v0.2.md", 1003, "§4 — PRAXIS Stage Architecture"),
+    ("CAL-v0.2.md", 1062, "§7 — CAL Correctness"),
+    ("CAL-v0.2.md", 1117, "§10 — Constraints"),
+    ("CAL-v0.2.md", 1142, "FTT‑4 Minsky certification status is mandatory for all loops"),
+    ("CAL-v0.2.md", 1148, "FTT‑ECI‑06 is non"),
+    # SBUP
+    ("SBUP-v1.1.0.md", 29, "## §0 — Purpose"),
+    ("SBUP-v1.1.0.md", 42, "## §1 — Foundational Principles"),
+    ("SBUP-v1.1.0.md", 54, "## §2 — The Unified Gates"),
+    ("SBUP-v1.1.0.md", 114, "## §3 — Depth Tiers"),
+    ("SBUP-v1.1.0.md", 139, "## §4 — Version Update Protocol"),
+    ("SBUP-v1.1.0.md", 189, "## §6 — SBUP Exit Gate"),
+    ("SBUP-v1.1.0.md", 209, "## §7 — Integration"),
+    # DUAL-HELIX
+    ("DUAL-HELIX-v2.0.md", 16, "## THE ARCHITECTURE"),
+    ("DUAL-HELIX-v2.0.md", 30, "## THE PROMPT"),
+    ("DUAL-HELIX-v2.0.md", 64, "## WHAT CHANGED FROM v1.2"),
+    ("DUAL-HELIX-v2.0.md", 78, "## USAGE NOTE"),
 ]
 
 
 @pytest.mark.parametrize("name,line,prefix", ANCHORS, ids=lambda v: str(v)[:34])
 def test_readme_line_anchor_is_accurate(name, line, prefix):
-    lines = (FW / "coding" / name).read_text(encoding="utf-8").splitlines()
+    path = next(FW.glob(f"*/{name}"))
+    lines = path.read_text(encoding="utf-8").splitlines()
     assert lines[line - 1].startswith(prefix), f"{name}:{line} is {lines[line-1][:60]!r}"
 
 
 def test_spec_files_are_not_empty_and_keep_their_version_headers():
     expected = {"CAL-v0.3.md": "CODE‑AS‑LANGUAGE v0.3", "FUNCTIONAL-ARCHITECTURE-v4.0.md": "FUNCTIONAL-ARCHITECTURE v4.0",
-                "POLY-ENGINEER-v2.2.md": "POLY-ENGINEER v2.2"}
+                "POLY-ENGINEER-v2.2.md": "POLY-ENGINEER v2.2", "PRAXIS-v0.7.md": "PRAXIS v0.7",
+                "SBUP-v1.1.0.md": "(SBUP) v1.1.0", "DUAL-HELIX-v2.0.md": "DUAL-HELIX v2.0"}
     for name, header in expected.items():
-        text = (FW / "coding" / name).read_text(encoding="utf-8")
-        assert len(text) > 10_000 and header in text.splitlines()[0] + text.splitlines()[1]
+        text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
+        assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
+    # CAL v0.2 is supplied without a title line; its version is stated in the header block instead.
+    v02 = (FW / "coding" / "CAL-v0.2.md").read_text(encoding="utf-8").splitlines()
+    assert "Version: 0.2" in "\n".join(v02[:8])
 
 
 def test_framework_task_file_exists_and_is_linked():
@@ -101,3 +156,18 @@ def test_framework_task_file_audits_every_supplied_spec():
     for spec in (p for d in domain_dirs() for p in spec_files(d)):
         stem = re.sub(r"-v[\d.]+\.md$", "", spec.name)
         assert stem.split("-")[0] in text, f"{spec.name} not covered in FRAMEWORK-TASKS.md"
+
+
+def test_every_domain_folder_is_in_the_top_level_layout_diagram():
+    top = (FW / "README.md").read_text()
+    for d in domain_dirs():
+        assert f"{d.name}/" in top, f"{d.name}/ missing from the layout diagram in frameworks/README.md"
+
+
+def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
+    text = (FW / "coding" / "README.md").read_text()
+    rows = re.findall(r"^\| (D\d+) \|", text, re.M)
+    assert len(rows) == len(set(rows)) and len(rows) >= 13
+    tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
+    for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
+        assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"

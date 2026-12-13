@@ -12,11 +12,19 @@ This README is the entry point for people **and AI agents**: read it first to fi
 frameworks/
 ├── README.md                  ← you are here (index of all frameworks)
 ├── FRAMEWORK-TASKS.md         ← work list for the specs themselves: standalone rule, audit, what to build/update (CAL v0.4, FSVE rebuild, …)
-└── coding/                    ← frameworks that govern how code and functions are designed, written and checked
-    ├── README.md              ← detailed guide to the coding frameworks (what each checks, tiers, how they connect, mapping to this repo)
-    ├── CAL-v0.3.md            ← Code-As-Language: 59-check code governance
-    ├── FUNCTIONAL-ARCHITECTURE-v4.0.md   ← "FA": function design, FQI scoring, anti-patterns
-    └── POLY-ENGINEER-v2.2.md  ← orchestrator that applies CAL + FA as compliance gates
+├── coding/                    ← frameworks that govern how code and functions are designed, written and checked
+│   ├── README.md              ← detailed guide (checks, tiers, discrepancies D1–D13, mapping to src/)
+│   ├── PRAXIS-v0.7.md         ← root pre-build reasoning layer (FTT-1..14)
+│   ├── CAL-v0.2.md            ← CAL v0.2 — holds the full text of FTT-CAL-01..10 and FTT-ECI-01..10
+│   ├── CAL-v0.3.md            ← Code-As-Language: 59-check code governance
+│   ├── FUNCTIONAL-ARCHITECTURE-v4.0.md   ← "FA": function design, FQI scoring, anti-patterns
+│   └── POLY-ENGINEER-v2.2.md  ← orchestrator that applies CAL + FA as compliance gates
+├── governance/                ← how artifacts are built, versioned and signed off
+│   ├── README.md
+│   └── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
+└── prompts/                   ← prompt / prose-transformation frameworks
+    ├── README.md
+    └── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
 ```
 
 More domain folders will be added as further frameworks are supplied (see *Not yet supplied* below).
@@ -25,14 +33,18 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 
 | Framework | Version | Date | Status (per its own header) | One-line purpose | Domain | File |
 |---|---|---|---|---|---|---|
+| **PRAXIS** — PL Theory Activation Layer | v0.7 | 2026-04-16 | (header) pre-build instrument, supersedes v0.6 | The **root** pre-build reasoning layer: 14 foundational checks (FTT-1..14), naive-path declaration, a programming-language-theory lens (Sebesta + SICP + Hoare + Winograd/Flores + Minsky), build and delta. Source of the FTT checks CAL and FA embed. | coding | [`coding/PRAXIS-v0.7.md`](coding/PRAXIS-v0.7.md) |
+| **CAL** — CODE-AS-LANGUAGE | v0.2 | 2026-05-04 | M-NASCENT (superseded by v0.3) | 34 checks: PRAXIS FTT-1..14 + **full text of FTT-CAL-01..10 and FTT-ECI-01..10** (which v0.3 only references) + the 20-row implementation lens. Kept as the source for rebuilding CAL. | coding | [`coding/CAL-v0.2.md`](coding/CAL-v0.2.md) |
 | **CAL** — CODE-AS-LANGUAGE | v0.3 | 2026-05-04 | M-NASCENT, fully fused | Three-layer governance of code: conceptual honesty (PRAXIS, 14 checks) → algorithmic soundness (APD, 25 checks) → implementation integrity (CAL 10 + ECI 10 checks). **59 checks**, 11 source texts, 28 principles. | coding | [`coding/CAL-v0.3.md`](coding/CAL-v0.3.md) |
 | **FA** — FUNCTIONAL-ARCHITECTURE | v4.0 | 2026-04-16 | M-NASCENT, active build | A universal vocabulary and scoring system for **functions**: 5-axis taxonomy, 20 design principles, Function Quality Index (FQI), 19 anti-patterns, 15 testing patterns, metadata schema, and a pre-write checklist ("PRAXIS Function Pre-Check v1.2"). | coding | [`coding/FUNCTIONAL-ARCHITECTURE-v4.0.md`](coding/FUNCTIONAL-ARCHITECTURE-v4.0.md) |
 | **POLY-ENGINEER** | v2.2 | 2026-06-03 | SPECIFICATION COMPLETE – FROZEN | Orchestrator that runs engineering personas ("roles") and enforces **CAL** and **FA** as optional compliance gates by criticality tier, producing a sealed `compliance_manifest.json`. | coding | [`coding/POLY-ENGINEER-v2.2.md`](coding/POLY-ENGINEER-v2.2.md) |
+| **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
+| **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 
 ### How the three relate (stack order)
 
 ```
-PRAXIS (conceptual design, FTT-1..14)         ┐
+PRAXIS v0.7 (conceptual design, FTT-1..14)    ┐
   → APD  (algorithmic soundness, 25 checks)   ├─ CAL v0.3  — "is the code principled?"
   → FUNCTIONAL-ARCHITECTURE (function level)  ┤   FA v4.0  — "is each function well designed, honest and measurable?"
   → CAL implementation + ECI (10 + 10)        ┘
@@ -46,7 +58,7 @@ Where each lives in this repository's code is documented in [`coding/README.md`]
 
 ## The standalone rule
 
-Every framework must work **on its own** — no required dependency on another framework, everything it uses defined inside the document, integrations optional. The acceptance checklist (S1–S8), the audit of the three supplied specs against it, and the list of frameworks to build or update (CAL v0.4, FSVE rebuild, FA, POLY-ENGINEER, and the not-yet-supplied ones) are in [`FRAMEWORK-TASKS.md`](FRAMEWORK-TASKS.md). *Today none of the three supplied specs passes it* — they are the **starting material**, not the finished standard.
+Every framework must work **on its own** — no required dependency on another framework, everything it uses defined inside the document, integrations optional. The acceptance checklist (S1–S8), the audit of the three supplied specs against it, and the list of frameworks to build or update (CAL v0.4, FSVE rebuild, FA, POLY-ENGINEER, and the not-yet-supplied ones) are in [`FRAMEWORK-TASKS.md`](FRAMEWORK-TASKS.md). *Today none of the supplied specs passes it* (PRAXIS v0.7 comes closest) — they are the **starting material**, not the finished standard.
 
 ## Conventions for adding a framework
 
@@ -73,14 +85,17 @@ Every framework must work **on its own** — no required dependency on another f
 
 ## Referenced but not yet supplied
 
-These are named as dependencies or integrations in the supplied specs. They are needed for a complete implementation; the owner has said more frameworks are coming.
+These are named as dependencies or integrations in the supplied specs. The owner has said more frameworks are coming. (Now supplied and therefore removed from this list: PRAXIS v0.7, CAL v0.2, SBUP v1.1.0 — which also **replaces VUP v1.0 and SBD v1.0**.)
 
 | Framework | Referenced by | Why it matters |
 |---|---|---|
-| **PRAXIS v0.7** (and v0.5/v0.6) | CAL, FA | Source of FTT-1..14 and the stage architecture. CAL v0.3 only *lists* these by reference to CAL v0.2. |
-| **CAL v0.2** | CAL v0.3 | Holds the full specifications (trigger, check text, output format) of FTT-1..14, FTT-CAL-01..10, FTT-ECI-01..10 and §4–§8 stage architecture, which v0.3 incorporates **by reference only**. |
-| **SECH v0.1** | CAL, FA | Structured error codes, syndrome completeness, error-propagation audits (the "error code" side of the planned risk/failure-code catalogue). |
-| **SBUP v1.1.0**, **VUP v1.0**, **EVC v1.0** | CAL, FA, POLY | Build/update governance and epistemic verification of claims. |
-| **FSVE v4.3**, **FORGE v2.1**, **PDE v0.5** | POLY, `src/` | Already partly implemented in this repo (`fsve_score.py`, `forge_audit.py`, `pde_types.py`) from their changelog descriptions, but their specs have not been supplied. |
+| **FSVE** (math framework) | POLY, SBUP, `src/` | **Being rebuilt from scratch by the owner; deliberately not reviewed yet.** `src/fsve_score.py` is only a placeholder. Cited as v4.3 (CAL, package) and v4.0 (SBUP). |
+| **FORGE v2.1**, **PDE v0.5** | POLY, SBUP, `src/` | `forge_audit.py` and `pde_types.py` were built from changelog descriptions; their specs have not been supplied. |
+| **SECH v0.1** | CAL, FA | Structured error codes, syndrome completeness — the "error code" side of the planned risk/failure-code catalogue. |
+| **EVC v1.0** | CAL | Epistemic verification of claims (the `[D][R][S][?]` tags). |
+| **ADA v2.0**, **STP**, **FCL registry**, **SAR audit** | SBUP | Refinement-loop framework, "STP seal", calibration log, audit type — used by SBUP's depth tiers and update triggers. |
+| **PUF v1.5**, **SS v1.0** | PRAXIS | The "stack" PRAXIS declares itself part of. |
+| **VELA**, **VELA-C**, **TOPOS** | DUAL-HELIX | The strands and base-pair layer the prompt is built on; never defined in DUAL-HELIX itself. |
 | **ALBEDO-CORE v4.4**, **FÓRMIO v2.0** | POLY | Dependencies of POLY-ENGINEER. |
 | **ANCHOR / GRAFT**, **VERITAS**, **PHYSICS-AS-UI** | FA §12 | Downstream consumers of FQI scores. |
+| **Sebesta, *Concepts of Programming Languages*** (a book) | PRAXIS Stage 3 | The evaluation spine (Readability / Writability / Reliability / Cost) — a published text, not an AION spec. |
