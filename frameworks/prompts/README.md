@@ -5,6 +5,7 @@
 | [`DUAL-HELIX-v2.0.md`](DUAL-HELIX-v2.0.md) | DUAL-HELIX ("upgraded prompt wrapper — VELA · TOPOS · VELA-C") | v2.0 (March 2026) | 92 |
 | [`BEDROCK-PROMPTING-PROTOCOL-v1.0.md`](BEDROCK-PROMPTING-PROTOCOL-v1.0.md) | BEDROCK PROMPTING PROTOCOL — verified-only guide to prompting Claude against its own failure modes | v1.0 (2026-08-28) | 131 |
 | [`CURRENT-RIDER-PROTOCOL-v3.1.md`](CURRENT-RIDER-PROTOCOL-v3.1.md) | CURRENT RIDER PROTOCOL — identity-first delivery layer for the Bedrock directives | v3.1 (stopped, round 3 of 3) | 462 |
+| [`LUDIC-v5.1.md`](LUDIC-v5.1.md) | LUDIC — COGNITIVE PLAYGROUND (divergent-idea pipeline) | v5.1 (stopped, round 3 of 3) | 654 |
 
 ## DUAL-HELIX v2.0
 
@@ -65,3 +66,26 @@
 **Relevance to this package.** §8's A/B protocol (framed prompt vs plain prompt, diff for substance) is exactly the **evaluation harness the LLM plugin needs** for any prompt it ships; `EVIDENCE_ROW` is a ready per-run record shape (compare `compliance_manifest.json`). The block itself is a candidate plugin system prompt — but only after the test is run, per the protocol's own §10.
 
 **Standalone status.** ✗ S1/S2 (BP, SG, SB, RESEARCH are needed to read §0, §5.4, §P.4; RESEARCH is not supplied), ✔ S4, ~ S7 (EVIDENCE_ROW is a field list), ✗ S8 (D39 `confidence 50` in §13, D35 "Standalone: YES").
+
+## LUDIC v5.1 — `LUDIC-v5.1.md`
+
+> **Reading depth.** Read **in full** (654 lines).
+
+**Identity.** "LUDIC v5.1 — COGNITIVE PLAYGROUND"; **round 3 of 3 under BP v1.0, STOPPED**, `UNAUDITED`; Architect Sheldon K. Salmon, built by Claude. Companions detected at init: BP, SG, SB, RESEARCH, CRP — only the annexes for companions actually present activate (solo is a valid configuration).
+
+**What it is.** A divergent-thinking pipeline: it expands a charge into **four concept-vectors** (literal / inverted / alien / fusion — EXP), **prunes** them for scaffoldability and cohesion (PRU: KILL / FRAGILE / GROUNDED / GROUNDED+NOVEL, with a "Graveyard" of killed vectors), **refracts** the survivor through micro / macro / abstract lenses (KAL), applies a **resonance/tether** test so abstractions map to a real system or to consistent axioms (RES), tags it by distance from reality (**IMA: Anchor / Leap / Warp / Dream**), optionally runs a five-lens **viability gauntlet** (REF), and emits a **Harvest Block**. A routing step (ROUT) picks one of four trajectories — **ZERO** (direct reply, no pipeline), **ALPHA** (standard), **OMEGA** (full, with REF), **SIGMA** (triage a bundled charge). Law 6 (never display an unmeasured value) and the six behavioural defaults are never suspended, even in "play" mode.
+
+| Part | Content | Line |
+|---|---|---|
+| Build State · §P purpose, τ (trajectory-scoped), invariant, reflexivity | | 1 · 16 |
+| §0 cross-framework inheritance · §1 subject, primary element (Transform) | | 63 · 75 |
+| §2 state/tone/scale (Anchor…Dream, boundary-specific tolerance) · §3 handshake & companion detection | | 99 · 131 |
+| §4 suspension window and non-suspendable floor · §5 ROUT trajectories · §6 EMT-Session bands (FLOW/FOCUS/FRICTION) | | 145 · 187 · 216 |
+| §7 EXP · §8 PRU (feasibility classes, Unbounded Floor, dominance, Graveyard) · §9 KAL · §10 RES | | 252 · 268 · 310 · 323 |
+| §11 IMA tags and tether rule · §12 REF five-lens gauntlet · §13 **Harvest Block**, `LUDIC_EVIDENCE_ROW`, applicable classes | | 334 · 371 · 413 |
+| §14 exit and **Translation Gate** (Warp/Dream → Leap/Anchor only via research) · §15-A BP annex · §15-B RESEARCH annex | | 472 · 491 · 500 |
+| §16 migration v5.0 → v5.1 · §17 integrity · §18 status · §19 reflexive-tag table · Appendix A | | 515 · 555 · 598 · 616 · 646 |
+
+**Relevance to this package — moderate.** It is the library's **idea-generation** framework. The generate → prune → record-the-graveyard shape maps onto the LLM-plugin's **test generation** (`amplify`): produce several divergent test strategies, kill ones that fail a feasibility test, keep a log of killed candidates and why. Its **Harvest Block** and `LUDIC_EVIDENCE_ROW` are further per-run record shapes (D42). Nothing in `src/` implements it.
+
+**Standalone status** (`../FRAMEWORK-TASKS.md`): ✔ S1 in solo mode (handshake declares `standalone: true`; PRU kernel "self-contained"), ~ S2 (RES, REF and the floor lean on SG/SB/CRP concepts named but not defined), ✔ S3 (annexes optional), ✔ S4, ✔ S7 (Harvest Block and evidence row are explicit YAML), ✗ S8 (D43, D47, D48; "Standalone: YES" overstated, D35).

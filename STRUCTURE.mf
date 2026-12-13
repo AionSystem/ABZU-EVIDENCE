@@ -49,13 +49,19 @@ tree:
       PKPF-v0.6.md              # Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
       BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   # six-check minimum-depth review block
       ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  # seven-check adversarial review, EU AI Act demonstration
+      RESEARCH-v3.1.md          # empirical grounding engine: countable confidence formula, evidence stream
+      WHY-PROTOCOL-v0.4.md      # recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
     governance/                 # how artifacts are built/versioned/signed off
       README.md
       SBUP-v1.1.0.md            # Sovereign Build & Update Protocol (supersedes VUP v1.0, SBD v1.0)
       BUILD-PROTOCOL-v1.0.md    # session governance: purpose + tau, 3-round cap (supersedes PROTOCOL v3.3)
     prompts/                    # prompt / prose-transformation frameworks
       README.md
+      LUDIC-v5.1.md             # divergent-idea pipeline (expand, prune, refract, tag, harvest)
       DUAL-HELIX-v2.0.md        # VELA/TOPOS/VELA-C prompt wrapper
+      BEDROCK-PROMPTING-PROTOCOL-v1.0.md  # six LLM failure modes + 7-line directive block
+      CURRENT-RIDER-PROTOCOL-v3.1.md      # identity-framed delivery of the Bedrock directives
+      LUDIC-v5.1.md             # divergent-idea pipeline (expand, prune, refract, tag, harvest)
 
   src/aionsystem_test/          # the package (13 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
