@@ -1,3 +1,14 @@
+---
+title: "frameworks/math — mathematical-discovery frameworks"
+doc_type: readme
+scope: domain
+domain: math
+status: living
+updated: 2026-12-13
+tags: [math, rmf, continued-fractions, append-only-registry]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/math — mathematical-discovery frameworks
 
 | File | Framework | Version | Date | Status | Lines |

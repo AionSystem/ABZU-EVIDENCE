@@ -1,3 +1,14 @@
+---
+title: "frameworks/diagnostics — risk, failure and review-gate frameworks"
+doc_type: readme
+scope: domain
+domain: diagnostics
+status: living
+updated: 2026-12-13
+tags: [diagnostics, risk, failure-codes, pde, mpte, pce, octopus, plimsoll]
+related: [../README.md, ../FRAMEWORK-TASKS.md, ../../src/aionsystem_test/pde_types.py]
+---
+
 # frameworks/diagnostics — risk, failure and review-gate frameworks
 
 Frameworks that **find, classify and gate defects** in artifacts and in the review process itself. This is the closest domain in the library to the package's north star ("risk and failure codes"): PDE is the schema the package's `pde_types.py` was written from, and the other four are adversarial/diagnostic instruments that sit around it.

@@ -1,3 +1,14 @@
+---
+title: "frameworks/scoring — scoring and validity frameworks"
+doc_type: readme
+scope: domain
+domain: scoring
+status: living
+updated: 2026-12-13
+tags: [scoring, validity, scoring-bedrock, usr, fsve, shelved]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/scoring — frameworks about scoring, validity and assessment
 
 Five specifications, stored **verbatim**. Line numbers below refer to those files.

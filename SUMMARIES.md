@@ -1,45 +1,51 @@
-# SUMMARIES.md — What every file is about
-Read STRUCTURE.mf first for the layout, then this file for meaning. Update both when files change.
+---
+title: "SUMMARIES — what every file is about"
+doc_type: summaries
+scope: repo
+status: living
+version: 1.4.0
+updated: 2026-12-13
+tags: [summaries, navigation, file-guide, aionsystem-test, python-package, frameworks-library]
+related: [STRUCTURE.md, README.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
+maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change"
+---
 
-**Project in one line:** `aionsystem-test` is a CLI that (1) *magnifies* a test suite by finding missing testing packages via a local LLM + a PyPI freshness gate, and (2) *amplifies* it by generating tests in a sandbox venv and auto-fixing failures — while running its own output through framework compliance gates (CAL, FA, FSVE, PDE, FORGE) and sealing a manifest.
+# SUMMARIES — what every file is about
 
-## Root
+> Read [`STRUCTURE.md`](STRUCTURE.md) first for the layout, then this file for meaning. Update both when files change.
+
+**Project in one line:** `aionsystem-test` is a CLI/library that (1) **magnifies** a test suite by finding missing testing packages through a local LLM plus a PyPI freshness gate, and (2) **amplifies** it by generating tests in a sandbox, running them, and sealing the result in a compliance manifest. Its longer-term aim (see [`TASKS.md`](TASKS.md)) is a universal PyPI package and LLM plugin that can also run *risk and failure-code* reviews over code, frameworks and documents.
+
+## Contents
+
+1. [Root files](#1-root-files)
+2. [Package: `src/aionsystem_test`](#2-package-srcaionsystem_test)
+3. [Tests](#3-tests)
+4. [Frameworks library](#4-frameworks-library)
+5. [Current health](#5-current-health)
+
+## 1. Root files
+
 | File | Summary |
 |---|---|
-| README.md | Install, features, env-var config table, CLI examples. |
-| CHANGELOG.md | Release notes. v1.4.0 = FORGE v2.1 + PDE v0.5 red-team findings & fixes; earlier versions preserved. Also holds repo work-log entries. |
-| pyproject.toml | setuptools build; name `aionsystem-test` v1.3.0; deps `requests`, `pytest-json-report`; script `aionsystem-test`. |
-| requirements.txt | Heavy test tooling: pytest plugins, hypothesis, mutmut, atheris, bandit, chaostoolkit, tox, safety, syrupy, deal, etc. |
-| .gitignore / LICENSE | Standard ignore; MIT. |
-| STRUCTURE.mf / SUMMARIES.md / TASKS.md | Repo navigation + planning docs (this set). |
+| `README.md` | Install, features, env-var configuration table, CLI examples. |
+| `STRUCTURE.md` | Repo map: facts, tree, import graph, test categories, framework domains. |
+| `SUMMARIES.md` | This file. |
+| `TASKS.md` | Living task list and north star (universal package, LLM plugin, framework platform). |
+| `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0) plus the repo work log, including every framework batch. |
+| `pyproject.toml` | setuptools build; `aionsystem-test` v1.4.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
+| `pytest.ini` / `tox.ini` | Markers, asyncio auto mode, 30 s timeout, `--strict-markers`; tox matrix py310–312. |
+| `requirements.txt` | Test/dev tool stack (pytest plugins, hypothesis, mutmut, atheris, bandit, syrupy, deal, …). |
+| `.github/workflows/ci.yml` | pytest on Python 3.10–3.13 (not yet confirmed on GitHub). |
+| `.gitignore`, `LICENSE` | Standard ignore; MIT. |
 
-## frameworks/ (specifications — read these to understand *why* the code checks what it checks)
-| File | Summary |
-|---|---|
-| `frameworks/README.md` | Index of all frameworks, how they relate, shared vocabulary, how to add one, and the list of referenced-but-not-yet-supplied frameworks. |
-| `frameworks/FRAMEWORK-TASKS.md` | Work list for the *specifications*: the standalone rule (S1–S8), an audit of CAL/FA/POLY against it (all currently fail), what to build or update (**CAL v0.4**, **FSVE rebuild from scratch**, FA, POLY-ENGINEER, the not-yet-supplied frameworks), cross-cutting items (risk/failure-code catalogue, check catalogue, standalone linter), the per-framework workflow, and the owner decisions Q1–Q9. Frameworks are not turned into code until their specs are signed off. |
-| `frameworks/coding/README.md` | Detailed guide to the coding frameworks: structure, full check catalogues (FTT-1..14, APD-01..25, CAL-01..10, ECI-01..10), tier matrices, FA principles/FQI/anti-patterns, POLY-ENGINEER flags and manifest, **discrepancies D1–D13**, mapping to `src/`, and where-to-look-for-what with line numbers. |
-| `frameworks/scoring/README.md` + 4 specs | **SCORING BEDROCK v0.6** (replaces FSVE; "a score is a subject placed on a scale, under a purpose"; complete `Score` schema; 9 consequence classes), **USR v1.0** (reasoning-quality rubric), **FSVE v4.4** and **FSVE-EXTENSIONS v2.0** (shelved reference). README has the SB-vs-FSVE comparison, mapping to `src/` and discrepancies D14–D19. |
-| `frameworks/foundations/STRUCTURAL-GRAMMAR-v1.0.md`, `review/LEGAL-v3.1.md`, `review/UAIRF-v1.1.md`, `review/KEYSTONE-DESCENT-v1.6.pdf` | **Batch 8.** SG: the ground vocabulary the AION specs cite (tags + rungs, plan primitives, Collapse Test, Invariant-Testing) — and it stages the purpose metric Scoring Bedrock depends on (D67). LEGAL: 15 legal attack methods with Claim-ID consolidation. UAIRF: what must hold / where / why, then try to break it (read in part). Keystone Descent: least-supported-assumption descent with terminal states T0–T5 (PDF). Discrepancies D67–D78. |
-| `frameworks/diagnostics/` — `PDE-v0.6.md`, `MPTE-v1.2.md`, `PCE-v0.1.md`, `OCTOPUS-v1.3.md`, `PLIMSOLL-v1.1.0.md` | **Batch 7 (risk/failure/review-gate set).** PDE: the authoritative spec behind `pde_types.py` (12 domains × 5 variants × 2 channels, Findings Register, substrate-honest scoring, Diff-Scan) — package diverges from it (D53). MPTE: meta-diagnostic of PDE's own output. PCE: low-frequency failure paths, fight-or-flight nodes. OCTOPUS: seam-finding red team. PLIMSOLL: evidence ceiling/floor, bright-line severity, R-codes R-01…R-09, three-role independence. Discrepancies D53–D66. |
-| `frameworks/prompts/LUDIC-v5.1.md`, `review/RESEARCH-v3.1.md`, `review/WHY-PROTOCOL-v0.4.md` | **Batch 6.** LUDIC: divergent-idea pipeline (4 vectors, prune, refract, tether, tag Anchor/Leap/Warp/Dream, Harvest Block). RESEARCH: three-phase evidence engine with a countable confidence formula and displayed arithmetic (candidate basis for the package score). WHY PROTOCOL: recursive descent to five floors + NO_FLOOR, Efficient vs Final cause Split (candidate root-cause taxonomy for failure codes). `SCORING_BEDROCK_v0.6` re-supplied — byte-identical to the filed copy. Discrepancies D43–D52. |
-| `frameworks/governance/BUILD-PROTOCOL-v1.0.md`, `prompts/BEDROCK-PROMPTING-PROTOCOL-v1.0.md`, `prompts/CURRENT-RIDER-PROTOCOL-v3.1.md`, `review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`, `review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md` | **Batch 5 (AION build/prompt/review protocols).** Build Protocol: purpose + τ per document, 3-round cap, Build State, verifier separation. Bedrock Prompting: six LLM failure modes + 7-line directive block (candidate LLM-plugin system prompt). Current Rider: identity-framed delivery of those directives, with an A/B test not yet run. Red-Team Protocol: six-check minimum review with a Check Disposition line. ADP: seven-check adversarial review with Tier-1/Tier-2 split and an EU AI Act demonstration. Discrepancies D32–D42. |
-| `frameworks/review/README.md`, `TEF-v0.3.md`, `PKPF-v0.6.md` | **TEF v0.3** — tags every claim in a document with its apparent vs actual source (`[D] [R-doc] [R-ext] [Q-2nd] [Q-3rd] [Q-folk] [S] [K] [?] [M]`); mismatches are fractures; grounded in seven evidential traditions. **PKPF v0.6** — review-coverage framework: tracks which review lenses were tried per document class, computes the untried complement, detects anomalies, emits a Harvest Block. Both are document-review (not code) and UNAUDITED; discrepancies D20–D31. |
-| `frameworks/math/README.md`, `RMF-v0.6.md` | **RMF v0.6** — auditable continued-fraction identity discovery with an append-only sealed JSONL registry, survivor expiry, ERQS score and 21 falsifiable NBP claims. Verbatim + guide. |
-| `frameworks/coding/PRAXIS-v0.7.md` | PRAXIS v0.7 — root pre-build reasoning layer: 14 FTT checks (fullest definitions), naive path, PL-theory lens (14 dimensions), build + delta, v0.8 roadmap. Verbatim. |
-| `frameworks/coding/CAL-v0.2.md` | CAL v0.2 — superseded, kept because it alone holds the full text of FTT-CAL-01..10, FTT-ECI-01..10 and the 20-row Lens map. Verbatim. |
-| `frameworks/governance/README.md`, `SBUP-v1.1.0.md` | SBUP v1.1.0 — build/update process framework (Pre-Action Inventory, Anti-Compression Gate, context handoff, depth tiers, exit gate, approval-before-execution); supersedes VUP and SBD. Verbatim + guide. |
-| `frameworks/prompts/README.md`, `DUAL-HELIX-v2.0.md` | DUAL-HELIX v2.0 — prose-transformation prompt (VELA · TOPOS · VELA-C) with deformation check; not a code framework. Verbatim + guide. |
-| `frameworks/coding/CAL-v0.3.md` | CODE-AS-LANGUAGE v0.3 — 59-check, three-layer (PRAXIS → APD → CAL/ECI) code governance. Verbatim. |
-| `frameworks/coding/FUNCTIONAL-ARCHITECTURE-v4.0.md` | FA v4.0 — function taxonomy, 20 principles, FQI scoring, metadata schema, 19 anti-patterns, 15 testing patterns, Pre-Check v1.2. Verbatim. |
-| `frameworks/coding/POLY-ENGINEER-v2.2.md` | POLY-ENGINEER v2.2 — orchestrator that applies CAL + FA as tiered compliance gates and writes a sealed manifest. Verbatim. |
+## 2. Package: `src/aionsystem_test`
 
-## src/aionsystem_test
 | File | Summary |
 |---|---|
 | `_validation.py` | `require(cond, msg)` → raises `ValueError` (replaces `assert`, which `python -O` strips). |
 | `_text.py` | `strip_code_fence()` — removes one outer markdown fence; shared by magnify and amplify. |
-| `__init__.py` | `__version__` (1.3.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
+| `__init__.py` | `__version__` (1.4.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
 | `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
@@ -55,11 +61,12 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `fsve_score.py` | Frozen `ScoreTensor` (EV from coverage + pass rate, declared weight rationale, SHA seal); `build_score_tensor`, `load_previous_ev(manifest_path)`, `compute_score_tensor`. |
 | `manifest.py` | `write_manifest()`: atomically writes sealed `compliance_manifest.json`, rotates prior to `.prev`, includes forge audit + `compliance_bypass_record`. |
 
-## tests/
+## 3. Tests
+
 | Area | Summary |
 |---|---|
 | `helpers.py` | Wrappers over `pde_types.build_finding/build_register` accepting simplified kwargs (`finding`, `region`) with valid defaults. |
-| `conftest.py`, `helpers.py` | Fixture factories (incl. `amplify_env`), hypothesis profiles, builder wrappers, fuzz-corpus driver. (Root `pytest.ini` holds markers/timeouts; coverage floor 80% is in `pyproject.toml`.) |
+| `conftest.py`, `helpers.py` | Fixture factories (incl. `amplify_env`), hypothesis profiles, builder wrappers, fuzz-corpus driver. (Root `pytest.ini` holds markers/timeouts; coverage floor 85% is in `pyproject.toml`.) |
 | `unit/` | Per-module tests: cal_gate, cli, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
 | `integration/` | Real end-to-end: gate pipeline, magnify (HTTP mocked), amplify (LLM + sandbox stubbed), manifest pipeline. |
 | `contract/` | Invalid Config literals, fixture contracts, actionable error messages, schema versions, seal tamper detection. |
@@ -74,8 +81,80 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `performance/` | pytest-benchmark for cal_gate and scanner. |
 | `regression/` | Syrupy snapshots (committed in `__snapshots__/`) of the real EV rationale/status and FORGE verdict text. Update with `--snapshot-update`. |
 
-## History: tests were mock-only (fixed)
-Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (Part F rewired ALL of them; every test file now imports the package in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+## 4. Frameworks library
 
-## Current health (2026-12-13)
-Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.
+The specs are the **source of truth for why the code checks what it checks**. Each is stored verbatim; each folder `README.md` is the guide (what it is, line-anchored map, how it maps to `src/`, standalone audit, discrepancies). Index and conventions: [`frameworks/README.md`](frameworks/README.md). Work list, owner questions Q1–Q40: [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md).
+
+### 4.1 Coding — `frameworks/coding/` ([guide](frameworks/coding/README.md))
+
+| Spec | What it is |
+|---|---|
+| `PRAXIS-v0.7.md` | Root pre-build reasoning layer: 14 FTT checks (fullest text), naive path, PL-theory lens, build + delta. |
+| `CAL-v0.2.md` | Superseded, kept because it alone holds the full text of FTT-CAL-01..10, FTT-ECI-01..10 and the 20-row Lens map. |
+| `CAL-v0.3.md` | CODE-AS-LANGUAGE — 59-check, three-layer code governance. |
+| `FUNCTIONAL-ARCHITECTURE-v4.0.md` | FA — function taxonomy, 20 principles, FQI, 19 anti-patterns, Pre-Check. |
+| `POLY-ENGINEER-v2.2.md` | Orchestrator applying CAL + FA as tiered gates; writes the sealed manifest. |
+
+### 4.2 Scoring — `frameworks/scoring/` ([guide](frameworks/scoring/README.md))
+
+| Spec | What it is |
+|---|---|
+| `SCORING-BEDROCK-v0.6.md` | "A score is a subject on a scale under a purpose"; 3 checks, Score schema, 9 consequence classes. Replaces FSVE. |
+| `USR-v1.0.md` | Six-dimension rubric for grading reasoning quality. |
+| `FSVE-v4.4.md`, `FSVE-EXTENSIONS-v2.0.md` | **Shelved** epistemic scoring engine and its add-ons; reference only. |
+
+### 4.3 Math — `frameworks/math/` ([guide](frameworks/math/README.md))
+
+| Spec | What it is |
+|---|---|
+| `RMF-v0.6.md` | Auditable continued-fraction identity discovery: append-only sealed registry, survivor expiry, ERQS, 21 falsifiable claims. |
+
+### 4.4 Foundations — `frameworks/foundations/` ([guide](frameworks/foundations/README.md))
+
+| Spec | What it is |
+|---|---|
+| `STRUCTURAL-GRAMMAR-v1.0.md` | Ground vocabulary other specs cite: tags + rungs, 6 plan primitives, 26 read markers, Collapse Test, Invariant-Testing. Stages the purpose metric Scoring Bedrock relies on (D67). |
+
+### 4.5 Diagnostics — `frameworks/diagnostics/` ([guide](frameworks/diagnostics/README.md))
+
+| Spec | What it is |
+|---|---|
+| `PDE-v0.6.md` | 12 domains × 5 variants × 2 channels; Findings Register; substrate-honest scoring; Diff-Scan. Authoritative spec behind `pde_types.py` (the code diverges, D53). |
+| `MPTE-v1.2.md` | Meta-diagnostic of PDE's own output (definition and taxonomy faults). |
+| `PCE-v0.1.md` | Low-frequency failure paths; fight-or-flight nodes. |
+| `OCTOPUS-v1.3.md` | Seam-finding red team: five stages, six shapes. |
+| `PLIMSOLL-v1.1.0.md` | Evidence ceiling/floor, severity bright lines, R-codes, three-role independence. |
+
+### 4.6 Review — `frameworks/review/` ([guide](frameworks/review/README.md))
+
+| Spec | What it is |
+|---|---|
+| `TEF-v0.3.md` | Source-tagging of claims; fracture detector. |
+| `PKPF-v0.6.md` | Review-coverage tracking; Harvest Block. |
+| `BEDROCK-RED-TEAM-PROTOCOL-v3.1.md` | Six-check minimum-depth review block with Check Disposition line. |
+| `ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md` | Seven-check adversarial review; EU AI Act demonstration. |
+| `RESEARCH-v3.1.md` | Evidence engine with a countable confidence formula. |
+| `WHY-PROTOCOL-v0.4.md` | Recursive "Why" descent: five floors + NO_FLOOR. |
+| `LEGAL-v3.1.md` | 15 legal-doctrine attack methods; Claim-ID consolidation. |
+| `UAIRF-v1.1.md` | What must hold, where, why — then try to break it (read in part). |
+| `KEYSTONE-DESCENT-v1.6.pdf` | Least-supported-assumption descent; terminal states T0–T5 (PDF, CC BY 4.0). |
+
+### 4.7 Governance — `frameworks/governance/` ([guide](frameworks/governance/README.md))
+
+| Spec | What it is |
+|---|---|
+| `SBUP-v1.1.0.md` | Build/update process: inventory, anti-compression, handoff, depth tiers, exit gate, approval before execution. |
+| `BUILD-PROTOCOL-v1.0.md` | Session governance: purpose + τ per document, 3-round cap, verifier separation. |
+
+### 4.8 Prompts — `frameworks/prompts/` ([guide](frameworks/prompts/README.md))
+
+| Spec | What it is |
+|---|---|
+| `BEDROCK-PROMPTING-PROTOCOL-v1.0.md` | Six LLM failure modes + 7-line directive block (candidate plugin system prompt). |
+| `CURRENT-RIDER-PROTOCOL-v3.1.md` | Identity-framed delivery of those directives; A/B test not yet run. |
+| `LUDIC-v5.1.md` | Divergent-idea pipeline: expand, prune, refract, tag, harvest. |
+| `DUAL-HELIX-v2.0.md` | VELA · TOPOS · VELA-C prose-transformation prompt. |
+
+## 5. Current health
+
+As of **2026-12-13**: package imports cleanly; **891 tests pass, 1 skipped, 0 failed**; coverage ≈ 95% (gate 85%); bandit `B101` baseline 0. Not yet verified: CI on GitHub, a real `mutmut` kill rate. The tests exercise the real package (the earlier mock-only suites were rewritten). See [`TASKS.md`](TASKS.md).

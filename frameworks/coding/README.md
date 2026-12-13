@@ -1,3 +1,14 @@
+---
+title: "frameworks/coding — code-governance frameworks"
+doc_type: readme
+scope: domain
+domain: coding
+status: living
+updated: 2026-12-13
+tags: [coding, code-governance, praxis, cal, functional-architecture, poly-engineer, ftt-checks, tiers]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/coding — frameworks for designing, writing and checking code
 
 Five specifications live here, stored **verbatim** (do not edit them; commentary belongs in this README).
@@ -382,4 +393,4 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 | How to score side effects | FA §9, line 624 |
 | Language-specific purity caveats (JS, Python, Java, C/C++, Haskell, Ruby) | FA §11, line 680 |
 | CLI flags and manifest shape of the orchestrator | `POLY-ENGINEER-v2.2.md` lines 32–53, 192–209 |
-| Whether the repo implements something | §6 above, then `STRUCTURE.mf` / `SUMMARIES.md` at the repo root |
+| Whether the repo implements something | §6 above, then `STRUCTURE.md` / `SUMMARIES.md` at the repo root |

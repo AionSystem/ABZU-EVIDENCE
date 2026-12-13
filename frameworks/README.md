@@ -1,3 +1,13 @@
+---
+title: "frameworks — the AION framework library (index)"
+doc_type: index
+scope: frameworks
+status: living
+updated: 2026-12-13
+tags: [frameworks, index, specifications, standalone-rule, risk-codes, review, scoring, governance, prompts]
+related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
+---
+
 # frameworks/ — the AION framework library
 
 This folder holds the **source specifications** that `aionsystem-test` is being built to implement and enforce.
