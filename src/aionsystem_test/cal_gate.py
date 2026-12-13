@@ -25,6 +25,7 @@ import ast
 import logging
 import re
 from typing import Optional
+from ._validation import require
 from .config import CalTier
 from .pde_types import PDEFinding, build_finding, build_register, FindingsRegister
 
@@ -337,7 +338,7 @@ def run_cal_gate(
       computability_class: FINITE — O(N) AST nodes, capped at max_findings_per_check
       abstraction_bargain: callers receive a FindingsRegister, not raw AST data.
     """
-    assert source_code, "source_code must be non-empty"
+    require(source_code, "source_code must be non-empty")
 
     try:
         tree = ast.parse(source_code)

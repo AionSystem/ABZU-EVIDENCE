@@ -16,7 +16,7 @@ def PDEFinding(finding="Test finding.", finding_confidence=0.7):
 
 def test_config_invalid_tier_error_names_the_field():
     """Config(cal_tier='INVALID') raises; error message contains 'cal_tier' or 'tier'."""
-    with pytest.raises((ValueError, TypeError, AssertionError)) as exc_info:
+    with pytest.raises((ValueError, TypeError)) as exc_info:
         Config(cal_tier='INVALID')
     
     error_msg = str(exc_info.value).lower()
@@ -25,7 +25,7 @@ def test_config_invalid_tier_error_names_the_field():
 
 def test_config_out_of_range_threshold_error_names_the_value():
     """Config(pass_threshold=1.5) raises; error contains '1.5' or 'pass_threshold'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         Config(pass_threshold=1.5)
     
     error_msg = str(exc_info.value)
@@ -34,7 +34,7 @@ def test_config_out_of_range_threshold_error_names_the_value():
 
 def test_build_finding_empty_string_error_is_descriptive():
     """build_finding(finding='') raises; error references 'finding' or 'empty'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         PDEFinding(finding='')
     
     error_msg = str(exc_info.value).lower()
@@ -44,7 +44,7 @@ def test_build_finding_empty_string_error_is_descriptive():
 
 def test_build_finding_out_of_range_confidence_error_names_value():
     """build_finding(finding_confidence=1.5) raises; error contains '1.5' or 'confidence'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         PDEFinding(finding_confidence=1.5)
     
     error_msg = str(exc_info.value)
@@ -53,7 +53,7 @@ def test_build_finding_out_of_range_confidence_error_names_value():
 
 def test_call_llm_empty_prompt_error_is_descriptive():
     """call_llm('', 'user') raises; error references 'system_prompt' or 'empty'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         call_llm('', 'user')
     
     error_msg = str(exc_info.value).lower()
@@ -63,7 +63,7 @@ def test_call_llm_empty_prompt_error_is_descriptive():
 
 def test_write_manifest_empty_role_error_is_descriptive():
     """write_manifest(role='') raises; error references 'role'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         write_manifest(role='', input_task_hash='h')
     
     error_msg = str(exc_info.value).lower()
@@ -72,7 +72,7 @@ def test_write_manifest_empty_role_error_is_descriptive():
 
 def test_get_freshness_empty_package_name_error_is_descriptive():
     """get_freshness('') raises; error references 'package' or 'name' or 'empty'."""
-    with pytest.raises(AssertionError) as exc_info:
+    with pytest.raises(ValueError) as exc_info:
         get_freshness('')
     
     error_msg = str(exc_info.value).lower()
@@ -91,11 +91,11 @@ def test_get_freshness_empty_package_name_error_is_descriptive():
 ])
 def test_all_assertion_errors_carry_message_text(callable_func, bad_input):
     """For all public APIs that raise AssertionError on bad input: str(exc) != ''."""
-    with pytest.raises((AssertionError, ValueError, TypeError)) as exc_info:
+    with pytest.raises((ValueError, TypeError)) as exc_info:
         callable_func()
     
     error_text = str(exc_info.value)
-    assert len(error_text) > 0, "AssertionError must carry a non-empty message"
+    assert len(error_text) > 0, "Validation errors must carry a non-empty message"
     
     # Verify at least one expected term appears in the error
     expected_terms = bad_input.get('expected_in_error', [])

@@ -34,6 +34,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
+from ._validation import require
+
 # ── PDE §2 — Domain taxonomy ──────────────────────────────────────────────────
 Domain = Literal[
     "GAPS", "VULNERABILITIES", "RISKS", "LOOPHOLES", "WEAKNESSES",
@@ -215,8 +217,8 @@ def build_finding(
       abstraction_bargain: callers provide semantic fields; this function
         handles ID generation, hash computation, and confidence flagging.
     """
-    assert 0.0 <= finding_confidence <= 1.0, "finding_confidence out of range"
-    assert finding_text and finding_text.strip(), "finding_text must be non-empty"
+    require(0.0 <= finding_confidence <= 1.0, f"finding_confidence out of range [0, 1]: {finding_confidence}")
+    require(finding_text and finding_text.strip(), "finding_text must be non-empty")
 
     fid = str(uuid.uuid4())
     confidence_flag: ConfidenceFlag = (
@@ -312,6 +314,7 @@ def build_register(
     scan_profile: Literal["QUICK", "FULL", "DEEP"],
     operator: str = "aionsystem-test",
     forge_cq: float = 0.10,
+    block_on_critical: bool = True,
 ) -> "FindingsRegister":
     """
     Construct a FindingsRegister from a list of PDEFindings.
@@ -363,6 +366,9 @@ def build_register(
     elif ev_proxy >= 0.30:
         cgp_action = "HUMAN_REVIEW"
     else:
+        cgp_action = "BLOCK"
+    # Policy: a CRITICAL finding blocks regardless of the aggregate score.
+    if block_on_critical and findings_by_sev["CRITICAL"] > 0:
         cgp_action = "BLOCK"
 
     # Register hash

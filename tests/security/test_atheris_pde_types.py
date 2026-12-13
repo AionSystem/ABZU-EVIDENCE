@@ -23,7 +23,7 @@ def fuzz_build_finding_strings(data: atheris.FuzzedDataProvider):
     if not text.strip():
         try:
             build_finding(finding=text)
-        except AssertionError:
+        except ValueError:
             return
         raise AssertionError("blank finding text must be rejected")
     f = build_finding(finding=text, region=region, evidence=evidence, severity=data.PickValueInList(SEVS))
@@ -35,7 +35,7 @@ def fuzz_confidence_floats(data: atheris.FuzzedDataProvider):
     if math.isnan(c) or not (0.0 <= c <= 1.0):
         try:
             build_finding(finding_confidence=c)
-        except AssertionError:
+        except ValueError:
             return
         raise AssertionError(f"confidence {c!r} must be rejected")
     f = build_finding(finding_confidence=c)
@@ -76,7 +76,7 @@ def test_fuzz_compute_pdes():
 def test_extreme_floats_are_rejected():
     import pytest
     for c in (float("nan"), float("inf"), float("-inf"), 1e308, -1e-308 * 1e10):
-        with pytest.raises(AssertionError):
+        with pytest.raises(ValueError):
             build_finding(finding_confidence=c)
 
 

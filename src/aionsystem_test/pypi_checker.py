@@ -39,6 +39,8 @@ from typing import Optional
 
 import requests
 
+from ._validation import require
+
 logger = logging.getLogger(__name__)
 
 PYPI_JSON_URL = "https://pypi.org/pypi/{}/json"
@@ -123,9 +125,9 @@ def get_freshness(
       speech_act: ASSERTIVE — reports package age as fact bounded by network availability
       computability_class: IO-BOUND, terminates in O(1) network calls, bounded by timeout
     """
-    assert package_name, "package_name must be non-empty"
-    assert max_package_age_days > 0, "max_package_age_days must be positive"
-    assert cache_ttl > 0, "cache_ttl must be positive"
+    require(package_name, "package_name must be non-empty")
+    require(max_package_age_days > 0, "max_package_age_days must be positive")
+    require(cache_ttl > 0, "cache_ttl must be positive")
 
     now = time.time()
 

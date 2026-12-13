@@ -297,7 +297,6 @@ class TestForgeAuditDcgScore:
 class TestForgeAuditVerdict:
     """Test forge audit verdict content."""
 
-    @pytest.mark.xfail(reason="Feature gap: merged verdict does not yet declare polymath/council weighting (TASKS.md)", strict=True)
     def test_merge_polymath_council_weighting_declared_in_verdict(self):
         """forge_council_verdict contains polymath weighting rationale string."""
         cal_register = build_register(findings=())

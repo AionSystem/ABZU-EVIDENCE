@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, Optional
 
+from ._validation import require
+
 
 ValidityStatus = Literal["VALID", "DEGRADED", "SUSPENDED"]
 FmiaStatus = Literal["OK", "G17_VOLATILITY_INHIBITION_FIRED"]
@@ -99,11 +101,12 @@ def build_score_tensor(
       abstraction_bargain: callers receive a sealed, immutable tensor.
         The price: to update any field, a new tensor must be built.
     """
-    assert 0.0 <= coverage_fraction <= 1.0
-    assert 0.0 <= pass_rate <= 1.0
-    assert fragile_packages >= 0
-    assert total_packages >= fragile_packages
-    assert 0.0 < volatility_cap <= 1.0
+    require(0.0 <= coverage_fraction <= 1.0, f"coverage_fraction must be in [0, 1], got {coverage_fraction}")
+    require(0.0 <= pass_rate <= 1.0, f"pass_rate must be in [0, 1], got {pass_rate}")
+    require(fragile_packages >= 0, f"fragile_packages must be >= 0, got {fragile_packages}")
+    require(total_packages >= fragile_packages,
+            f"total_packages ({total_packages}) must be >= fragile_packages ({fragile_packages})")
+    require(0.0 < volatility_cap <= 1.0, f"volatility_cap must be in (0, 1], got {volatility_cap}")
 
     # EV: equal-weight average — design choice declared
     ev_weight_rationale = (

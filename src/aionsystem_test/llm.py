@@ -38,6 +38,7 @@ import logging
 
 import requests
 
+from ._validation import require
 from .config import Config
 
 logger = logging.getLogger(__name__)
@@ -96,8 +97,8 @@ def call_llm(
       Path E: Missing keys in response → LLMResult(success=False, error="KeyError...")
       Path F: Any other exception → LLMResult(success=False, error="Unexpected...")
     """
-    assert system_prompt, "system_prompt must be non-empty"
-    assert user_prompt, "user_prompt must be non-empty"
+    require(system_prompt, "system_prompt must be non-empty")
+    require(user_prompt, "user_prompt must be non-empty")
 
     if config is None:
         config = Config.from_env()

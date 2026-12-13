@@ -77,12 +77,12 @@ def test_empty_content_is_failure(cfg):
 
 
 def test_empty_system_prompt_raises(cfg):
-    with pytest.raises(AssertionError, match="system_prompt"):
+    with pytest.raises(ValueError, match="system_prompt"):
         call_llm("", "usr", cfg)
 
 
 def test_empty_user_prompt_raises(cfg):
-    with pytest.raises(AssertionError, match="user_prompt"):
+    with pytest.raises(ValueError, match="user_prompt"):
         call_llm("sys", "", cfg)
 
 

@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from ._validation import require
 from .fsve_score import ScoreTensor
 from .forge_audit import ForgeAuditResult
 
@@ -77,7 +78,7 @@ def write_manifest(
       abstraction_bargain: callers receive the manifest dict; they do not
         need to manage file rotation or hash computation.
     """
-    assert role, "role must be non-empty"
+    require(role, "role must be non-empty")
 
     timestamp = datetime.now(tz=timezone.utc).isoformat()
 

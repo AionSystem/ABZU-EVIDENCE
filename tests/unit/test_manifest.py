@@ -97,7 +97,7 @@ def test_forge_verdict_none_without_forge_result(tmp_path):
 
 
 def test_empty_role_raises(tmp_path):
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         write(tmp_path, role="")
 
 

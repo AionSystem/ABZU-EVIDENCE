@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from ._validation import require
 from .config import Config
 from .forge_audit import merge_gate_registers
 from .llm import call_llm
@@ -71,7 +72,8 @@ def magnify(
       abstraction_bargain: callers receive MagnifyResult; subprocess and
         network calls are hidden. The price: raw pip output not forwarded.
     """
-    assert test_dir and max_packages >= 1
+    require(test_dir, "test_dir must be non-empty")
+    require(max_packages >= 1, f"max_packages must be >= 1, got {max_packages}")
 
     if config is None:
         config = Config.from_env()

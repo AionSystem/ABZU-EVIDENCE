@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import FrozenSet
 
+from ._validation import require
 from .stages import CoverageReport, coverage_by_stage
 
 KNOWN_TEST_IMPORTS: FrozenSet[str] = frozenset({
@@ -86,7 +87,7 @@ def scan_test_dir(test_dir: str) -> ScanResult:
       computability_class: IO-BOUND + CPU-BOUND, linear in filesystem size
       abstraction_bargain: returns ScanResult (typed, immutable), not raw strings
     """
-    assert test_dir, "test_dir must be non-empty"
+    require(test_dir, "test_dir must be non-empty")
 
     test_path = Path(test_dir)
     if not test_path.exists():

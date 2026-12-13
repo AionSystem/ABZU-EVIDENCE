@@ -93,8 +93,8 @@ class TestBuildFinding:
         assert f.confidence_flag == 'ADEQUATE'
 
     def test_build_finding_confidence_out_of_range_raises(self):
-        """finding_confidence=1.1 raises AssertionError."""
-        with pytest.raises(AssertionError):
+        """finding_confidence=1.1 raises ValueError."""
+        with pytest.raises(ValueError):
             build_finding(
                 finding_text="Test finding",
                 severity="HIGH",
@@ -104,8 +104,8 @@ class TestBuildFinding:
             )
 
     def test_build_finding_confidence_negative_raises(self):
-        """finding_confidence=-0.01 raises AssertionError."""
-        with pytest.raises(AssertionError):
+        """finding_confidence=-0.01 raises ValueError."""
+        with pytest.raises(ValueError):
             build_finding(
                 finding_text="Test finding",
                 severity="HIGH",
@@ -157,8 +157,8 @@ class TestBuildFinding:
         assert len(f.finding_hash) == 64
 
     def test_build_finding_empty_finding_string_raises(self):
-        """finding='' raises AssertionError (empty finding description is invalid)."""
-        with pytest.raises(AssertionError):
+        """finding='' raises ValueError (empty finding description is invalid)."""
+        with pytest.raises(ValueError):
             build_finding(
                 finding_text="",
                 severity="HIGH",
@@ -238,7 +238,6 @@ class TestBuildRegister:
         register = build_register(findings=(), artifact_id='test', artifact_version='1.0', scan_profile='FULL')
         assert register.forge_cgp_action == 'PROCEED'
 
-    @pytest.mark.xfail(reason="Open design question: a lone CRITICAL finding yields PROCEED because CGP is derived from PDES only (TASKS.md)", strict=True)
     def test_build_register_forge_cgp_action_block_on_critical(self):
         """CRITICAL finding with forge_cq=0.0 produces cgp_action='BLOCK'."""
         f = build_finding(

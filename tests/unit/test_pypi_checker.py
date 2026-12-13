@@ -122,12 +122,12 @@ def test_thread_safety_concurrent_calls():
 
 
 def test_empty_package_name_raises():
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         get_freshness("")
 
 
 def test_nonpositive_max_age_raises():
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         get_freshness("pytest", max_package_age_days=0)
 
 

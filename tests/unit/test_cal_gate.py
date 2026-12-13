@@ -16,7 +16,7 @@ class TestCalGateBasic:
 
     def test_cal_gate_empty_source_returns_clean(self):
         """Empty string source violates the documented non-empty precondition."""
-        with pytest.raises(AssertionError, match="non-empty"):
+        with pytest.raises(ValueError, match="non-empty"):
             run_cal_gate("")
 
     def test_cal_gate_whitespace_only_source_returns_clean(self):

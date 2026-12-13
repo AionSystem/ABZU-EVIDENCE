@@ -18,6 +18,7 @@ All outputs are PDEFinding instances.
 
 import ast
 from typing import Optional
+from ._validation import require
 from .config import FaTier
 from .pde_types import PDEFinding, build_finding, build_register, FindingsRegister
 
@@ -155,7 +156,7 @@ def run_fa_gate(
       abstraction_bargain: callers receive FindingsRegister; private functions
         are excluded by design (declared in verdict).
     """
-    assert source_code, "source_code must be non-empty"
+    require(source_code, "source_code must be non-empty")
 
     try:
         tree = ast.parse(source_code)

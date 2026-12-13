@@ -29,6 +29,7 @@ from typing import Optional
 
 import dataclasses
 
+from ._validation import require
 from .cal_gate import run_cal_gate
 from .config import Config
 from .fa_gate import run_fa_gate
@@ -189,7 +190,7 @@ def amplify(
       computability_class: FINITE — bounded by max_retries.
       abstraction_bargain: callers receive AmplifyResult; sandbox internals hidden.
     """
-    assert target_dir and test_dir
+    require(target_dir and test_dir, "target_dir and test_dir must be non-empty")
 
     if config is None:
         config = Config.from_env()
@@ -245,6 +246,7 @@ def amplify(
             forge_cq=config.forge_cq, forge_uq=config.forge_uq,
             skip_compliance=config.skip_compliance,
             pde_scan_profile=config.pde_scan_profile,
+            block_on_critical=config.block_on_critical,
         )
         return AmplifyResult(
             attempts=0, best_pass_rate=0.0, threshold_reached=False,
@@ -317,6 +319,7 @@ def amplify(
         skip_compliance=config.skip_compliance,
         skip_reason="--skip-compliance flag active" if config.skip_compliance else None,
         pde_scan_profile=config.pde_scan_profile,
+        block_on_critical=config.block_on_critical,
     )
 
     if forge_result.action_taken == "BLOCK":

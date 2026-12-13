@@ -27,7 +27,7 @@ def test_confidence_flag_boundary(conf, flag):
 
 @pytest.mark.parametrize("bad", [-0.0001, 1.0001])
 def test_confidence_range_is_inclusive_0_1(bad):
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         build_finding(finding_confidence=bad)
     build_finding(finding_confidence=0.0)
     build_finding(finding_confidence=1.0)

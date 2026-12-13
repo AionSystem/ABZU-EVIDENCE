@@ -8,9 +8,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
-# Ratchet: B101 (assert) is used for precondition validation. It must not grow unnoticed.
-# NOTE: asserts are stripped under `python -O`; converting them to exceptions is tracked in TASKS.md.
-B101_BASELINE = 30
+# B101 (assert) is banned in the package: asserts vanish under `python -O` (validation uses _validation.require).
+B101_BASELINE = 0
 
 
 def run_bandit(*args):
