@@ -1,5 +1,13 @@
 # aionsystem-test — CHANGELOG
 
+## Unreleased — 2026-12-13 (repo documentation pass)
+
+- Added `STRUCTURE.mf` (repo map, import graph, known issues), `SUMMARIES.md` (per-file summaries) and `TASKS.md` (living task list).
+- Audit findings recorded in TASKS.md (no code changed): `forge_audit` import vs `forge_audits.py` filename, tests importing `src.*`, version drift 1.3.0 vs 1.4.0.
+- Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
+
+---
+
 ## v1.4.0 — June 5, 2026
 
 **Frameworks applied (new this version):** FORGE v2.1 · PDE v0.5

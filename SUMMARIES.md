@@ -1,0 +1,53 @@
+# SUMMARIES.md — What every file is about
+Read STRUCTURE.mf first for the layout, then this file for meaning. Update both when files change.
+
+**Project in one line:** `aionsystem-test` is a CLI that (1) *magnifies* a test suite by finding missing testing packages via a local LLM + a PyPI freshness gate, and (2) *amplifies* it by generating tests in a sandbox venv and auto-fixing failures — while running its own output through framework compliance gates (CAL, FA, FSVE, PDE, FORGE) and sealing a manifest.
+
+## Root
+| File | Summary |
+|---|---|
+| README.md | Install, features, env-var config table, CLI examples. |
+| CHANGELOG.md | Release notes. v1.4.0 = FORGE v2.1 + PDE v0.5 red-team findings & fixes; earlier versions preserved. Also holds repo work-log entries. |
+| pyproject.toml | setuptools build; name `aionsystem-test` v1.3.0; deps `requests`, `pytest-json-report`; script `aionsystem-test`. |
+| requirements.txt | Heavy test tooling: pytest plugins, hypothesis, mutmut, atheris, bandit, chaostoolkit, tox, safety, syrupy, deal, etc. |
+| .gitignore / LICENSE | Standard ignore; MIT. |
+| STRUCTURE.mf / SUMMARIES.md / TASKS.md | Repo navigation + planning docs (this set). |
+
+## src/aionsystem_test
+| File | Summary |
+|---|---|
+| `__init__.py` | `__version__` (1.3.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
+| `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
+| `config.py` | Frozen `Config` dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
+| `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
+| `amplify.py` | `amplify()`: LLM generates tests, `_clean_code`, temp venv, pytest with JSON report, fix loop until pass threshold; runs CAL+FA gates, FORGE merge, FSVE ScoreTensor, writes manifest. Returns `AmplifyResult`. |
+| `stages.py` | `TESTING_STAGES` (FlagShip, Integrity, Security, Survivability, Cleanliness) as `StageSpec`; `coverage_by_stage()` → `CoverageReport`; `get_all_stage_tools()`. Schema v1.1. |
+| `scanner.py` | `scan_test_dir()`: rglob + AST parse of test files, collects imports, counts parse errors → `ScanResult` with coverage report. |
+| `pypi_checker.py` | `get_freshness()` / `is_recent()`: PyPI JSON API, thread-locked TTL cache, temporal decay score, typed `FreshnessResult` (never raises; `fragile` on network failure). |
+| `llm.py` | `call_llm()`: OpenAI-compatible POST; every failure path returns `LLMResult(success=False, error=…)`. |
+| `cal_gate.py` | `run_cal_gate()`: AST checks (loop invariants, assertion contracts, global state, error detection, complexity annotations, machine's-eye) → `FindingsRegister` of `PDEFinding`, capped/deduped. |
+| `fa_gate.py` | `run_fa_gate()`: checks public functions for speech-act (FTT-11), computability (FTT-13), abstraction-bargain (FTT-14) praxis metadata; computes FQI. |
+| `pde_types.py` | `PDEFinding`, `FindingsRegister`, `build_finding`, `build_register`, `compute_pdes`; SHA hash of findings; confidence floor 0.65 → LOW_CONFIDENCE. |
+| `forge_audits.py` | `merge_gate_registers()` + `_synthesize_inter_domain()`: dedupe CAL/FA findings by region bucket, add INTER_DOMAIN findings, Dual Convergence Gate verdict, bypass audit trail for `--skip-compliance`. `ForgeAuditResult`. |
+| `fsve_score.py` | Frozen `ScoreTensor` (EV from coverage + pass rate, declared weight rationale, SHA seal); `build_score_tensor`, `load_previous_ev(manifest_path)`, `compute_score_tensor`. |
+| `manifest.py` | `write_manifest()`: writes sealed `compliance_manifest.json`, rotates prior to `.prev`, includes forge audit + `compliance_bypass_record`. |
+
+## tests/
+| Area | Summary |
+|---|---|
+| `conftest.py`, `pytest.ini`, `.coveragerc` | Fixture factories, hypothesis profiles; markers/timeouts; 85% branch coverage gate. |
+| `unit/` | Per-module tests: cal_gate, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
+| `integration/` | Gate pipeline, amplify↔gate↔manifest, magnify, manifest pipeline (mocked LLM/HTTP). |
+| `contract/` | Invalid Config literals, fixture contracts, actionable error messages, schema versions, seal tamper detection. |
+| `property/` | Hypothesis invariants for cal, forge, fsve, pde, stages, plus impossible-state ("negative space") checks. |
+| `mutation/` | `mutmut.ini` + tests targeting mutation survivors. |
+| `security/` | Atheris fuzz harnesses (cal_gate, llm, pde_types), bandit static scan, unicode edge cases. |
+| `survivability/` | Chaos/failure injection for LLM, manifest, PyPI; async/thread resilience. |
+| `cleanliness/` | Coverage gate, `safety` scan, benchmark baseline; `tox.ini` (py310–312). |
+| `isolation/` | `deal` contract liveness, memory ceiling, module global-state audit. |
+| `observability/` | Idempotency (freezegun), log structure, cross-version manifest compat. |
+| `performance/` | pytest-benchmark for cal_gate and scanner. |
+| `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
+
+## Current health (2026-12-13)
+Package fails to import (`forge_audit` vs `forge_audits.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.
