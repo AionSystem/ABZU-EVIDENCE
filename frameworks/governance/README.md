@@ -3,6 +3,7 @@
 | File | Framework | Version | Lines |
 |---|---|---|---|
 | [`SBUP-v1.1.0.md`](SBUP-v1.1.0.md) | SOVEREIGN BUILD & UPDATE PROTOCOL ("SBUP") | v1.1.0 (2026-05-02) | 263 |
+| [`BUILD-PROTOCOL-v1.0.md`](BUILD-PROTOCOL-v1.0.md) | BUILD PROTOCOL (session governance; supersedes PROTOCOL v3.3) | v1.0 (after Oct 2026) | 646 |
 
 ## SBUP v1.1.0
 
@@ -31,3 +32,27 @@
 **Standalone status (see `../FRAMEWORK-TASKS.md`).** ✗ S1 — depends on FORGE v2.1, FSVE v4.0, ADA v2.0, PRAXIS v0.7; ✗ S2 — T4 requires "STP seal", "FORGE badge", "FCL registry", "SAR audit" which are not defined here; ✗ S5 — written in the first person of one specific AI instrument ("I, ALBEDO"). Integrations are already quarantined in §7 ✔.
 
 **Hygiene notes (not content changes).** §6 and §10 exit-gate blocks lost their code fences in the source file (a stray `text` line at 258). FSVE is cited as **v4.0** here but **v4.3** elsewhere (CAL, the package).
+
+## BUILD PROTOCOL v1.0 — `BUILD-PROTOCOL-v1.0.md`
+
+> **Reading depth.** Read **in full**, line by line (646 lines).
+
+**Identity.** Architect Sheldon K. Salmon; built by Claude at Architect charge; `ACTIVE · STANDALONE · FULL SPECIFICATION · ZERO SILENT OMISSION`; **supersedes PROTOCOL v3.3** (Oct 2026, not supplied) — every v3.3 module is dispositioned in §M. Runtime target "any LLM"; assumes no tools (a Runtime Capability Probe discovers them). Own status: `UNAUDITED`, **round 1 of 3**, IN CYCLE.
+
+**What it is.** The *session* protocol of the AION build: how an AI session opens, ingests, interprets charges, tags claims, builds documents and hands off — plus the one structural change from v3.3: **every document declares a purpose and a τ (testable termination condition), and a build cycle is capped at 3 rounds**; further work needs a *new question* with its own purpose/τ. It is a discipline for prompts, not code.
+
+| Part | Content | Line |
+|---|---|---|
+| Red-team record BPRT-01…07, §P Purpose/τ of this protocol, Build State | | 10 · 43 |
+| §P1 Prime directives P1–P9 | runtime honesty (never display an unmeasured value), structural honesty, calibrated assent, uncomfortable-fact-first, execute-don't-narrate, context-before-generation, architect sovereignty, **purpose+τ**, **advancement requires prior settlement** | 67 |
+| §B Build Protocol | purpose/τ rule, advancement rules, **Build State block**, **3-round cap**, new-question rule, commands `BUILD:STATE / BUILD:STOP / QUESTION:NEW`, what it does not do | 88 |
+| §F Standing frameworks | SG (structural reading) and SB (scoring) are *available*, not required | 171 |
+| Tier 1 Runtime (RCP capability probe, ABP activation sets, INIT) · Tier 2 Intake (CIG, DSP, MAD, ICG, IGA/AID) | EXECUTABLE / APPROXIMATE / DEAD module classes; consolidated clarification block | 214 · 262 |
+| Tier 3 Reasoning & output | **EMT** tags `[D][R][S][?][M]`, **EVC v2.0** source discipline, ASD, AMP, ATP, MPP, EHG (HIGH/MODERATE/LOW, no percentages), density L1–L4, axioms | 314 |
+| Tier 4 Build discipline (PAI inventory, ACG anti-compression, OLT lineage) · Tier 5 Governance (7 CAR laws, MCP precedence, FMI, CCF, GTL, ABD limits) · Tier 6 Continuity (CHP, SRP, VMP, DELTA, MAP, GAL) | | 376 · 396 · 449 |
+| Tier 7 Verification | **VSP**: the building session never certifies; paste-ready AUDIT CHARGE; MEASURE harness and falsification register | 478 |
+| §M migration (v3.3 → v1.0) · §C commands · §Z tail restatement · Integrity record | | 531 · 590 · 604 · 613 |
+
+**Relevance to this package.** (1) Its **exit rule** ("every artifact leaves a build session marked `EXIT: UNAUDITED` until a fresh-context audit issues a verdict") is the same honesty the package applies to `--skip-compliance` bypass and `HUMAN_REVIEW`. (2) **CAR Law 6 / P1 (never display an unmeasured value)** matches the package's `fsve_score` placeholder problem (D14): a number with no instrument should be a band or absent. (3) **Build State + 3-round cap + purpose/τ** are directly usable as the lifecycle rule for this repository's own framework work (`../FRAMEWORK-TASKS.md` §4). (4) The **AUDIT CHARGE** is a ready-made prompt for an LLM-plugin "audit" mode.
+
+**Standalone status** (`../FRAMEWORK-TASKS.md`): the integrity record says "Standalone: YES — SG and SB are referenced standing frameworks, not dependencies" — largely true for the session machinery (S1 ~), but ✗ S2 for SG (needed by the READ set and the purpose tuple CS-88…101) and for the retired v3.3 it dispositions. ✔ S4 (full migration table, integrity record), ✔ S3 (SG/SB optional), ~ S7 (state and handoff blocks are fixed text formats, not a schema), ✗ S8 (D37 undefined `CTG`, "40+" vs 39 rows; D32, D34, D35 against the review protocols). Discrepancies D32–D42 are listed in `../review/README.md` §6.

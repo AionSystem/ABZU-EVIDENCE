@@ -173,6 +173,31 @@ ANCHORS = [
     ("PKPF-v0.6.md", 1482, "Section 7 — Harvest Block"),
     ("PKPF-v0.6.md", 1556, "Section 8 — Limitations"),
     ("PKPF-v0.6.md", 1700, "PROTOCOL INTEGRITY RECORD"),
+    # batch 5
+    ("BUILD-PROTOCOL-v1.0.md", 43, "§P — PURPOSE AND τ"),
+    ("BUILD-PROTOCOL-v1.0.md", 88, "§B — BUILD PROTOCOL"),
+    ("BUILD-PROTOCOL-v1.0.md", 171, "§F — STANDING FRAMEWORKS"),
+    ("BUILD-PROTOCOL-v1.0.md", 478, "TIER 7"),
+    ("BUILD-PROTOCOL-v1.0.md", 531, "§M — MIGRATION TABLE"),
+    ("BUILD-PROTOCOL-v1.0.md", 613, "BUILD PROTOCOL INTEGRITY RECORD"),
+    ("BEDROCK-PROMPTING-PROTOCOL-v1.0.md", 25, "## 1. Confident fabrication"),
+    ("BEDROCK-PROMPTING-PROTOCOL-v1.0.md", 111, "## Core directive block"),
+    ("BEDROCK-PROMPTING-PROTOCOL-v1.0.md", 123, "## Sources"),
+    ("CURRENT-RIDER-PROTOCOL-v3.1.md", 35, "§0 — THE TWO SOURCE"),
+    ("CURRENT-RIDER-PROTOCOL-v3.1.md", 147, "§5 — THE SCOPE BOUNDARY"),
+    ("CURRENT-RIDER-PROTOCOL-v3.1.md", 222, "§7 — THE PASTE-READY BLOCK"),
+    ("CURRENT-RIDER-PROTOCOL-v3.1.md", 276, "§8 — THE FALSIFIABILITY TEST"),
+    ("CURRENT-RIDER-PROTOCOL-v3.1.md", 434, "§13 — STATUS"),
+    ("BEDROCK-RED-TEAM-PROTOCOL-v3.1.md", 40, "§0 — CROSS-FRAMEWORK"),
+    ("BEDROCK-RED-TEAM-PROTOCOL-v3.1.md", 110, "§4 — THE SIX CHECKS"),
+    ("BEDROCK-RED-TEAM-PROTOCOL-v3.1.md", 273, "§8 — THE DIRECTIVE BLOCK"),
+    ("BEDROCK-RED-TEAM-PROTOCOL-v3.1.md", 395, "§12 — INTEGRITY RECORD"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 55, "## Checks"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 118, "## Operating sequence"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 162, "## Output format"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 256, "## Open findings"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 274, "## Independent Demonstration"),
+    ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 458, "## Directive block"),
 ]
 
 
@@ -189,7 +214,10 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
                 "SBUP-v1.1.0.md": "(SBUP) v1.1.0", "DUAL-HELIX-v2.0.md": "DUAL-HELIX v2.0",
                 "SCORING-BEDROCK-v0.6.md": "SCORING BEDROCK v0.6", "FSVE-v4.4.md": "FSVE v4.4",
                 "FSVE-EXTENSIONS-v2.0.md": "FSVE-EXTENSIONS v2.0", "RMF-v0.6.md": "(RMF) v0.6",
-                "TEF-v0.3.md": "Evidential Framework — v0.3", "PKPF-v0.6.md": "(PKPF) — v0.6"}
+                "TEF-v0.3.md": "Evidential Framework — v0.3", "PKPF-v0.6.md": "(PKPF) — v0.6",
+                "BUILD-PROTOCOL-v1.0.md": "BUILD PROTOCOL v1.0", "BEDROCK-PROMPTING-PROTOCOL-v1.0.md": "Bedrock Prompting Protocol",
+                "CURRENT-RIDER-PROTOCOL-v3.1.md": "CURRENT RIDER PROTOCOL v3.1", "BEDROCK-RED-TEAM-PROTOCOL-v3.1.md": "BEDROCK RED-TEAM PROTOCOL v3.1",
+                "ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md": "Advocatus Diaboli Protocol"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
@@ -226,7 +254,7 @@ def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
     rows = []
     for d in domain_dirs():
         rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 31
+    assert len(rows) == len(set(rows)) and len(rows) >= 42
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"
