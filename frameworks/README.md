@@ -10,6 +10,44 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 
 # frameworks/ — the AION framework library
 
+
+![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-8-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D78](https://img.shields.io/badge/DISCREPANCIES-D1–D78-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q40](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q40-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Source specifications, stored exactly as authored. Every framework stands alone.*
+
+---
+
+## WHAT THIS LIBRARY IS
+
+The AION framework library: the specifications `aionsystem-test` is being built to enforce, grouped into eight domains. Nothing here is edited in place. Each domain has a guide with a line-anchored map, a mapping to `src/`, a standalone audit and a discrepancy table.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this library:**
+
+1. **Read this index first**, then the guide for the domain you need; load a spec only by the line anchors the guide gives.
+2. **Specs are verbatim.** Corrections are new files, never in-place edits.
+3. **Respect the standalone rule** (below): never assume a framework depends on another unless its audit says so.
+4. **Tag your claims** `[D] [R] [S] [?] [M]` and respect each spec's own status (UNAUDITED, M-NASCENT, shelved).
+5. **Open work** lives in [`FRAMEWORK-TASKS.md`](FRAMEWORK-TASKS.md).
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| Looking for domain guides | [![CODING GUIDE](https://img.shields.io/badge/CODING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](coding/README.md) [![SCORING GUIDE](https://img.shields.io/badge/SCORING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](scoring/README.md) [![MATH GUIDE](https://img.shields.io/badge/MATH-GUIDE-16213e?style=flat-square&labelColor=0d1117)](math/README.md) [![REVIEW GUIDE](https://img.shields.io/badge/REVIEW-GUIDE-16213e?style=flat-square&labelColor=0d1117)](review/README.md) [![DIAGNOSTICS GUIDE](https://img.shields.io/badge/DIAGNOSTICS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](diagnostics/README.md) [![FOUNDATIONS GUIDE](https://img.shields.io/badge/FOUNDATIONS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](foundations/README.md) [![GOVERNANCE GUIDE](https://img.shields.io/badge/GOVERNANCE-GUIDE-16213e?style=flat-square&labelColor=0d1117)](governance/README.md) [![PROMPTS GUIDE](https://img.shields.io/badge/PROMPTS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](prompts/README.md) |
+| Auditing or building | [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) |
+| Mapping the whole repo | [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../SUMMARIES.md) |
+| Back to the package | [![REPO README](https://img.shields.io/badge/REPO-README-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+---
+
 This folder holds the **source specifications** that `aionsystem-test` is being built to implement and enforce.
 Each framework is stored **verbatim, exactly as authored** (never edited or summarised in place), grouped by domain in a subfolder.
 This README is the entry point for people **and AI agents**: read it first to find out what each framework does, how the frameworks relate, and which file to open.
@@ -168,3 +206,13 @@ These are named as dependencies or integrations in the supplied specs. The owner
 | **ALBEDO-CORE v4.4**, **FÓRMIO v2.0** | POLY | Dependencies of POLY-ENGINEER. |
 | **ANCHOR / GRAFT**, **VERITAS**, **PHYSICS-AS-UI** | FA §12 | Downstream consumers of FQI scores. |
 | **Sebesta, *Concepts of Programming Languages*** (a book) | PRAXIS Stage 3 | The evaluation spine (Readability / Writability / Reliability / Cost) — a published text, not an AION spec. |
+
+---
+
+[![REPO README](https://img.shields.io/badge/REPO-README-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../STRUCTURE.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Stored as authored. Standalone by rule.*

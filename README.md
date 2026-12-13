@@ -11,6 +11,44 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 
 # aionsystem-test
 
+
+![VERSION 1.4.0](https://img.shields.io/badge/VERSION-1.4.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 891_PASSING](https://img.shields.io/badge/TESTS-891__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 31_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-35__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Find the missing tests. Gate the code. Seal the result.*
+
+---
+
+## WHAT THIS REPO IS
+
+`aionsystem-test` is a Python package and CLI that magnifies an existing test suite (finding missing tools), amplifies it (LLM-generated tests in a sandbox) and runs compliance gates over the result. A sealed manifest records what was checked and what was bypassed. Alongside the package sits the **framework library**: the source specifications the gates are being built to enforce, stored verbatim and indexed.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this repository:**
+
+1. **Start here**, then read [`STRUCTURE.md`](STRUCTURE.md) for the repo map and [`SUMMARIES.md`](SUMMARIES.md) for a per-file summary.
+2. **The package is `src/aionsystem_test/`.** Tests are in `tests/`; framework docs are guarded by `tests/frameworks/`.
+3. **Framework specs are verbatim.** Never edit a spec in `frameworks/`; add a corrected version as a new file and log the discrepancy.
+4. **Do not treat a bypassed or placeholder gate as evidence the code is clean.** `fsve_score.py` is a placeholder; a BYPASSED verdict means HUMAN_REVIEW.
+5. **Work lists:** [`TASKS.md`](TASKS.md) (package) and [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) (specs and owner questions).
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| Python developer who wants to use it | [![INSTALL QUICK_START](https://img.shields.io/badge/INSTALL-QUICK__START-2d6a4f?style=flat-square&labelColor=0d1117)](#installation) [![USAGE CLI](https://img.shields.io/badge/USAGE-CLI-1a6b9a?style=flat-square&labelColor=0d1117)](#usage) |
+| Contributor | [![DEVELOP SETUP](https://img.shields.io/badge/DEVELOP-SETUP-6b3fa0?style=flat-square&labelColor=0d1117)](#development) [![TASKS TASKS.md](https://img.shields.io/badge/TASKS-TASKS.md-e94560?style=flat-square&labelColor=0d1117)](TASKS.md) |
+| Reader of the framework library | [![FRAMEWORKS INDEX](https://img.shields.io/badge/FRAMEWORKS-INDEX-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md) |
+| Someone mapping the repo | [![REPO_MAP STRUCTURE.md](https://img.shields.io/badge/REPO__MAP-STRUCTURE.md-0f3460?style=flat-square&labelColor=0d1117)](STRUCTURE.md) [![FILE_GUIDE SUMMARIES.md](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES.md-16213e?style=flat-square&labelColor=0d1117)](SUMMARIES.md) [![HISTORY CHANGELOG.md](https://img.shields.io/badge/HISTORY-CHANGELOG.md-16213e?style=flat-square&labelColor=0d1117)](CHANGELOG.md) |
+
+---
+
 **AI‑powered test suite magnifier and amplifier**  
 Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance gates (CAL · FA · FSVE · PDE · FORGE) with a sealed manifest
 
@@ -98,3 +136,28 @@ The specifications this tool implements live in [`frameworks/`](frameworks/READM
 | [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) | Spec work list, standalone audit, discrepancies, owner questions |
 
 Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `status`, `updated`, `tags`, `related`) so tools and LLMs can filter documents without reading them.
+
+---
+
+## HONEST STATE — DECEMBER 2026
+
+| Area | State |
+|---|---|
+| Package tests | 891 pass, 1 skipped (local run) |
+| Coverage | about 95% against an 85% gate |
+| GitHub CI | not confirmed from this environment |
+| Mutation testing (`mutmut`) | never run |
+| FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
+| PDE types | diverge from PDE v0.6 (discrepancy D53) |
+| Frameworks | stored and indexed; none are implemented as code yet, by decision |
+| Open owner questions | Q1–Q40 in `frameworks/FRAMEWORK-TASKS.md` |
+
+---
+
+[![FRAMEWORKS INDEX](https://img.shields.io/badge/FRAMEWORKS-INDEX-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](SUMMARIES.md) [![TASKS TASKS](https://img.shields.io/badge/TASKS-TASKS-1a6b9a?style=flat-square&labelColor=0d1117)](TASKS.md)
+
+---
+
+*aionsystem-test*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Every claim tagged. Every bypass declared.*

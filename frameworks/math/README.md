@@ -11,6 +11,49 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/math — mathematical-discovery frameworks
 
+[![DOMAIN MATH](https://img.shields.io/badge/DOMAIN-MATH-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 1_VERBATIM](https://img.shields.io/badge/SPECS-1__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES see scoring D16](https://img.shields.io/badge/DISCREPANCIES-see_scoring_D16-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Auditable discovery: survivors, never proofs.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+One framework, RMF v0.6, for auditable continued-fraction identity discovery with an append-only sealed registry. Library reference for ledger, expiry and run-score ideas.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `RMF-v0.6.md` | [![SPEC RMF-v0.6](https://img.shields.io/badge/SPEC-RMF--v0.6-16213e?style=flat-square&labelColor=0d1117)](RMF-v0.6.md) |
+
+---
+
 | File | Framework | Version | Date | Status | Lines |
 |---|---|---|---|---|---|
 | [`RMF-v0.6.md`](RMF-v0.6.md) | RAMANUJAN-MCCULLOCH FRAMEWORK ("RMF") | v0.6 (supersedes v0.5) | 2026-05-21 | M-NASCENT — PDE v0.5 + SAR v0.2 full scan applied (29 findings) | 2,745 |
@@ -42,3 +85,13 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 - a "first real run before further theory" **empirical-milestone rule** (§10.1) — the architect's own warning against specification without execution.
 
 **Standalone status (see `../FRAMEWORK-TASKS.md`).** ✗ S1 (six framework dependencies — STP/sovereign-trace, FSVE, PDE, EAE, CAL, SBUP — plus the AION House Constitution v1.3), ✗ S3 (STP sealing and FSVE scoring are inside the constitutional layer, not optional), ✔ S2 for its **own history** (explicit "no references to v0.5"), ✔ S4 (own version history; seal procedure; integrity seal still `PROVISIONAL`), ~ S7 (registry and map formats are explicit schemas), ✔ S8. Several features are specified but **not implemented** (symbolic verification stub, `rmf_net_builder`, `rmf_equivalence`, self-application scanner, `rmf_massey_extract`) and the architect's own §10.1 notes **no real enumeration run has ever been made**.
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/math*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Reference material; no code in this repository implements it.*

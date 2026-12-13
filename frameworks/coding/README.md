@@ -11,6 +11,53 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/coding — frameworks for designing, writing and checking code
 
+[![DOMAIN CODING](https://img.shields.io/badge/DOMAIN-CODING-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D13](https://img.shields.io/badge/DISCREPANCIES-D1–D13-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Five specifications that govern how code is designed, written and checked.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+Code-governance frameworks: PRAXIS (root pre-build reasoning), CAL (59 principled-code checks), FA (function design and scoring) and POLY-ENGINEER (the orchestrator). They are the source of the checks `cal_gate.py` and `fa_gate.py` approximate. Specs are stored verbatim; this guide holds the map, the check catalogues and discrepancies D1–D13.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `CAL-v0.2.md` | [![SPEC CAL-v0.2](https://img.shields.io/badge/SPEC-CAL--v0.2-16213e?style=flat-square&labelColor=0d1117)](CAL-v0.2.md) |
+| `CAL-v0.3.md` | [![SPEC CAL-v0.3](https://img.shields.io/badge/SPEC-CAL--v0.3-16213e?style=flat-square&labelColor=0d1117)](CAL-v0.3.md) |
+| `FUNCTIONAL-ARCHITECTURE-v4.0.md` | [![SPEC FUNCTIONAL-ARCHITECTURE-v4.0](https://img.shields.io/badge/SPEC-FUNCTIONAL--ARCHITECTURE--v4.0-16213e?style=flat-square&labelColor=0d1117)](FUNCTIONAL-ARCHITECTURE-v4.0.md) |
+| `POLY-ENGINEER-v2.2.md` | [![SPEC POLY-ENGINEER-v2.2](https://img.shields.io/badge/SPEC-POLY--ENGINEER--v2.2-16213e?style=flat-square&labelColor=0d1117)](POLY-ENGINEER-v2.2.md) |
+| `PRAXIS-v0.7.md` | [![SPEC PRAXIS-v0.7](https://img.shields.io/badge/SPEC-PRAXIS--v0.7-16213e?style=flat-square&labelColor=0d1117)](PRAXIS-v0.7.md) |
+
+---
+
 Five specifications live here, stored **verbatim** (do not edit them; commentary belongs in this README).
 Line numbers quoted below refer to those files, so an AI agent or person can jump straight to the relevant section.
 
@@ -394,3 +441,13 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 | Language-specific purity caveats (JS, Python, Java, C/C++, Haskell, Ruby) | FA §11, line 680 |
 | CLI flags and manifest shape of the orchestrator | `POLY-ENGINEER-v2.2.md` lines 32–53, 192–209 |
 | Whether the repo implements something | §6 above, then `STRUCTURE.md` / `SUMMARIES.md` at the repo root |
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/coding*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Specs are the owner's; the code in src/ is an implementation that tracks them.*

@@ -11,6 +11,52 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/scoring — frameworks about scoring, validity and assessment
 
+[![DOMAIN SCORING](https://img.shields.io/badge/DOMAIN-SCORING-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D14–D19](https://img.shields.io/badge/DISCREPANCIES-D14–D19-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *A score is a subject on a scale under a purpose. FSVE is shelved; Scoring Bedrock replaces it.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+Scoring and validity frameworks: Scoring Bedrock v0.6 (the replacement), USR v1.0 (reasoning-quality rubric), and the shelved FSVE v4.4 with its extensions, kept as reference. Includes the SB-vs-FSVE comparison and discrepancies D14–D19.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `FSVE-EXTENSIONS-v2.0.md` | [![SPEC FSVE-EXTENSIONS-v2.0](https://img.shields.io/badge/SPEC-FSVE--EXTENSIONS--v2.0-16213e?style=flat-square&labelColor=0d1117)](FSVE-EXTENSIONS-v2.0.md) |
+| `FSVE-v4.4.md` | [![SPEC FSVE-v4.4](https://img.shields.io/badge/SPEC-FSVE--v4.4-16213e?style=flat-square&labelColor=0d1117)](FSVE-v4.4.md) |
+| `SCORING-BEDROCK-v0.6.md` | [![SPEC SCORING-BEDROCK-v0.6](https://img.shields.io/badge/SPEC-SCORING--BEDROCK--v0.6-16213e?style=flat-square&labelColor=0d1117)](SCORING-BEDROCK-v0.6.md) |
+| `USR-v1.0.md` | [![SPEC USR-v1.0](https://img.shields.io/badge/SPEC-USR--v1.0-16213e?style=flat-square&labelColor=0d1117)](USR-v1.0.md) |
+
+---
+
 Five specifications, stored **verbatim**. Line numbers below refer to those files.
 
 | File | Framework | Version | Date | Status (per its own header) | Lines |
@@ -135,3 +181,13 @@ Per the owner's direction **no code changes follow from this** until the specs a
 | D17 | SB is grounded in the **Structural Grammar**, which is not supplied; without it SB cannot be audited for "no new grammar" or implemented from its own text alone (S2). | SB 5, 544–609 |
 | D18 | FSVE v4.4 header: build date is "per repository record" (undated) and the document states it does **not** satisfy its own fresh-context certification standard. | FSVE-v4.4 9–13 |
 | D19 | SB declares itself `DRAFT · UNAUDITED` yet §12/§13 present a complete audit table and a trajectory "target 0 HIGH" — those results are internal and unverified. | SB 2, 701–723 |
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/scoring*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*The package's fsve_score.py is a placeholder, not an FSVE implementation (D14).*

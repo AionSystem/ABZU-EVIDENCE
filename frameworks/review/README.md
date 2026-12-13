@@ -11,6 +11,57 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/review — document-review frameworks
 
+[![DOMAIN REVIEW](https://img.shields.io/badge/DOMAIN-REVIEW-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 9_VERBATIM](https://img.shields.io/badge/SPECS-9__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D20–D52, D71–D78](https://img.shields.io/badge/DISCREPANCIES-D20–D52,_D71–D78-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Nine ways to review a document, and the discrepancies between them.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+Document-review frameworks: TEF, PKPF, the Bedrock Red-Team Protocol, Advocatus Diaboli, RESEARCH, WHY PROTOCOL, LEGAL, UAIRF and Keystone Descent (PDF). They feed the planned documents-and-frameworks review path. Includes the cross-protocol discrepancy tables D20–D52 and D71–D78.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md` | [![SPEC ADVOCATUS-DIABOLI-PROTOCOL-v0.9](https://img.shields.io/badge/SPEC-ADVOCATUS--DIABOLI--PROTOCOL--v0.9-16213e?style=flat-square&labelColor=0d1117)](ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) |
+| `BEDROCK-RED-TEAM-PROTOCOL-v3.1.md` | [![SPEC BEDROCK-RED-TEAM-PROTOCOL-v3.1](https://img.shields.io/badge/SPEC-BEDROCK--RED--TEAM--PROTOCOL--v3.1-16213e?style=flat-square&labelColor=0d1117)](BEDROCK-RED-TEAM-PROTOCOL-v3.1.md) |
+| `KEYSTONE-DESCENT-v1.6.pdf` | [![SPEC KEYSTONE-DESCENT-v1.6](https://img.shields.io/badge/SPEC-KEYSTONE--DESCENT--v1.6-16213e?style=flat-square&labelColor=0d1117)](KEYSTONE-DESCENT-v1.6.pdf) |
+| `LEGAL-v3.1.md` | [![SPEC LEGAL-v3.1](https://img.shields.io/badge/SPEC-LEGAL--v3.1-16213e?style=flat-square&labelColor=0d1117)](LEGAL-v3.1.md) |
+| `PKPF-v0.6.md` | [![SPEC PKPF-v0.6](https://img.shields.io/badge/SPEC-PKPF--v0.6-16213e?style=flat-square&labelColor=0d1117)](PKPF-v0.6.md) |
+| `RESEARCH-v3.1.md` | [![SPEC RESEARCH-v3.1](https://img.shields.io/badge/SPEC-RESEARCH--v3.1-16213e?style=flat-square&labelColor=0d1117)](RESEARCH-v3.1.md) |
+| `TEF-v0.3.md` | [![SPEC TEF-v0.3](https://img.shields.io/badge/SPEC-TEF--v0.3-16213e?style=flat-square&labelColor=0d1117)](TEF-v0.3.md) |
+| `UAIRF-v1.1.md` | [![SPEC UAIRF-v1.1](https://img.shields.io/badge/SPEC-UAIRF--v1.1-16213e?style=flat-square&labelColor=0d1117)](UAIRF-v1.1.md) |
+| `WHY-PROTOCOL-v0.4.md` | [![SPEC WHY-PROTOCOL-v0.4](https://img.shields.io/badge/SPEC-WHY--PROTOCOL--v0.4-16213e?style=flat-square&labelColor=0d1117)](WHY-PROTOCOL-v0.4.md) |
+
+---
+
 Frameworks for reviewing **documents** (specifications, regulations, contracts, policy papers, other frameworks) rather than code. They matter to this package because the north star includes running *documents and frameworks* — not only source code — through the same risk/failure-code pipeline.
 
 | File | Framework | Version | Date | Status (own header) | Lines |
@@ -327,3 +378,13 @@ Per the owner's direction **no code changes follow from this**; the specs are st
 | D76 | **LEGAL depends on shelved and unsupplied frameworks.** "Inherits all FSVE Foundational Principles" and a **Self-EV** score (FSVE term; FSVE shelved by SB §0.4); pipeline slot after FORGE certification, SAR, before ANTI-FORGE; "PROTOCOL v3.3". Its header says M-NASCENT, its handoff says "SEALED. READY FOR VALIDATION" (OCTOPUS retired "SEALED" as a per-seam term for exactly this ambiguity). | LEGAL 31, 41, 749–759, 892 vs OCTOPUS 136 |
 | D77 | **The severity scale divides the library 3 : 2 on direction.** LEGAL (S2 operational weakness, S3 structural, S4 = undermines the Unified Thesis), OCTOPUS and ADP: **S4 worst**. ASRF and PLIMSOLL: **S1 worst**. PDE/MPTE: words. (Extends D40, D56 — now five frameworks.) | LEGAL 127–133, 261–265, 296–300; OCTOPUS 54–60; PLIMSOLL 77–84 |
 | D78 | **Nine document-review frameworks, one job.** TEF, PKPF, Bedrock Red-Team, ADP, WHY, OCTOPUS, **LEGAL, UAIRF, Keystone** (plus PLIMSOLL as the gate) overlap heavily (e.g. LEGAL Hearsay/Chain-of-Custody ≈ RT traceability ≈ TEF source tags; LEGAL Claim IDs ≈ UAIRF property records ≈ PKPF Harvest findings) and each defines its own result shape (extends D42). |  — |
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/review*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Overlapping frameworks with no shared finding schema yet (D42, D78).*
