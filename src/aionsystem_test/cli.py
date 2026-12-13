@@ -14,6 +14,7 @@ FORGE v2.1 / PDE v0.5 findings resolved:
 """
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import sys
@@ -144,6 +145,20 @@ def main() -> None:
 
     config = dataclasses.replace(base_config, **overrides) if overrides else base_config
 
+    # --json-output: stdout carries ONLY the JSON document; all human text goes to stderr.
+    real_stdout = sys.stdout
+    human = contextlib.redirect_stdout(sys.stderr) if config.json_output else contextlib.nullcontext()
+    with human:
+        result, exit_code = _dispatch(args, config)
+    if config.json_output:
+        print(json.dumps(_to_json_safe(result), indent=2), file=real_stdout)
+    if exit_code:
+        sys.exit(exit_code)
+
+
+def _dispatch(args, config: Config):
+    """Run the chosen command, printing human-readable output. Returns (result, exit_code)."""
+    exit_code = 0
     if config.skip_compliance:
         print("⚠️  --skip-compliance active. Bypass audit trail will be written to manifest.")
 
@@ -154,13 +169,11 @@ def main() -> None:
             dry_run=args.dry_run,
             config=config,
         )
-        if config.json_output:
-            print(json.dumps(_to_json_safe(result), indent=2))
         if result.install_failures:
             print(f"\n❌ {len(result.install_failures)} install failure(s):")
             for f in result.install_failures:
                 print(f"   {f}")
-            sys.exit(1)
+            exit_code = 1
 
     elif args.command == "amplify":
         result = amplify(
@@ -183,15 +196,13 @@ def main() -> None:
                 print(f"   ⚡ Volatility cap applied (cap={config.fsve_tm_volatility_cap})")
             print(f"   Seal: {t.seal_sha256[:16]}...")
 
-        if config.json_output:
-            print(json.dumps(_to_json_safe(result), indent=2))
-
         if result.forge_result and result.forge_result.action_taken == "BLOCK":
             print(f"\n🚫 FORGE BLOCK. Review compliance_manifest.json.")
-            sys.exit(1)
-        if not result.threshold_reached and not result.dry_run:
+            exit_code = 1
+        elif not result.threshold_reached and not result.dry_run:
             print(f"\n⚠️  Threshold not reached. Best: {result.best_pass_rate:.1%}")
-            sys.exit(1)
+            exit_code = 1
+    return result, exit_code
 
 
 if __name__ == "__main__":

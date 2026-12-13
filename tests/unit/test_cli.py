@@ -52,7 +52,9 @@ def run(monkeypatch, capsys):
             cli.main()
         except SystemExit as e:
             code = e.code
-        return code, capsys.readouterr().out, calls
+        cap = capsys.readouterr()
+        calls.err = cap.err
+        return code, cap.out, calls
     return _run
 
 
@@ -175,26 +177,35 @@ def test_volatility_cap_message(run):
     assert "Volatility cap applied" in run("amplify", amp=amplify_result(fsve_tensor=t))[1]
 
 
-def _json_block(out):
-    start = out.index("{\n")
-    return json.loads(out[start:out.rindex("}") + 1])
-
-
-def test_amplify_json_output_is_valid_json(run):
-    _, out, _ = run("amplify", "--json-output")
-    data = _json_block(out)
+def test_amplify_json_output_stdout_is_pure_json(run):
+    _, out, calls = run("amplify", "--json-output")
+    data = json.loads(out)  # the WHOLE stdout parses
     assert data["threshold_reached"] is True and data["fsve_tensor"]["seal_sha256"]
     assert data["forge_result"]["dcg_status"] == "CONVERGED"
+    assert "FSVE v4.3 ScoreTensor" in calls.err and "FSVE v4.3 ScoreTensor" not in out  # human text went to stderr
 
 
-def test_magnify_json_output_is_valid_json_and_keeps_nulls(run):
+def test_magnify_json_output_is_pure_json_and_keeps_nulls(run):
     _, out, _ = run("magnify", "--json-output", mag=magnify_result(llm_error=None))
-    data = _json_block(out)
+    data = json.loads(out)
     assert data["recommended"] == ["hypothesis"] and data["llm_error"] is None
 
 
+def test_json_output_still_sets_exit_code_and_reports_on_stderr(run):
+    code, out, calls = run("amplify", "--json-output",
+                           amp=amplify_result(threshold_reached=False, best_pass_rate=0.4, committed=False))
+    assert code == 1 and json.loads(out)["threshold_reached"] is False and "Threshold not reached" in calls.err
+
+
 def test_no_json_without_flag(run):
-    assert "{\n" not in run("magnify")[1]
+    code, out, calls = run("magnify")
+    assert "{\n" not in out and calls.err == ""
+
+
+def test_block_reports_block_only_not_threshold(run):
+    crit = merge_gate_registers(build_register([build_finding(severity="CRITICAL")]), build_register())
+    _, out, _ = run("amplify", amp=amplify_result(forge=crit, threshold_reached=False))
+    assert "FORGE BLOCK" in out and "Threshold not reached" not in out
 
 
 # ── helpers ─────────────────────────────────────────────────────────────────
