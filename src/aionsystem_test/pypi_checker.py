@@ -137,7 +137,10 @@ def get_freshness(
             date = _fetch_last_release(package_name, timeout=timeout)
             fragile = date is None
             error = "PyPI API unreachable or package not found" if fragile else None
-            _cache[package_name] = {"ts": now, "date": date, "fragile": fragile, "error": error}
+            # Survivability: only successful lookups are cached. A transient network
+            # failure must not poison the cache for the whole TTL (default 24h).
+            if not fragile:
+                _cache[package_name] = {"ts": now, "date": date, "fragile": fragile, "error": error}
 
     if date is None:
         return FreshnessResult(

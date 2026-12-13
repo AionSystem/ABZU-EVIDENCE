@@ -21,7 +21,9 @@ FORGE v2.1 / PDE v0.5 findings resolved:
 
 import hashlib
 import json
+import os
 import shutil
+import threading
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -138,6 +140,14 @@ def write_manifest(
             prev_path = out_dir / "compliance_manifest.json.prev"
             shutil.copy2(out_path, prev_path)
 
-        out_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+        # Atomic write: temp file in the same directory, then os.replace().
+        # A failure mid-write (e.g. ENOSPC) leaves the previous manifest intact.
+        tmp_path = out_dir / f".compliance_manifest.json.{os.getpid()}.{threading.get_ident()}.tmp"
+        try:
+            tmp_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+            os.replace(tmp_path, out_path)
+        except BaseException:
+            tmp_path.unlink(missing_ok=True)
+            raise
 
     return manifest
