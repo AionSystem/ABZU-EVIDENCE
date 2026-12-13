@@ -94,7 +94,7 @@ def _compute_finding_hash(
         finding,
         evidence,
     ])
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return hashlib.sha256(canonical.encode("utf-8", errors="surrogatepass")).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -367,7 +367,7 @@ def build_register(
 
     # Register hash
     reg_canonical = "\n".join(f.finding_hash for f in findings)
-    reg_hash = hashlib.sha256(reg_canonical.encode("utf-8")).hexdigest()
+    reg_hash = hashlib.sha256(reg_canonical.encode("utf-8", errors="surrogatepass")).hexdigest()
 
     # FORGE convergence verdict
     critical_count = findings_by_sev["CRITICAL"]

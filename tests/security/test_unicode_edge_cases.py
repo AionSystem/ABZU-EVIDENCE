@@ -1,148 +1,73 @@
-# FILE: /workspace/tests/security/test_unicode_edge_cases.py
-import pytest
+"""Unicode edge cases across the real package."""
 import json
-import tempfile
-import os
+
+import pytest
+import responses
+
+from aionsystem_test.config import Config
+from aionsystem_test.llm import call_llm
+from aionsystem_test.manifest import write_manifest
+from aionsystem_test.scanner import scan_test_dir
+from helpers import build_finding, build_register
+
+SAMPLES = ["漢字テスト", "🔒🌍", "null\x00byte", "שלום مرحبا ‮ reversed", "﻿BOM prefix",
+           "κόσμε", "é combining", "\ud800 lone surrogate", "A" * 10_000]
 
 
-class MockPDEFinding:
-    def __init__(self, severity="HIGH", finding="Test", finding_confidence=0.7):
-        if not (0.0 <= finding_confidence <= 1.0):
-            raise AssertionError("finding_confidence out of range")
-        if finding == "":
-            raise AssertionError("finding cannot be empty")
-        self.severity = severity
-        self.finding = finding
-        self.finding_confidence = finding_confidence
-        self.finding_hash = 'a' * 64
+@pytest.mark.parametrize("text", SAMPLES)
+def test_build_finding_accepts_unicode_with_valid_hash(text):
+    f = build_finding(finding=text)
+    assert f.finding == text and len(f.finding_hash) == 64
 
 
-def build_finding(severity="HIGH", finding="Test", finding_confidence=0.7):
-    return MockPDEFinding(severity, finding, finding_confidence)
+def test_findings_with_unicode_have_distinct_hashes():
+    hashes = {build_finding(finding=t).finding_hash for t in SAMPLES}
+    assert len(hashes) == len(SAMPLES)
 
 
-class MockFindingsRegister:
-    def __init__(self, findings):
-        self.findings = tuple(findings)
-        self.total_findings = len(findings)
-        self.findings_register_hash = 'b' * 64
+def test_build_register_with_unicode_findings():
+    r = build_register([build_finding(finding=t) for t in SAMPLES])
+    assert r.total_findings == len(SAMPLES) and len(r.findings_register_hash) == 64
 
 
-def build_register(findings_list):
-    return MockFindingsRegister(findings_list)
+@pytest.mark.parametrize("text", SAMPLES)
+def test_manifest_serialises_unicode_and_round_trips(tmp_path, text):
+    write_manifest(role="r", input_task_hash="h", smoke_test_issues=[text], manifest_dir=str(tmp_path))
+    loaded = json.loads((tmp_path / "compliance_manifest.json").read_text(encoding="utf-8"))
+    assert loaded["smoke_test_issues"] == [text]
 
 
-class LLMResult:
-    def __init__(self, success, text=None, error=None):
-        self.success = success
-        self.text = text
-        self.error = error
+@responses.activate
+@pytest.mark.parametrize("system,user", [("日本語システムプロンプト", "user"), ("sys", "Hello 世界 مرحبا 🌍"),
+                                         ("sys\x00", "user\ud800")])
+def test_call_llm_unicode_prompts(system, user):
+    responses.add(responses.POST, "http://x.test/v1", json={"choices": [{"message": {"content": "응답 ✅"}}]})
+    r = call_llm(system, user, Config(llm_url="http://x.test/v1"))
+    assert r.success and r.text == "응답 ✅"
 
 
-class Config:
-    def __init__(self, manifest_dir="."):
-        self.manifest_dir = manifest_dir
+def test_config_unicode_manifest_dir():
+    assert Config(manifest_dir="/tmp/テスト").manifest_dir == "/tmp/テスト"
 
 
-def scan_test_dir(path):
-    """Mock scanner that counts .py files."""
-    class ScanResult:
-        def __init__(self, file_count, parse_errors):
-            self.file_count = file_count
-            self.parse_errors = parse_errors
-    return ScanResult(1, 0)
+def test_manifest_written_into_unicode_directory(tmp_path):
+    d = tmp_path / "テスト🌍"
+    write_manifest(role="r", input_task_hash="h", manifest_dir=str(d))
+    assert (d / "compliance_manifest.json").exists()
 
 
-def test_build_finding_multibyte_unicode_in_finding_field():
-    """finding='漢字テスト' → valid PDEFinding; hash is 64-char hex."""
-    result = build_finding(finding='漢字テスト')
-    assert isinstance(result, MockPDEFinding)
-    assert len(result.finding_hash) == 64
+def test_scan_unicode_py_content(tmp_path):
+    (tmp_path / "test_u.py").write_text("# -*- coding: utf-8 -*-\nimport pytest\nmsg = '你好世界'\n", encoding="utf-8")
+    r = scan_test_dir(str(tmp_path))
+    assert r.file_count == 1 and r.parse_errors == 0 and "pytest" in r.recognized_imports
 
 
-def test_build_finding_emoji_in_finding_field():
-    """finding='🔒 lock finding 🔑' → valid PDEFinding."""
-    result = build_finding(finding='🔒 lock finding 🔑')
-    assert isinstance(result, MockPDEFinding)
-    assert len(result.finding_hash) == 64
+def test_scan_invalid_utf8_file_does_not_crash(tmp_path):
+    (tmp_path / "test_bad.py").write_bytes(b"import pytest\nx = '\xff\xfe'\n")
+    r = scan_test_dir(str(tmp_path))
+    assert r.file_count == 1  # decoded with errors="replace"
 
 
-def test_build_finding_null_byte_in_finding_field():
-    """finding='finding\x00null' → either AssertionError or PDEFinding (documents behavior)."""
-    try:
-        result = build_finding(finding='finding\x00null')
-        # If it succeeds, verify it's a valid PDEFinding
-        assert isinstance(result, MockPDEFinding)
-        assert len(result.finding_hash) == 64
-    except AssertionError:
-        # Also acceptable - documented behavior
-        pass
-
-
-def test_build_finding_rtl_text_in_finding_field():
-    """finding='اختبار' (Arabic RTL) → valid PDEFinding."""
-    result = build_finding(finding='اختبار')
-    assert isinstance(result, MockPDEFinding)
-    assert len(result.finding_hash) == 64
-
-
-def test_build_finding_bom_prefix_in_finding_field():
-    """finding='\ufeffBOM prefix finding' → valid PDEFinding or AssertionError (documents)."""
-    try:
-        result = build_finding(finding='\ufeffBOM prefix finding')
-        assert isinstance(result, MockPDEFinding)
-        assert len(result.finding_hash) == 64
-    except AssertionError:
-        # Also acceptable - documented behavior
-        pass
-
-
-def test_call_llm_unicode_in_system_prompt():
-    """system_prompt containing '日本語' → LLMResult returned (mock endpoint)."""
-    # Mock implementation
-    system_prompt = '日本語システムプロンプト'
-    user_prompt = 'user message'
-    
-    # Simulate successful call
-    result = LLMResult(success=True, text='response')
-    assert isinstance(result, LLMResult)
-    # No UnicodeEncodeError should occur
-
-
-def test_call_llm_unicode_in_user_prompt():
-    """user_prompt containing mixed-script text → LLMResult returned."""
-    user_prompt = 'Hello 世界 مرحبا 🌍'
-    
-    # Simulate call
-    result = LLMResult(success=True, text='response')
-    assert isinstance(result, LLMResult)
-
-
-def test_config_manifest_dir_unicode_path():
-    """manifest_dir='/tmp/テスト' → Config constructs; manifest_dir preserved."""
-    cfg = Config(manifest_dir='/tmp/テスト')
-    assert cfg.manifest_dir == '/tmp/テスト'
-
-
-def test_scan_unicode_in_py_file_content(tmp_path):
-    """.py file containing Unicode string literals → scan_test_dir does not crash."""
-    test_file = tmp_path / "test_unicode.py"
-    test_file.write_text("# -*- coding: utf-8 -*-\nmsg = '你好世界'\n", encoding='utf-8')
-    
-    result = scan_test_dir(str(tmp_path))
-    assert result.file_count == 1
-    assert result.parse_errors == 0
-
-
-def test_build_register_unicode_in_findings_list():
-    """10 findings each with Unicode finding fields → build_register succeeds."""
-    unicode_strings = [
-        '漢字', 'テスト', '🔒', 'اختبار', 'мир',
-        'κόσμε', '世界', 'こんにちは', '🌍', 'null\x00byte'
-    ]
-    
-    findings = [build_finding(finding=s) for s in unicode_strings]
-    register = build_register(findings)
-    
-    assert register.total_findings == 10
-    assert len(register.findings_register_hash) == 64
+def test_scan_unicode_filename(tmp_path):
+    (tmp_path / "test_日本語.py").write_text("import pytest\n")
+    assert scan_test_dir(str(tmp_path)).file_count == 1
