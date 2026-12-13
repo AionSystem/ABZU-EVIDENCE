@@ -5,7 +5,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 - [x] (2026-12-13) **Fix import mismatch:** `amplify.py`, `magnify.py`, `manifest.py` import `.forge_audit` but file is `forge_audits.py`. Rename file to `forge_audit.py` (matches docs/tests) — then verify `import aionsystem_test.amplify`.
 - [x] (2026-12-13) **Fix test import paths:** `tests/conftest.py` and tests use `from src.xxx import …`; package is `aionsystem_test`. Switch to `from aionsystem_test.xxx import …` (+ `pip install -e .`). Also `conftest.py` imports `ForgeAuditResult`/`LLMResult` from `pde_types`, where they don't live.
 - [x] (2026-12-13) Get `pytest tests/` collecting. Fixed: unescaped docstring quote in test_fa_gate.py, `deal.inv` misuse (2 files), `register_profile` import, missing `atheris` install.
-- [ ] **Baseline: 450 collected → 326 pass, 110 fail, 13 skip. After Parts A+B: 369 pass, 65 fail, 2 xfail, 13 skip.** Triage the 110 failures (tests vs code). Do in parts:
+- [ ] **Baseline: 450 collected → 326 pass, 110 fail, 13 skip. After Parts A+B: 369 pass, 65 fail. After C+F1: 395 pass, 47 fail, 2 xfail, 13 skip.** Triage the 110 failures (tests vs code). Do in parts:
   - [x] Part A (2026-12-13): test_pde_types.py — tests used a simplified API; added `tests/helpers.py` wrappers (`build_finding`/`build_register`) that fill defaults and delegate to the real functions. `build_finding` now rejects empty `finding_text`.
   - [x] Part B (2026-12-13): test_forge_audit.py — `ForgeAuditResult` is now `frozen=True`; tests fixed (inter-domain needs distinct `forge_role`; `dcg_score`→`ev_proxy`; verdict lives on `merged_register`).
   - [~] Part C (2026-12-13): config / fa_gate / cal_gate fixed (tests were wrong: docstrings contained the keywords they tested for, `dry_run` isn't a Config field, empty-source is a documented precondition). **Remaining 9 unit fails are in tests that don't import the package at all — see Part F.**
@@ -21,7 +21,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 
 ## P1.4 — MAJOR FINDING: 45 of 50 test files never import `aionsystem_test`
 They define local mock copies of the code (e.g. `class ScoreTensor`, `def call_llm` inside the test file) and test those, so they pass/fail independent of the real package. Only unit tests for cal_gate, config, fa_gate, forge_audit, pde_types test real code. Rewire them to the real modules, one directory per step:
-- [ ] Part F1: unit/ — test_fsve_score, test_llm, test_pypi_checker, test_scanner, test_stages, test_manifest
+- [x] Part F1 (2026-12-13): unit/ — fsve_score, llm, pypi_checker, scanner, stages, manifest now test the real modules. unit/ is 199 pass + 2 xfail, all real code. (llm retry tests removed: call_llm has no retries; scanner `recursive` flag tests removed: scan is always recursive.)
 - [ ] Part F2: contract/ (5)
 - [ ] Part F3: property/ (6)
 - [ ] Part F4: integration/ (5)
