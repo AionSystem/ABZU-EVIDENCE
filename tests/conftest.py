@@ -297,3 +297,15 @@ from helpers import classify_item
 def pytest_collection_modifyitems(config, items):
     for item in items:
         item.add_marker(getattr(pytest.mark, classify_item(item)))
+
+
+# ── real loopback HTTP server (no mocks) ─────────────────────────────────────
+from loopback import Hostile  # noqa: E402
+
+
+@pytest.fixture
+def hostile():
+    """A genuine HTTP server on 127.0.0.1 that a test programs (reply_json / reply_raw / handler)."""
+    srv = Hostile()
+    yield srv
+    srv.close()

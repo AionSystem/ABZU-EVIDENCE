@@ -159,3 +159,50 @@ def test_amplify_dry_run_with_malicious_code_executes_nothing(hostile, tmp_path,
     cfg = Config(llm_url=hostile.url + "/v1/chat/completions", manifest_dir=str(tmp_path / "m"))
     res = amplify("src", "tests", num_tests=1, dry_run=True, config=cfg)
     assert res.dry_run is True and not canary.exists()
+
+
+# ── closing mutation-check survivors (tools/mutation_check.py) ───────────────
+def test_copy_into_the_sandbox_never_follows_symlinks(tmp_path):
+    """R-A3: a symlink in the code under test must arrive as a symlink, never as the secret it points at."""
+    from aionsystem_test.amplify import _copy_source
+    secret = tmp_path / "secret.txt"
+    secret.write_text("TOP-SECRET")
+    src = tmp_path / "src"
+    src.mkdir()
+    (src / "m.py").write_text("x = 1\n")
+    os.symlink(secret, src / "leak.txt")
+    dest = tmp_path / "sbx" / "src"
+    _copy_source(src, dest)
+    assert (dest / "m.py").read_text() == "x = 1\n"
+    assert (dest / "leak.txt").is_symlink()
+
+
+@pytest.mark.parametrize("bad", [5.0, 1.0001, 0.0, -1.0, float("nan"), float("inf")])
+def test_amplify_rejects_an_impossible_threshold_before_doing_anything(hostile, tmp_path, monkeypatch, bad):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "tests").mkdir()
+    with pytest.raises(ValueError):
+        amplify("src", "tests", threshold=bad, dry_run=True,
+                config=Config(llm_url=hostile.url + "/x", manifest_dir=str(tmp_path / "m")))
+    assert hostile.requests == []
+
+
+@pytest.mark.parametrize("bad", [0, -1])
+def test_amplify_rejects_a_non_positive_test_count(hostile, tmp_path, monkeypatch, bad):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src").mkdir()
+    (tmp_path / "tests").mkdir()
+    with pytest.raises(ValueError):
+        amplify("src", "tests", num_tests=bad, dry_run=True,
+                config=Config(llm_url=hostile.url + "/x", manifest_dir=str(tmp_path / "m")))
+
+
+@pytest.mark.parametrize("field,bad", [("forge_cq", 2.0), ("forge_cq", -0.1), ("forge_cq", float("nan")),
+                                       ("forge_uq", 1.5), ("pde_confidence_floor", 9.0), ("max_retries", -1),
+                                       ("pypi_cache_ttl", 0), ("max_package_age_days", 0),
+                                       ("fsve_tm_volatility_cap", 0.0), ("pde_max_findings_per_check", 0)])
+def test_config_ranges_are_enforced_at_construction(field, bad):
+    """Tool-totality T-1: ranges used to be checked only in from_env(), so CLI overrides bypassed them."""
+    with pytest.raises(ValueError):
+        Config(**{field: bad})

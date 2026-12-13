@@ -16,11 +16,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 PKG = "aionsystem_test"
 
+# the inner coverage run executes the whole suite, subprocess-heavy red-team tests included
+pytestmark = pytest.mark.timeout(900)
+
 # Branch-coverage floors (fraction) for modules that are expected to be well covered.
 MODULE_FLOORS = {
     "pde_types": 0.90, "fsve_score": 0.90, "cal_gate": 0.80, "fa_gate": 0.90, "forge_audit": 0.85,
     "manifest": 0.90, "pypi_checker": 0.90, "stages": 0.90, "scanner": 0.85, "config": 0.85,
-    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90, "_text": 0.90, "_validation": 0.90, "safety_screen": 0.90,
+    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90, "_text": 0.90, "_validation": 0.90, "safety_screen": 0.90, "container": 0.60,
 }
 
 

@@ -19,3 +19,26 @@ def strip_code_fence(raw: str) -> str:
     if s.endswith("```"):
         s = s[:-3]
     return s.strip()
+
+
+def safe_excerpt(value: object, limit: int = 200) -> str:
+    """
+    Make untrusted or arbitrary text safe to print in one line (UVM spec W9).
+
+    Keeps printable ASCII, writes every other character as ``\\xNN`` / ``\\uNNNN`` / ``\\UNNNNNNNN``
+    (so a file or an LLM cannot inject terminal escape sequences or fake log lines through an error
+    message), and cuts the result to *limit* characters.
+    """
+    out = []
+    for ch in str(value):
+        o = ord(ch)
+        if 32 <= o < 127:
+            out.append(ch)
+        elif o < 256:
+            out.append(f"\\x{o:02x}")
+        elif o < 0x10000:
+            out.append(f"\\u{o:04x}")
+        else:
+            out.append(f"\\U{o:08x}")
+    s = "".join(out)
+    return s if len(s) <= limit else s[: limit - 3] + "..."

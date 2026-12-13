@@ -1,0 +1,9 @@
+# aionsystem-test sandbox image: where LLM-generated tests are run (see src/aionsystem_test/container.py).
+# Built once WITH network (pip); every run is started with --network none, --read-only, --cap-drop ALL.
+FROM python:3.12-slim
+RUN pip install --no-cache-dir pytest hypothesis pytest-json-report deal pytest-timeout \
+ && useradd --no-create-home --uid 65534 --non-unique --shell /usr/sbin/nologin sandbox || true
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PIP_NO_INDEX=1
+USER 65534:65534
+WORKDIR /work
+CMD ["python", "-m", "pytest", "--version"]

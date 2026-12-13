@@ -17,8 +17,10 @@ import argparse
 import contextlib
 import dataclasses
 import json
+import os
 import sys
 
+from ._text import safe_excerpt
 from .amplify import amplify
 from .config import Config
 from .magnify import magnify
@@ -53,9 +55,44 @@ def _to_json_safe(obj) -> dict:
     return str(obj)
 
 
+# Exit codes (modelled on UVM spec v0.6 section 16.1). 3 is deliberately unused: nothing here is "unproven".
+EXIT_OK = 0
+EXIT_NEGATIVE = 1      # BLOCK, failure of the requested work
+EXIT_ERROR = 2         # typed error: bad usage / configuration / input (argparse also uses 2)
+EXIT_INTERNAL = 70     # a bug in this tool, caught at the top level
+EXIT_INTERRUPT = 130
+
+
 def main() -> None:
+    """Entry point: run the CLI and turn every failure into a typed error and an exit code, never a traceback."""
+    try:
+        _main()
+    except SystemExit:
+        raise
+    except KeyboardInterrupt:
+        sys.exit(EXIT_INTERRUPT)
+    except BrokenPipeError:
+        sys.exit(EXIT_OK)
+    except (ValueError, TypeError) as e:     # failed preconditions and invalid configuration
+        print(f"aionsystem-test: error E_USAGE: {safe_excerpt(e)}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
+    except MemoryError:
+        print("aionsystem-test: error E_LIMIT_MEMORY: out of memory", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
+    except OSError as e:
+        print(f"aionsystem-test: error E_IO: {safe_excerpt(e)}", file=sys.stderr)
+        sys.exit(EXIT_ERROR)
+    except Exception as e:                   # noqa: BLE001 - last-resort handler, by design
+        if os.environ.get("AIONSYSTEM_DEBUG") == "1":
+            raise
+        print(f"aionsystem-test: error E_INTERNAL: {type(e).__name__}: {safe_excerpt(e)} "
+              "(this is a bug; please report it)", file=sys.stderr)
+        sys.exit(EXIT_INTERNAL)
+
+
+def _main() -> None:
     """
-    CLI entry point.
+    CLI body.
 
     Precondition: sys.argv populated.
     Postcondition: exits 0 on success/warning, 1 on BLOCK or failure.
@@ -110,6 +147,8 @@ def main() -> None:
     amp.add_argument("--num", type=int, default=200, dest="num_tests")
     amp.add_argument("--threshold", type=float, default=None)
     amp.add_argument("--dry-run", action="store_true")
+    amp.add_argument("--sandbox", choices=["venv", "container"], default=None, dest="sandbox_mode",
+                     help="where generated tests run: venv (default) or container (Docker/Podman; fails closed)")
     add_compliance_flags(amp)
 
     args = parser.parse_args()
@@ -140,6 +179,8 @@ def main() -> None:
         overrides["manifest_dir"] = args.manifest_dir
     if getattr(args, "json_output", False):
         overrides["json_output"] = True
+    if getattr(args, "sandbox_mode", None):
+        overrides["sandbox_mode"] = args.sandbox_mode
     if args.command == "magnify" and getattr(args, "pypi_fragility_mode", None):
         overrides["pypi_fragility_mode"] = args.pypi_fragility_mode
 
@@ -169,6 +210,16 @@ def _dispatch(args, config: Config):
             dry_run=args.dry_run,
             config=config,
         )
+        # Silent-failure finding T-4: an unreachable LLM or an unparseable answer used to exit 0 with no output.
+        if result.llm_error:
+            print(f"\n❌ LLM call failed: {safe_excerpt(result.llm_error)}", file=sys.stderr)
+            exit_code = 1
+        elif result.parse_error and not result.recommended:
+            print(f"\n❌ No usable package names in the LLM answer: {safe_excerpt(result.parse_error)}", file=sys.stderr)
+            exit_code = 1
+        if result.rejected:
+            print(f"\n⚠️  {len(result.rejected)} suggested name(s) rejected as not plain package names: "
+                  f"{[safe_excerpt(n, 60) for n in result.rejected[:5]]}")
         if result.install_failures:
             print(f"\n❌ {len(result.install_failures)} install failure(s):")
             for f in result.install_failures:
@@ -184,6 +235,11 @@ def _dispatch(args, config: Config):
             dry_run=args.dry_run,
             config=config,
         )
+
+        for msg in list(result.llm_errors) + list(result.smoke_issues):
+            print(f"\n❌ {safe_excerpt(msg, 300)}", file=sys.stderr)
+        if (result.llm_errors or result.smoke_issues) and not result.forge_result:
+            exit_code = 1
 
         _print_forge_summary(result.forge_result)
 
