@@ -22,7 +22,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 ## P1.4 — MAJOR FINDING: 45 of 50 test files never import `aionsystem_test`
 They define local mock copies of the code (e.g. `class ScoreTensor`, `def call_llm` inside the test file) and test those, so they pass/fail independent of the real package. Only unit tests for cal_gate, config, fa_gate, forge_audit, pde_types test real code. Rewire them to the real modules, one directory per step:
 - [x] Part F1 (2026-12-13): unit/ — fsve_score, llm, pypi_checker, scanner, stages, manifest now test the real modules. unit/ is 199 pass + 2 xfail, all real code. (llm retry tests removed: call_llm has no retries; scanner `recursive` flag tests removed: scan is always recursive.)
-- [ ] Part F2: contract/ (5)
+- [x] Part F2 (2026-12-13): contract/ (5) now test real code (63 pass). Code changes this part: `Config.__post_init__` now enforces Literal fields (TypeError/ValueError) + pass_threshold range; `schema_version="1.4"` added to PDEFinding, FindingsRegister, ScoreTensor, ForgeAuditResult and the manifest dict (ScanResult stays 1.3). conftest fixtures converted to factory fixtures (they were invalid pytest fixtures). Fixed unit test that expected non-existent forge tiers.
 - [ ] Part F3: property/ (6)
 - [ ] Part F4: integration/ (5)
 - [ ] Part F5: survivability/ + observability/ + isolation/ + mutation/ (13)

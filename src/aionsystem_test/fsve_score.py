@@ -66,6 +66,7 @@ class ScoreTensor:
     seal_sha256: str
     # Disclaimer
     disclaimer: str
+    schema_version: str = "1.4"
 
 
 def build_score_tensor(

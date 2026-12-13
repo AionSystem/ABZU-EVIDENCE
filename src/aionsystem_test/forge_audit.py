@@ -77,6 +77,7 @@ class ForgeAuditResult:
     pde_version: str = "0.5"
     uq_score: Optional[float] = None
     cq_score: float = 0.10
+    schema_version: str = "1.4"
 
 
 def _region_bucket(region: str) -> str:

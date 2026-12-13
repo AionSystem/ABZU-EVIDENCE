@@ -18,7 +18,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 |---|---|
 | `__init__.py` | `__version__` (1.3.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
-| `config.py` | Frozen `Config` dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
+| `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
 | `amplify.py` | `amplify()`: LLM generates tests, `_clean_code`, temp venv, pytest with JSON report, fix loop until pass threshold; runs CAL+FA gates, FORGE merge, FSVE ScoreTensor, writes manifest. Returns `AmplifyResult`. |
 | `stages.py` | `TESTING_STAGES` (FlagShip, Integrity, Security, Survivability, Cleanliness) as `StageSpec`; `coverage_by_stage()` → `CoverageReport`; `get_all_stage_tools()`. Schema v1.1. |
@@ -51,7 +51,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
 
 ## Warning: most tests are mock-only
-Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after Part F1 all of tests/unit is real; 39 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1+F2 tests/unit and tests/contract are real; 34 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
 
 ## Current health (2026-12-13)
 Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

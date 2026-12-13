@@ -140,6 +140,7 @@ class PDEFinding:
     forge_role: str = "GATE"                   # SA | EL | CP | CL | DT | GATE
     forge_axis: str = ""                       # FSVE axis this maps to (X, C, H, E, A, ...)
     cq_relevant: bool = False                  # true if this finding influences Cq scoring
+    schema_version: str = "1.4"
 
 
 @dataclass
@@ -181,6 +182,7 @@ class FindingsRegister:
     forge_council_verdict: str = ""           # convergence signal summary
     forge_cq_adjusted_threshold: Optional[float] = None
     forge_cgp_action: str = "PROCEED"         # Consumer Guidance Protocol action
+    schema_version: str = "1.4"
 
 
 def build_finding(

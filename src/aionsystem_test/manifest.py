@@ -106,6 +106,7 @@ def write_manifest(
         }
 
     manifest: dict = {
+        "schema_version": "1.4",
         "engine_version": "1.4.0",
         "frameworks_applied": {
             "CAL": "v0.3", "FA": "v4.0", "FSVE": "v4.3",
