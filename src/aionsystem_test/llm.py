@@ -33,9 +33,14 @@ FA v4.0:
 from dataclasses import dataclass
 from typing import Optional
 
+import functools
+import logging
+
 import requests
 
 from .config import Config
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -54,6 +59,18 @@ class LLMResult:
     status_code: Optional[int] = None
 
 
+def _log_failures(fn):
+    """Log (never raise) when a call_llm result is a failure. No traceback is emitted."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        result = fn(*args, **kwargs)
+        if not result.success:
+            logger.error("LLM call failed: %s", result.error)
+        return result
+    return wrapper
+
+
+@_log_failures
 def call_llm(
     system_prompt: str,
     user_prompt: str,

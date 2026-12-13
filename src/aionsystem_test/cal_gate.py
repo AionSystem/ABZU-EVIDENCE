@@ -22,6 +22,7 @@ plain CalFinding dataclasses.
 """
 
 import ast
+import logging
 import re
 from typing import Optional
 from .config import CalTier
@@ -47,6 +48,8 @@ _FTT_CONFIDENCE: dict[str, float] = {
 }
 
 # ── FORGE v2.1 role/axis binding for CAL findings ────────────────────────────
+logger = logging.getLogger(__name__)
+
 _FTT_FORGE_ROLE = "SA"    # Systems Architect owns X, H axes for code findings
 _FTT_FORGE_AXIS = {
     "FTT-CAL-02": "H",    # H = risk exposure from missing invariants
@@ -356,6 +359,7 @@ def run_cal_gate(
             forge_axis="X",
             cq_relevant=True,
         )
+        logger.warning("CAL gate: source has a SyntaxError (%s)", e)
         return build_register(
             [syntax_finding], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq
         )
@@ -369,6 +373,9 @@ def run_cal_gate(
             new_findings = checker(tree, source_code, max_findings_per_check)
             all_findings.extend(new_findings)
 
+    for f in all_findings:
+        if f.severity == "CRITICAL":
+            logger.warning("CAL gate: critical finding at %s (%s)", f.artifact_region, f.domain)
     return build_register(
         all_findings, artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq
     )

@@ -21,6 +21,7 @@ FORGE v2.1 / PDE v0.5 findings resolved:
 
 import hashlib
 import json
+import logging
 import os
 import shutil
 import threading
@@ -31,6 +32,8 @@ from typing import Any, Optional
 
 from .fsve_score import ScoreTensor
 from .forge_audit import ForgeAuditResult
+
+logger = logging.getLogger(__name__)
 
 
 def _serialise(obj: Any) -> Any:
@@ -146,8 +149,11 @@ def write_manifest(
         try:
             tmp_path.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
             os.replace(tmp_path, out_path)
+            logger.info("Manifest written to %s", out_path)
         except BaseException:
             tmp_path.unlink(missing_ok=True)
             raise
 
+    if dry_run:
+        logger.info("Dry run: manifest not written")
     return manifest

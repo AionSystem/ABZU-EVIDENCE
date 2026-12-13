@@ -200,7 +200,7 @@ def load_previous_ev(manifest_path: Path) -> Optional[float]:
         fsve = data.get("fsve_score")
         if isinstance(fsve, dict):
             ev = fsve.get("ev")
-            if isinstance(ev, (int, float)):
+            if isinstance(ev, (int, float)) and not isinstance(ev, bool):
                 return float(ev)
     except Exception:
         pass

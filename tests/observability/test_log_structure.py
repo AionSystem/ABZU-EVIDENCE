@@ -1,97 +1,102 @@
+"""Observability: the package emits structured stdlib log records at the right levels."""
 import logging
+
 import pytest
+import requests
+import responses
 
-class MockCalGate:
-    def run(self, source):
-        logger = logging.getLogger("cal_gate")
-        if "except:" in source:
-            logger.warning("Critical finding: bare except detected")
-        return {"findings": 1 if "except:" in source else 0}
+from aionsystem_test import pypi_checker
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.config import Config
+from aionsystem_test.llm import call_llm
+from aionsystem_test.manifest import write_manifest
+from aionsystem_test.pypi_checker import get_freshness
 
-class MockManifest:
-    def write(self, dry_run=False):
-        logger = logging.getLogger("manifest")
-        if dry_run:
-            logger.info("Dry run: manifest not written")
-        else:
-            logger.info("Manifest written successfully")
+BARE = "def f():\n    try:\n        pass\n    except:\n        pass\n"
 
-class MockLLM:
-    def call(self):
-        logger = logging.getLogger("llm")
-        try:
-            raise ConnectionError("Network failed")
-        except Exception as e:
-            logger.error(f"LLM call failed: {e}")
-            return {"success": False}
 
-class MockPyPI:
-    def check(self, pkg):
-        logger = logging.getLogger("pypi")
-        logger.warning(f"Package {pkg} unreachable")
-        return {"fragile": True}
+def records(caplog, name):
+    return [r for r in caplog.records if r.name == name]
 
-def test_cal_gate_emits_log_on_critical_finding(caplog):
+
+def test_cal_gate_warns_on_critical_finding(caplog):
     caplog.set_level(logging.WARNING)
-    gate = MockCalGate()
-    gate.run("try:\n x=1\nexcept:\n pass")
-    assert len(caplog.records) > 0
+    run_cal_gate(BARE)
+    recs = records(caplog, "aionsystem_test.cal_gate")
+    assert recs and all(r.levelno == logging.WARNING for r in recs)
 
-def test_cal_gate_log_record_has_level_field(caplog):
+
+def test_cal_gate_silent_on_clean_code(caplog):
+    caplog.set_level(logging.DEBUG)
+    run_cal_gate("x = 1\n")
+    assert records(caplog, "aionsystem_test.cal_gate") == []
+
+
+def test_cal_gate_one_warning_per_critical_finding(caplog):
     caplog.set_level(logging.WARNING)
-    gate = MockCalGate()
-    gate.run("except:")
-    assert any(r.levelno >= logging.WARNING for r in caplog.records)
+    run_cal_gate(BARE + BARE.replace("def f", "def g"))
+    assert len(records(caplog, "aionsystem_test.cal_gate")) == 2
 
-def test_manifest_write_emits_log_on_success(caplog, tmp_path):
+
+def test_cal_gate_logs_syntax_error(caplog):
+    caplog.set_level(logging.WARNING)
+    run_cal_gate("def broken(:\n")
+    assert any("SyntaxError" in r.getMessage() for r in records(caplog, "aionsystem_test.cal_gate"))
+
+
+def test_manifest_write_logs_info_with_path(caplog, tmp_path):
     caplog.set_level(logging.INFO)
-    manifest = MockManifest()
-    manifest.write(dry_run=False)
-    assert any(r.levelno == logging.INFO for r in caplog.records)
+    write_manifest(role="r", input_task_hash="h", manifest_dir=str(tmp_path))
+    recs = records(caplog, "aionsystem_test.manifest")
+    assert recs and recs[0].levelno == logging.INFO and str(tmp_path) in recs[0].getMessage()
 
-def test_manifest_write_dry_run_emits_log(caplog):
+
+def test_manifest_dry_run_logs_but_writes_nothing(caplog, tmp_path):
     caplog.set_level(logging.INFO)
-    manifest = MockManifest()
-    manifest.write(dry_run=True)
-    assert any('dry' in r.getMessage().lower() for r in caplog.records)
+    write_manifest(role="r", input_task_hash="h", manifest_dir=str(tmp_path), dry_run=True)
+    assert any("dry run" in r.getMessage().lower() for r in records(caplog, "aionsystem_test.manifest"))
+    assert not (tmp_path / "compliance_manifest.json").exists()
 
-def test_llm_failure_emits_log_with_error_level(caplog):
+
+@responses.activate
+def test_llm_failure_logs_error_without_traceback(caplog):
     caplog.set_level(logging.ERROR)
-    llm = MockLLM()
-    llm.call()
-    assert any(r.levelno >= logging.ERROR for r in caplog.records)
+    url = "http://x.test/v1"
+    responses.add(responses.POST, url, body=requests.exceptions.ConnectionError("refused"))
+    call_llm("s", "u", Config(llm_url=url))
+    recs = records(caplog, "aionsystem_test.llm")
+    assert recs and recs[0].levelno == logging.ERROR
+    assert all("Traceback" not in r.getMessage() and r.exc_info is None for r in recs)
 
-def test_log_records_contain_module_name(caplog):
-    caplog.set_level(logging.INFO)
-    MockManifest().write()
-    assert all(len(r.module) > 0 for r in caplog.records)
 
-def test_pypi_fragile_result_emits_log_with_package_name(caplog):
+@responses.activate
+def test_llm_success_logs_nothing(caplog):
+    caplog.set_level(logging.DEBUG)
+    url = "http://x.test/v1"
+    responses.add(responses.POST, url, json={"choices": [{"message": {"content": "hi"}}]})
+    call_llm("s", "u", Config(llm_url=url))
+    assert records(caplog, "aionsystem_test.llm") == []
+
+
+@responses.activate
+def test_pypi_fragile_logs_warning_with_package_name(caplog):
     caplog.set_level(logging.WARNING)
-    pypi = MockPyPI()
-    pypi.check("pytest")
-    assert any('pytest' in r.getMessage() for r in caplog.records)
+    with pypi_checker._cache_lock:
+        pypi_checker._cache.clear()
+    responses.add(responses.GET, "https://pypi.org/pypi/zzz/json", status=500)
+    get_freshness("zzz")
+    recs = records(caplog, "aionsystem_test.pypi_checker")
+    assert recs and "zzz" in recs[0].getMessage()
 
-def test_cal_gate_log_count_scales_with_finding_count(caplog):
-    caplog.set_level(logging.WARNING)
-    gate = MockCalGate()
-    code = "\n".join(["except:"] * 5)
-    gate.run(code)
-    warning_records = [r for r in caplog.records if r.levelno >= logging.WARNING]
-    assert len(warning_records) >= 1
 
-def test_log_records_do_not_contain_raw_tracebacks(caplog):
-    caplog.set_level(logging.ERROR)
-    llm = MockLLM()
-    llm.call()
-    for r in caplog.records:
-        assert 'Traceback (most recent call last)' not in r.getMessage()
-
-def test_log_records_timestamp_is_present_and_monotonic(caplog):
+def test_records_carry_module_and_monotonic_timestamps(caplog, tmp_path):
     caplog.set_level(logging.INFO)
-    manifest = MockManifest()
-    manifest.write()
-    manifest.write()
-    records = caplog.records
-    if len(records) >= 2:
-        assert records[1].created >= records[0].created
+    for _ in range(2):
+        write_manifest(role="r", input_task_hash="h", manifest_dir=str(tmp_path))
+    recs = records(caplog, "aionsystem_test.manifest")
+    assert all(r.module == "manifest" for r in recs) and recs[1].created >= recs[0].created
+
+
+def test_package_does_not_configure_logging_handlers():
+    """Library etiquette: no handlers attached by the package itself."""
+    assert logging.getLogger("aionsystem_test").handlers == []

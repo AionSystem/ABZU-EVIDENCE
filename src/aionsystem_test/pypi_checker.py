@@ -30,6 +30,7 @@ Frameworks applied:
       This feeds FSVE's T_m (Temporal Momentum) axis in the manifest ScoreTensor.
 """
 
+import logging
 import threading
 import time
 from dataclasses import dataclass
@@ -37,6 +38,8 @@ from datetime import datetime
 from typing import Optional
 
 import requests
+
+logger = logging.getLogger(__name__)
 
 PYPI_JSON_URL = "https://pypi.org/pypi/{}/json"
 
@@ -143,6 +146,7 @@ def get_freshness(
                 _cache[package_name] = {"ts": now, "date": date, "fragile": fragile, "error": error}
 
     if date is None:
+        logger.warning("PyPI package %s unreachable or not found; marking fragile", package_name)
         return FreshnessResult(
             package_name=package_name,
             last_release=None,
