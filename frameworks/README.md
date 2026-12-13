@@ -36,6 +36,13 @@ frameworks/
 │   ├── ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  ← seven-check adversarial review from the canonization process
 │   ├── RESEARCH-v3.1.md       ← empirical grounding engine: countable confidence formula, evidence stream
 │   └── WHY-PROTOCOL-v0.4.md   ← recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
+├── diagnostics/               ← risk, failure and review-gate frameworks (PDE is the schema behind pde_types.py)
+│   ├── README.md
+│   ├── PDE-v0.6.md            ← Pellucid Diagnostic Engine: 12 domains × 5 variants × 2 channels, substrate-honest scoring
+│   ├── MPTE-v1.2.md           ← Meta-PDE Taxonomy Extension: definition/taxonomy faults in PDE's own output
+│   ├── PCE-v0.1.md            ← Pellucid Cascade Engine: low-frequency failure paths, fight-or-flight nodes
+│   ├── OCTOPUS-v1.3.md        ← seam-finding red team: five stages, six shapes
+│   └── PLIMSOLL-v1.1.0.md     ← disposition ceiling/floor, severity bright lines, R-codes, three-role gate
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
 │   ├── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
@@ -74,6 +81,11 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **RESEARCH** — Empirical Grounding Engine | v3.1 | — | ACTIVE · UNAUDITED | Three-phase engine (prior art, adversarial falsification, gap map) producing a research artifact with a **countable confidence formula** (ceiling − 20·SPEC − 10·? − 5·?R, arithmetic displayed), evidence stream with hashes, decay audit, ceiling propagation. | review | [`review/RESEARCH-v3.1.md`](review/RESEARCH-v3.1.md) |
 | **WHY PROTOCOL** | v0.4 | 2026-09-11 | UNAUDITED | Recursive "Why" descent that stops at one of five floors (axiomatic, historical, mandate, cognitive, incentive) or NO_FLOOR; the Split (efficient vs final cause, per party); minimum-depth guard; FULL/LITE records. | review | [`review/WHY-PROTOCOL-v0.4.md`](review/WHY-PROTOCOL-v0.4.md) |
 | **LUDIC** — Cognitive Playground | v5.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Divergent-idea pipeline: 4 vectors, prune, refract, tether, tag (Anchor/Leap/Warp/Dream), optional 5-lens gauntlet, Harvest Block; Law 6 never suspended. | prompts | [`prompts/LUDIC-v5.1.md`](prompts/LUDIC-v5.1.md) |
+| **PDE** — Pellucid Diagnostic Engine | v0.6 | 2026-07 | UNAUDITED · standalone | 12 domains × 5 variants × presence/absence channels → Findings Register, severity census, ScoreTensor, heatmap; substrate declaration (SCRIPTED / LLM-SESSION / HYBRID) governs every number; Diff-Scan of version transitions. **Authoritative spec behind `pde_types.py`.** | diagnostics | [`diagnostics/PDE-v0.6.md`](diagnostics/PDE-v0.6.md) |
+| **MPTE** — Meta-PDE Taxonomy Extension | v1.2 | 2026-08 | pre-production | Meta-diagnostic on PDE's *output*: 12 meta-domains, collisions and fractures, recursive to depth 2, advisory-only governance routing. | diagnostics | [`diagnostics/MPTE-v1.2.md`](diagnostics/MPTE-v1.2.md) |
+| **PCE** — Pellucid Cascade Engine | v0.1 | — | M-NASCENT, no red team | Low-frequency / high-consequence failure paths: latent incubation cascades, asymmetric-density mining, fight-or-flight node detection (hallucinate / collapse / default / refuse). | diagnostics | [`diagnostics/PCE-v0.1.md`](diagnostics/PCE-v0.1.md) |
+| **OCTOPUS** — Adversarial Boundary & Escape Protocol | v1.3 | 2026-08-28 | ACTIVE | Find the *seam* not the wall: five stages, six adversarial shapes, Seam Finding Record, coverage rule (UNDER-TESTED ≠ cleared), SEALED / PARTIALLY SEALED / NOT SEALED / COVERAGE INSUFFICIENT. | diagnostics | [`diagnostics/OCTOPUS-v1.3.md`](diagnostics/OCTOPUS-v1.3.md) |
+| **PLIMSOLL** (formerly PROPORTION) | v1.1.0 | — | self-disposition OPEN QUESTION, S1 | A conclusion may be neither stronger nor weaker than its evidence; rigor derived from consequence severity (bright-line S1–S4); builder / verifier / certifier separation with three-axis independence; R-codes R-01…R-09. | diagnostics | [`diagnostics/PLIMSOLL-v1.1.0.md`](diagnostics/PLIMSOLL-v1.1.0.md) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 
