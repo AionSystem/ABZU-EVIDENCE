@@ -48,6 +48,16 @@ PYPI_JSON_URL = "https://pypi.org/pypi/{}/json"
 # ── CACHE_ISOLATION_INVARIANT: _cache is only mutated while _cache_lock is held ──
 _cache: dict[str, dict] = {}
 _cache_lock = threading.Lock()
+_key_locks: dict[str, threading.Lock] = {}   # per-package fetch locks; the dict itself is guarded by _cache_lock
+MAX_CACHE_ENTRIES = 1024                      # bound memory across many distinct package names
+
+
+def _evict_if_needed() -> None:
+    """Drop the oldest entries beyond MAX_CACHE_ENTRIES. Caller must hold _cache_lock."""
+    while len(_cache) > MAX_CACHE_ENTRIES:
+        oldest = min(_cache, key=lambda k: _cache[k]["ts"])
+        del _cache[oldest]
+        _key_locks.pop(oldest, None)
 
 
 @dataclass(frozen=True)
@@ -74,33 +84,40 @@ class FreshnessResult:
     error: Optional[str] = None
 
 
-def _fetch_last_release(package_name: str, timeout: int = 5) -> Optional[datetime]:
+def _fetch_release(package_name: str, timeout: int = 5) -> tuple:
     """
-    Fetch the last release date from PyPI JSON API.
+    Fetch the last release date from the PyPI JSON API.
 
-    CAL FTT-CAL-02 (loop invariant): no loops in this function.
-    CAL FTT-2 (Machine's Eye): both success and failure paths explicitly handled.
-    Returns None on any failure — caller handles fragility.
+    Returns ``(datetime, None)`` on success or ``(None, reason)`` on failure, where *reason*
+    distinguishes timeout / network error / HTTP status / malformed response.
+
+    CAL FTT-2 (Machine's Eye): every path is handled; nothing raises.
     """
     url = PYPI_JSON_URL.format(package_name)
     try:
         resp = requests.get(url, timeout=timeout)
-        if resp.status_code != 200:
-            return None
+    except requests.exceptions.Timeout:
+        return None, f"timeout after {timeout}s contacting PyPI"
+    except requests.exceptions.RequestException as e:
+        return None, f"network error contacting PyPI: {type(e).__name__}"
+    except Exception as e:  # pragma: no cover - defensive
+        return None, f"unexpected error contacting PyPI: {type(e).__name__}"
+    if resp.status_code == 404:
+        return None, f"package '{package_name}' not found on PyPI (HTTP 404)"
+    if resp.status_code != 200:
+        return None, f"PyPI returned HTTP {resp.status_code}"
+    try:
         data = resp.json()
-        latest_version: Optional[str] = data.get("info", {}).get("version")
-        if not latest_version:
-            return None
-        releases: dict = data.get("releases", {})
-        version_files = releases.get(latest_version, [])
-        if not version_files:
-            return None
-        upload_time_str: Optional[str] = version_files[0].get("upload_time")
-        if not upload_time_str:
-            return None
-        return datetime.fromisoformat(upload_time_str.replace("Z", "+00:00"))
+        latest_version = data["info"]["version"]
+        upload = data["releases"][latest_version][0]["upload_time"]
+        return datetime.fromisoformat(upload.replace("Z", "+00:00")), None
     except Exception:
-        return None
+        return None, "malformed PyPI response (no usable release date)"
+
+
+def _fetch_last_release(package_name: str, timeout: int = 5) -> Optional[datetime]:
+    """Backwards-compatible wrapper: the release date, or None on any failure."""
+    return _fetch_release(package_name, timeout)[0]
 
 
 def get_freshness(
@@ -131,21 +148,35 @@ def get_freshness(
 
     now = time.time()
 
-    # ── Check cache (CACHE_ISOLATION_INVARIANT: acquire lock before read/write) ──
+    # ── Cache lookup (CACHE_ISOLATION_INVARIANT: _cache only touched under _cache_lock) ──
+    def lookup():
+        entry = _cache.get(package_name)
+        return entry if entry and (time.time() - entry["ts"]) < cache_ttl else None
+
     with _cache_lock:
-        cached = _cache.get(package_name)
-        if cached and (now - cached["ts"]) < cache_ttl:
-            date: Optional[datetime] = cached["date"]
-            fragile: bool = cached.get("fragile", False)
-            error: Optional[str] = cached.get("error")
-        else:
-            date = _fetch_last_release(package_name, timeout=timeout)
-            fragile = date is None
-            error = "PyPI API unreachable or package not found" if fragile else None
-            # Survivability: only successful lookups are cached. A transient network
-            # failure must not poison the cache for the whole TTL (default 24h).
-            if not fragile:
-                _cache[package_name] = {"ts": now, "date": date, "fragile": fragile, "error": error}
+        cached = lookup()
+        key_lock = _key_locks.setdefault(package_name, threading.Lock())
+
+    if cached is None:
+        # Per-package lock: concurrent callers for the SAME package wait for one fetch,
+        # while lookups of OTHER packages proceed in parallel (the network call is not
+        # made while holding the global cache lock).
+        with key_lock:
+            with _cache_lock:
+                cached = lookup()
+            if cached is None:
+                fetched, reason = _fetch_release(package_name, timeout=timeout)
+                if fetched is not None:
+                    cached = {"ts": time.time(), "date": fetched, "fragile": False, "error": None}
+                    with _cache_lock:
+                        _cache[package_name] = cached
+                        _evict_if_needed()
+                else:
+                    # Survivability: failures are never cached; the next call retries the network.
+                    cached = {"ts": time.time(), "date": None, "fragile": True, "error": reason}
+
+    date: Optional[datetime] = cached["date"]
+    error: Optional[str] = cached["error"]
 
     if date is None:
         logger.warning("PyPI package %s unreachable or not found; marking fragile", package_name)

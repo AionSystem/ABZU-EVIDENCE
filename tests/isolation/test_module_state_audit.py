@@ -15,7 +15,7 @@ from aionsystem_test.stages import TESTING_STAGES
 PKG = Path(aionsystem_test.__file__).parent
 MUTABLE_CALLS = {"dict", "list", "set", "defaultdict", "OrderedDict", "deque", "Counter"}
 # Declared, lock-protected module state. Anything new must be added here consciously.
-ALLOWED = {("pypi_checker.py", "_cache")}
+ALLOWED = {("pypi_checker.py", "_cache"), ("pypi_checker.py", "_key_locks")}
 
 
 def module_level_mutables():
