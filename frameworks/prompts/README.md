@@ -1,3 +1,14 @@
+---
+title: "frameworks/prompts — prompt and directive frameworks"
+doc_type: readme
+scope: domain
+domain: prompts
+status: living
+updated: 2026-12-13
+tags: [prompts, llm, directives, bedrock-prompting, current-rider, ludic, dual-helix]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/prompts — prompt and prose-transformation frameworks
 
 | File | Framework | Version | Lines |

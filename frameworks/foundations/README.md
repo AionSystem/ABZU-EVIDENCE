@@ -1,3 +1,14 @@
+---
+title: "frameworks/foundations — grammars other specs are built on"
+doc_type: readme
+scope: domain
+domain: foundations
+status: living
+updated: 2026-12-13
+tags: [foundations, structural-grammar, tags, evidence-rungs, collapse-test]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/foundations — grammars and ground frameworks other specs are built on
 
 | File | Framework | Version | Date | Status (own header) | Lines |

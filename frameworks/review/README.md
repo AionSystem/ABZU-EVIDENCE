@@ -1,3 +1,14 @@
+---
+title: "frameworks/review — document-review frameworks"
+doc_type: readme
+scope: domain
+domain: review
+status: living
+updated: 2026-12-13
+tags: [review, document-review, red-team, tef, pkpf, legal, uairf, research, why-protocol, keystone-descent]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/review — document-review frameworks
 
 Frameworks for reviewing **documents** (specifications, regulations, contracts, policy papers, other frameworks) rather than code. They matter to this package because the north star includes running *documents and frameworks* — not only source code — through the same risk/failure-code pipeline.

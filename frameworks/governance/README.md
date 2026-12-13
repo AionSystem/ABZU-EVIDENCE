@@ -1,3 +1,14 @@
+---
+title: "frameworks/governance — build, update and session governance"
+doc_type: readme
+scope: domain
+domain: governance
+status: living
+updated: 2026-12-13
+tags: [governance, sbup, build-protocol, lifecycle, verifier-separation]
+related: [../README.md, ../FRAMEWORK-TASKS.md]
+---
+
 # frameworks/governance — how artifacts are built, updated and signed off
 
 | File | Framework | Version | Lines |

@@ -1,3 +1,14 @@
+---
+title: "aionsystem-test — AI-powered test suite magnifier and amplifier"
+doc_type: readme
+scope: repo
+status: living
+version: 1.4.0
+updated: 2026-12-13
+tags: [readme, python-package, cli, llm, testing, pypi-freshness, compliance-gates, sealed-manifest]
+related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
+---
+
 # aionsystem-test
 
 **AI‑powered test suite magnifier and amplifier**  
@@ -75,4 +86,15 @@ pytest tests/regression --snapshot-update   # accept intentional verdict/rationa
 
 The specifications this tool implements live in [`frameworks/`](frameworks/README.md) (start there to understand what CAL, FA and POLY-ENGINEER check).
 
-See `STRUCTURE.mf` (repo map), `SUMMARIES.md` (what each file does), `TASKS.md` (plan) and `CHANGELOG.md`.
+## Documentation map
+
+| Document | Purpose |
+|---|---|
+| [`STRUCTURE.md`](STRUCTURE.md) | Repo map: facts, tree, import graph, test categories, framework domains |
+| [`SUMMARIES.md`](SUMMARIES.md) | What every file is about |
+| [`TASKS.md`](TASKS.md) | Living task list and north star |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes and repo work log |
+| [`frameworks/README.md`](frameworks/README.md) | Index of the specification library (verbatim specs plus guides) |
+| [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) | Spec work list, standalone audit, discrepancies, owner questions |
+
+Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `status`, `updated`, `tags`, `related`) so tools and LLMs can filter documents without reading them.

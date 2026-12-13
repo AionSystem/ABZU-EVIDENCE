@@ -1,6 +1,6 @@
 # TASKS.md — Living task list
 Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work to the right section; move finished items to **Done** with the date.
-Companion files: `STRUCTURE.mf` (repo map) · `SUMMARIES.md` (what each file does) · `CHANGELOG.md` (history).
+Companion files: `STRUCTURE.md` (repo map) · `SUMMARIES.md` (what each file does) · `CHANGELOG.md` (history).
 
 ## NORTH STAR (owner's direction, 2026-12-13)
 `aionsystem-test` is a **universal PyPI package**: any Python developer can point it at their code and get tests built *and* the code tested. It is also meant to become an **LLM plugin** (tool/MCP-style), so everything must be usable programmatically, non-interactively and with machine-readable output. Scope will grow to **risk and failure codes**: code, frameworks and documents are run through it and the test/assurance suite is built up from the result. The owner has **30+ proprietary frameworks** to supply; each will be implemented as code. The owner is building this out over the next month.
@@ -25,7 +25,7 @@ Design rules that guide every decision:
 - [ ] Implement FA: FQI scoring, metadata-schema validation, anti-pattern scan (currently only FTT-11/13/14 keyword checks).
 - [ ] Implement the tier→BLOCK/WARN/LOG_ONLY mapping from the specs (currently decided by FORGE DCG).
 - [ ] Provide the Pre-Check v1.2 as a deployable prompt block for `amplify`/LLM-plugin use.
-- [ ] For each framework the owner supplies: write a short spec (what it checks, findings, risk/failure codes), implement as a plugin with tests, update STRUCTURE.mf/SUMMARIES.md.
+- [ ] For each framework the owner supplies: write a short spec (what it checks, findings, risk/failure codes), implement as a plugin with tests, update STRUCTURE.md/SUMMARIES.md.
 - [ ] Define the `Framework` interface + registry; port CAL, FA, FSVE, PDE, FORGE onto it (behaviour-preserving, covered by the existing suite).
 - [ ] Artifact abstraction (code / directory / spec / document) and a `scan` command that runs registered frameworks over an artifact without LLM generation.
 - [ ] Risk & failure-code catalogue (data files + loader + validation) and manifest section listing codes checked.

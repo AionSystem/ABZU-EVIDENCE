@@ -1,16 +1,47 @@
-# STRUCTURE.mf — AIONSYSTEM-TEST repository map
-# Maintained by hand/Claude. Update whenever files are added, moved or removed.
-# Last verified: 2026-12-13 (branch claude/gracious-brahmagupta-a58w52, base commit 0331f6d)
-# Companion files: SUMMARIES.md (what each file does) · TASKS.md (work plan) · CHANGELOG.md (history)
+---
+title: "STRUCTURE — aionsystem-test repository map"
+doc_type: structure
+scope: repo
+status: living
+version: 1.4.0
+updated: 2026-12-13
+branch: claude/gracious-brahmagupta-a58w52
+tags: [repo-map, navigation, structure, aionsystem-test, python-package, frameworks-library]
+related: [README.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
+maintained_by: "hand / Claude — update whenever files are added, moved or removed"
+---
 
-project: aionsystem-test
-package: aionsystem_test        # src layout: src/aionsystem_test
-declared_version: 1.4.0
-python: ">=3.10"
-entrypoint: aionsystem-test -> aionsystem_test.cli:main
-license: MIT
+# STRUCTURE — `aionsystem-test` repository map
 
-tree:
+> **Read this first** for the layout, then [`SUMMARIES.md`](SUMMARIES.md) for what each file *means*.
+> Companions: [`TASKS.md`](TASKS.md) (work plan) · [`CHANGELOG.md`](CHANGELOG.md) (history) · [`frameworks/README.md`](frameworks/README.md) (spec library index).
+
+## Contents
+
+1. [Project facts](#1-project-facts)
+2. [Directory tree](#2-directory-tree)
+3. [Package import graph](#3-package-import-graph)
+4. [Tests by category](#4-tests-by-category)
+5. [Frameworks library by domain](#5-frameworks-library-by-domain)
+6. [Known issues](#6-known-issues)
+
+## 1. Project facts
+
+| Field | Value |
+|---|---|
+| Project | `aionsystem-test` |
+| Import package | `aionsystem_test` (src layout: `src/aionsystem_test`) |
+| Declared version | `1.4.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
+| Python | `>=3.10` (CI: 3.10–3.13) |
+| Entry point | `aionsystem-test` → `aionsystem_test.cli:main` |
+| Licence | MIT |
+| Spec versions referenced by the code | CAL 0.3 · FA 4.0 · FSVE 4.3 (placeholder) · POLY-ENGINEER 2.2 · PDE 0.5 · FORGE 2.1 |
+
+## 2. Directory tree
+
+Comments are one-line purposes. Framework files are **verbatim, never edited**; guides live in each folder's `README.md`.
+
+```text
   .gitignore
   LICENSE
   README.md                     # user-facing docs: features, install, env config, CLI usage
@@ -20,13 +51,13 @@ tree:
   tox.ini                       # py310-312, extras=dev
   .github/workflows/ci.yml      # pytest on py3.10-3.13
   requirements.txt              # test/dev tool stack (pytest, hypothesis, mutmut, atheris, bandit...)
-  STRUCTURE.mf                  # this file
+  STRUCTURE.md                  # this file (repo map)
   SUMMARIES.md                  # per-file summaries
   TASKS.md                      # living task list / roadmap
 
   frameworks/                   # SOURCE SPECIFICATIONS (verbatim, never edited) + READMEs for people/AI
     README.md                   # index of all frameworks, vocabulary, conventions, not-yet-supplied list
-    FRAMEWORK-TASKS.md          # SPEC work list: standalone rule S1-S8, audit, CAL v0.4, FSVE rebuild, FA/POLY updates, owner questions Q1-Q9
+    FRAMEWORK-TASKS.md          # SPEC work list: standalone rule S1-S8, audit, CAL v0.4, FSVE rebuild, FA/POLY updates, owner questions Q1-Q40
     coding/                     # frameworks that govern code/function design
       README.md                 # what each coding framework does, checks catalogue, tiers, discrepancies D1-D13, mapping to src/, line-anchored reading guide
       PRAXIS-v0.7.md            # PRAXIS v0.7: root pre-build layer, FTT-1..14 (fullest text), Stage 3 dimension map
@@ -54,7 +85,7 @@ tree:
       OCTOPUS-v1.3.md           # seam-finding red team: five stages, six shapes
       PLIMSOLL-v1.1.0.md        # disposition ceiling/floor, severity bright lines, R-codes, three-role gate
     review/                     # document-review frameworks (not code)
-      README.md                 # TEF + PKPF guides, mapping to src/, discrepancies D20-D31
+      README.md                 # guides for all review specs, mapping to src/, discrepancies D20-D31, D32-D42, D43-D52, D71-D78
       TEF-v0.3.md               # Evidential Framework: claim source-tagging, fracture detector
       PKPF-v0.6.md              # Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
       BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   # six-check minimum-depth review block
@@ -74,7 +105,6 @@ tree:
       DUAL-HELIX-v2.0.md        # VELA/TOPOS/VELA-C prompt wrapper
       BEDROCK-PROMPTING-PROTOCOL-v1.0.md  # six LLM failure modes + 7-line directive block
       CURRENT-RIDER-PROTOCOL-v3.1.md      # identity-framed delivery of the Bedrock directives
-      LUDIC-v5.1.md             # divergent-idea pipeline (expand, prune, refract, tag, harvest)
 
   src/aionsystem_test/          # the package (13 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
@@ -95,7 +125,7 @@ tree:
     fsve_score.py               # FSVE v4.3 sealed ScoreTensor
     manifest.py                 # sealed compliance_manifest.json writer
 
-  tests/                        # 55 test files, 15 categories
+  tests/                        # 55 test files in 13 categories
     helpers.py                  # build_finding/build_register wrappers with test defaults
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
@@ -113,14 +143,66 @@ tree:
     observability/              # idempotency, log structure, cross-version compat (3)
     performance/                # pytest-benchmark: cal_gate, scanner (2)
     regression/                 # syrupy snapshots: EV rationale, forge verdict (2)
+```
 
-import_graph:                   # intra-package, from source
-  cli: [amplify, config, magnify]
-  amplify: [forge_audit, fsve_score, manifest, llm, scanner, cal_gate, fa_gate, config]
-  magnify: [config, forge_audit, llm, manifest, pypi_checker, scanner, stages]
-  manifest: [forge_audit, fsve_score]
-  forge_audit: [pde_types]
-  cal_gate: [config, pde_types]
-  fa_gate: [config, pde_types]
+## 3. Package import graph
 
-known_issues: []                # none open; see TASKS.md NEXT for planned work
+Intra-package imports only, from source.
+
+| Module | Imports |
+|---|---|
+| `cli` | `amplify`, `config`, `magnify` |
+| `amplify` | `forge_audit`, `fsve_score`, `manifest`, `llm`, `scanner`, `cal_gate`, `fa_gate`, `config` |
+| `magnify` | `config`, `forge_audit`, `llm`, `manifest`, `pypi_checker`, `scanner`, `stages` |
+| `manifest` | `forge_audit`, `fsve_score` |
+| `forge_audit` | `pde_types` |
+| `cal_gate` | `config`, `pde_types` |
+| `fa_gate` | `config`, `pde_types` |
+
+```mermaid
+flowchart LR
+  cli --> amplify & magnify & config
+  amplify --> cal_gate & fa_gate & forge_audit & fsve_score & manifest & llm & scanner
+  magnify --> forge_audit & llm & manifest & pypi_checker & scanner & stages
+  manifest --> forge_audit & fsve_score
+  cal_gate & fa_gate & forge_audit --> pde_types
+```
+
+## 4. Tests by category
+
+55 test files in 13 categories; 891 tests pass (1 skipped) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
+
+| Category | What it proves |
+|---|---|
+| `unit/` | per-module behaviour, CLI, policy, PyPI robustness, text helpers |
+| `integration/` | gate pipeline, amplify, magnify, manifest pipeline |
+| `contract/` | config literals, fixture contracts, error messages, schema versions, seal tamper detection |
+| `property/` | Hypothesis invariants (cal, forge, fsve, pde, stages) |
+| `mutation/` | `mutmut` config + mutation-target tests |
+| `security/` | atheris fuzz harnesses (deterministic corpus), bandit, unicode edge cases |
+| `survivability/` | chaos / failure injection (llm, manifest, pypi), async resilience |
+| `cleanliness/` | coverage gate, dependency audit, benchmark baseline, `tox.ini` |
+| `isolation/` | `deal` contracts, memory ceiling, module-state audit |
+| `observability/` | idempotency, log structure, cross-version manifest compatibility |
+| `performance/` | `pytest-benchmark` for `cal_gate`, `scanner` |
+| `regression/` | `syrupy` snapshots (EV rationale, FORGE verdict) |
+| `frameworks/` | doc guards: every spec indexed, links resolve, README line anchors accurate, discrepancy ids unique, front matter present |
+
+## 5. Frameworks library by domain
+
+| Domain | Folder | Specs | Guide |
+|---|---|---|---|
+| Coding | `frameworks/coding/` | PRAXIS v0.7 · CAL v0.2, v0.3 · FA v4.0 · POLY-ENGINEER v2.2 | [README](frameworks/coding/README.md) |
+| Scoring | `frameworks/scoring/` | Scoring Bedrock v0.6 · USR v1.0 · FSVE v4.4 (shelved) · FSVE-EXTENSIONS v2.0 (shelved) | [README](frameworks/scoring/README.md) |
+| Math | `frameworks/math/` | RMF v0.6 | [README](frameworks/math/README.md) |
+| Foundations | `frameworks/foundations/` | Structural Grammar v1.0 | [README](frameworks/foundations/README.md) |
+| Diagnostics | `frameworks/diagnostics/` | PDE v0.6 · MPTE v1.2 · PCE v0.1 · OCTOPUS v1.3 · PLIMSOLL v1.1.0 | [README](frameworks/diagnostics/README.md) |
+| Review | `frameworks/review/` | TEF v0.3 · PKPF v0.6 · Bedrock Red-Team v3.1 · ADP v0.9 · RESEARCH v3.1 · WHY v0.4 · LEGAL v3.1 · UAIRF v1.1 · Keystone Descent v1.6 (PDF) | [README](frameworks/review/README.md) |
+| Governance | `frameworks/governance/` | SBUP v1.1.0 · Build Protocol v1.0 | [README](frameworks/governance/README.md) |
+| Prompts | `frameworks/prompts/` | DUAL-HELIX v2.0 · Bedrock Prompting v1.0 · Current Rider v3.1 · LUDIC v5.1 | [README](frameworks/prompts/README.md) |
+
+Spec work list, standalone audit, discrepancies and owner questions: [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md).
+
+## 6. Known issues
+
+None open in the package. Planned work is tracked in [`TASKS.md`](TASKS.md) (NEXT). Spec-level discrepancies are tracked as `D1…D78` in the folder READMEs and owner questions as `Q1…Q40` in `frameworks/FRAMEWORK-TASKS.md`.
