@@ -35,5 +35,5 @@ branch = true
 source = ["aionsystem_test"]
 
 [tool.coverage.report]
-fail_under = 80
+fail_under = 85
 omit = ["*/tests/*", "*/conftest.py"]

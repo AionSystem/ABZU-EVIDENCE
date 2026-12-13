@@ -53,7 +53,8 @@ Open follow-ups from Part F are listed in P1.5 / P2 / P2.5 below.
 
 - [ ] `assert` is used for input validation across the package (bandit B101: 25 sites in config, llm, pypi_checker, pde_types, fsve_score, manifest, scanner, magnify, amplify, cal_gate, fa_gate). Under `python -O` all of it disappears. Decide: raise ValueError/TypeError instead (tests currently expect AssertionError in several places).
 - [ ] A bypassed run's `merged_register.forge_council_verdict` reads "CONVERGING" (snapshot `test_verdict_bypassed_run`) although `dcg_status == "BYPASSED"`; the register text should say bypassed.
-- [ ] cli.py is the only module at 0% coverage (overall 83%; gate floor 80%). Add CLI tests, then raise `fail_under` to 85.
+- [x] (2026-12-13) cli.py tests added (`tests/unit/test_cli.py`, 27 tests, cli 97%); overall coverage 94%; `fail_under` raised to 85 and `cli` given a 90% floor. **Bugs found & fixed in cli.py:** `--cal-tier`/`--fa-tier` defaulted to HIGH and `--pypi-fragility-mode` to CONDITIONAL, silently overriding `AIONSYSTEM_*` env vars (defaults now None so env is honoured); `_to_json_safe` turned nested `None` into `{}` (now `null`).
+- [ ] `--json-output` prints JSON mixed with progress/summary text on stdout, so it is not machine-parseable as a whole (tests extract the JSON block). Send human output to stderr when `--json-output` is set.
 
 ## P3 — Ideas / future (add here as we plan features)
 - [ ] _(to be filled as we decide what to build)_

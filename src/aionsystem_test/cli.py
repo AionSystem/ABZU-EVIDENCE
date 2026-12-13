@@ -41,9 +41,7 @@ def _print_forge_summary(forge_result) -> None:
 
 def _to_json_safe(obj) -> dict:
     """Recursively convert result objects to JSON-safe dicts."""
-    if obj is None:
-        return {}
-    if isinstance(obj, (str, int, float, bool)):
+    if obj is None or isinstance(obj, (str, int, float, bool)):
         return obj
     if isinstance(obj, (list, tuple, frozenset, set)):
         return [_to_json_safe(i) for i in obj]
@@ -77,9 +75,10 @@ def main() -> None:
         cg = p.add_argument_group("Compliance (POLY-ENGINEER v2.2 + FORGE v2.1 + PDE v0.5)")
         cg.add_argument("--cal-compliance", action="store_true")
         cg.add_argument("--fa-compliance", action="store_true")
-        cg.add_argument("--cal-tier", default="HIGH",
+        # default=None so that AIONSYSTEM_*_TIER env vars are honoured unless the flag is given
+        cg.add_argument("--cal-tier", default=None,
                         choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
-        cg.add_argument("--fa-tier", default="HIGH",
+        cg.add_argument("--fa-tier", default=None,
                         choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
         cg.add_argument("--skip-compliance", action="store_true",
                         help="Bypass gates (audit trail still written)")
@@ -99,7 +98,7 @@ def main() -> None:
     mag.add_argument("--test-dir", default="tests")
     mag.add_argument("--max", type=int, default=20, dest="max_packages")
     mag.add_argument("--dry-run", action="store_true")
-    mag.add_argument("--pypi-fragility-mode", default="CONDITIONAL",
+    mag.add_argument("--pypi-fragility-mode", default=None,
                      choices=["STRICT", "CONDITIONAL", "PERMISSIVE"])
     add_compliance_flags(mag)
 
@@ -140,7 +139,7 @@ def main() -> None:
         overrides["manifest_dir"] = args.manifest_dir
     if getattr(args, "json_output", False):
         overrides["json_output"] = True
-    if args.command == "magnify" and hasattr(args, "pypi_fragility_mode"):
+    if args.command == "magnify" and getattr(args, "pypi_fragility_mode", None):
         overrides["pypi_fragility_mode"] = args.pypi_fragility_mode
 
     config = dataclasses.replace(base_config, **overrides) if overrides else base_config

@@ -37,7 +37,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 |---|---|
 | `helpers.py` | Wrappers over `pde_types.build_finding/build_register` accepting simplified kwargs (`finding`, `region`) with valid defaults. |
 | `conftest.py`, `helpers.py` | Fixture factories (incl. `amplify_env`), hypothesis profiles, builder wrappers, fuzz-corpus driver. (Root `pytest.ini` holds markers/timeouts; coverage floor 80% is in `pyproject.toml`.) |
-| `unit/` | Per-module tests: cal_gate, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
+| `unit/` | Per-module tests: cal_gate, cli, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
 | `integration/` | Real end-to-end: gate pipeline, magnify (HTTP mocked), amplify (LLM + sandbox stubbed), manifest pipeline. |
 | `contract/` | Invalid Config literals, fixture contracts, actionable error messages, schema versions, seal tamper detection. |
 | `property/` | Hypothesis invariants for cal, forge, fsve, pde, stages, plus impossible-state ("negative space") checks. |

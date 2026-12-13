@@ -1,8 +1,8 @@
 """Coverage gate on the real package.
 
 One slow test runs the rest of the suite under `coverage` (branch mode) in a subprocess and checks
-per-module and overall thresholds. cli.py is currently untested (tracked in TASKS.md) and is the only
-module without a floor; the overall floor is set to the project's `fail_under`.
+per-module and overall thresholds. every package module must have a floor (test_every_source_module_is_accounted_for); the overall
+floor is the project's `fail_under` in pyproject.toml.
 """
 import json
 import os
@@ -20,9 +20,8 @@ PKG = "aionsystem_test"
 MODULE_FLOORS = {
     "pde_types": 0.90, "fsve_score": 0.90, "cal_gate": 0.80, "fa_gate": 0.90, "forge_audit": 0.85,
     "manifest": 0.90, "pypi_checker": 0.90, "stages": 0.90, "scanner": 0.85, "config": 0.85,
-    "llm": 0.85, "magnify": 0.85, "amplify": 0.70,
+    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90,
 }
-UNCOVERED_KNOWN = {"cli"}  # TASKS.md: no direct tests yet
 
 
 def settings():
@@ -83,7 +82,7 @@ def test_overall_coverage_meets_project_floor(cov_data):
 @pytest.mark.slow
 def test_every_source_module_is_accounted_for(cov_data):
     reported = {Path(f).stem for f in cov_data["files"] if f"/{PKG}/" in f}
-    assert reported - {"__init__"} <= set(MODULE_FLOORS) | UNCOVERED_KNOWN
+    assert reported - {"__init__"} <= set(MODULE_FLOORS)
 
 
 @pytest.mark.slow
