@@ -4,51 +4,18 @@ Stubbed at the edges only: the LLM (`call_llm`), the sandbox venv/pip subprocess
 sandbox pytest run. Source gates, FORGE merge, FSVE tensor, manifest and file commits are real.
 """
 import json
-from types import SimpleNamespace
 
 import pytest
 
 from aionsystem_test import amplify as amp
-from aionsystem_test.config import Config
 from aionsystem_test.llm import LLMResult
 
-GOOD_TESTS = "def test_ok():\n    assert True\n"
-BARE_EXCEPT_TESTS = "def test_x():\n    try:\n        pass\n    except:\n        pass\n"
+from conftest_data import GOOD_TESTS, BARE_EXCEPT_TESTS
 
 
 @pytest.fixture
-def env(tmp_path, monkeypatch):
-    """chdir into a scratch project; stub subprocess + pytest + LLM. Returns a control object."""
-    monkeypatch.chdir(tmp_path)
-    (tmp_path / "src").mkdir()
-    (tmp_path / "src" / "mod.py").write_text("def f():\n    return 1\n")
-    (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "test_seed.py").write_text("import pytest\n")
-
-    ctl = SimpleNamespace(
-        llm_text=GOOD_TESTS, llm_ok=True, pass_rates=[1.0], pytest_calls=0, llm_calls=0,
-        out=str(tmp_path / "out"),
-    )
-
-    def fake_llm(system, user, config=None, timeout=60):
-        ctl.llm_calls += 1
-        if not ctl.llm_ok:
-            return LLMResult(success=False, text=None, error="boom")
-        return LLMResult(success=True, text=ctl.llm_text)
-
-    def fake_pytest(test_dir, venv, report):
-        i = min(ctl.pytest_calls, len(ctl.pass_rates) - 1)
-        ctl.pytest_calls += 1
-        rate = ctl.pass_rates[i]
-        return {"passed": int(rate * 10), "failed": 10 - int(rate * 10), "pass_rate": rate, "output": "out"}
-
-    monkeypatch.setattr(amp, "call_llm", fake_llm)
-    monkeypatch.setattr(amp, "_run_pytest_in_sandbox", fake_pytest)
-    monkeypatch.setattr(amp.subprocess, "run", lambda *a, **k: SimpleNamespace(stdout="", stderr="", returncode=0))
-    monkeypatch.setattr(amp.subprocess, "check_output", lambda *a, **k: b"pytest==8.0\nhypothesis==6.0\n")
-    ctl.cfg = lambda **kw: Config(manifest_dir=ctl.out, cal_compliance=True, fa_compliance=False, max_retries=3, **kw)
-    ctl.tmp = tmp_path
-    return ctl
+def env(amplify_env):
+    return amplify_env
 
 
 def run(env, **kw):
