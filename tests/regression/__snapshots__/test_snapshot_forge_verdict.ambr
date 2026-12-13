@@ -1,0 +1,16 @@
+# serializer version: 1
+# name: test_verdict_bypassed_run
+  'CONVERGING'
+# ---
+# name: test_verdict_bypassed_run[audit_trail]
+  'COMPLIANCE_BYPASSED: --skip-compliance was active for this run. Reason: snapshot. All gate findings are absent not because the code is clean, but because checks were deliberately bypassed. This record satisfies PDE §5.4 audit requirement.'
+# ---
+# name: test_verdict_clean_code
+  'FORGE v2.1 DCG: CONVERGED. EV_proxy=1.0 vs Cq-threshold=0.73. Critical findings: 0. CGP action: PROCEED. Deduplication: 0 raw → 0 unique + 0 inter-domain.'
+# ---
+# name: test_verdict_critical_finding
+  'FORGE v2.1 DCG: STALLED. EV_proxy=0.8511 vs Cq-threshold=0.73. Critical findings: 1. CGP action: BLOCK. Deduplication: 1 raw → 1 unique + 0 inter-domain.'
+# ---
+# name: test_verdict_inter_domain_synthesis
+  'FORGE v2.1 DCG: STALLED. EV_proxy=0.7898 vs Cq-threshold=0.73. Critical findings: 1. CGP action: BLOCK. Deduplication: 2 raw → 1 unique + 1 inter-domain.'
+# ---
