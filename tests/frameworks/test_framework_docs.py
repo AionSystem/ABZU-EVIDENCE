@@ -158,6 +158,21 @@ ANCHORS = [
     ("DUAL-HELIX-v2.0.md", 30, "## THE PROMPT"),
     ("DUAL-HELIX-v2.0.md", 64, "## WHAT CHANGED FROM v1.2"),
     ("DUAL-HELIX-v2.0.md", 78, "## USAGE NOTE"),
+    # review/
+    ("TEF-v0.3.md", 56, "Section 1 — The Components"),
+    ("TEF-v0.3.md", 65, "Section 2 — The Tag Set"),
+    ("TEF-v0.3.md", 160, "Section 4 — The Fracture Detector"),
+    ("TEF-v0.3.md", 385, "Section 8 — How to Run"),
+    ("TEF-v0.3.md", 655, "Section 15 — Migration Table"),
+    ("TEF-v0.3.md", 686, "Appendix A — Defect Register"),
+    ("PKPF-v0.6.md", 54, "Section 1 — The Components"),
+    ("PKPF-v0.6.md", 73, "Section 2 — Mode Selection"),
+    ("PKPF-v0.6.md", 222, "Section 4 — Trajectory REPERTOIRE"),
+    ("PKPF-v0.6.md", 548, "Section 5 — Fusion Findings"),
+    ("PKPF-v0.6.md", 730, "Section 6 — Worked Examples"),
+    ("PKPF-v0.6.md", 1482, "Section 7 — Harvest Block"),
+    ("PKPF-v0.6.md", 1556, "Section 8 — Limitations"),
+    ("PKPF-v0.6.md", 1700, "PROTOCOL INTEGRITY RECORD"),
 ]
 
 
@@ -173,7 +188,8 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
                 "POLY-ENGINEER-v2.2.md": "POLY-ENGINEER v2.2", "PRAXIS-v0.7.md": "PRAXIS v0.7",
                 "SBUP-v1.1.0.md": "(SBUP) v1.1.0", "DUAL-HELIX-v2.0.md": "DUAL-HELIX v2.0",
                 "SCORING-BEDROCK-v0.6.md": "SCORING BEDROCK v0.6", "FSVE-v4.4.md": "FSVE v4.4",
-                "FSVE-EXTENSIONS-v2.0.md": "FSVE-EXTENSIONS v2.0", "RMF-v0.6.md": "(RMF) v0.6"}
+                "FSVE-EXTENSIONS-v2.0.md": "FSVE-EXTENSIONS v2.0", "RMF-v0.6.md": "(RMF) v0.6",
+                "TEF-v0.3.md": "Evidential Framework — v0.3", "PKPF-v0.6.md": "(PKPF) — v0.6"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
@@ -210,7 +226,7 @@ def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
     rows = []
     for d in domain_dirs():
         rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 19
+    assert len(rows) == len(set(rows)) and len(rows) >= 31
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"

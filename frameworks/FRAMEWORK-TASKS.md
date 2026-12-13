@@ -118,6 +118,27 @@ S1 ✔ (no required dependency; PSA v3.2 is origin only) · S2 ✔ · S3 ✔ · 
 ### FSVE v4.4 and FSVE-EXTENSIONS v2.0 — `scoring/` *(shelved; audit skipped on purpose)*
 Fail S1–S3 and S5 (FSVE depends on PDE, ADA, FCL, STP, CAL, RMF patterns, FORGE and a very large internal vocabulary; EXTENSIONS is a companion that *requires* FSVE v4.2). Not worth remediating while Scoring Bedrock replaces them — see **D14–D16** in `scoring/README.md`.
 
+### TEF v0.3 — `review/TEF-v0.3.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ✔ | No framework dependency declared or used; it reviews documents, it does not call frameworks. |
+| S2 | ~ | Self-contained method, but its grounding is the **TEF Research Ledger CES-01…21**, which is not inside the document (**D23**). |
+| S3 | ✔ | Nothing optional is required. |
+| S4 | ✔ | Version history, migration table, defect register, expansion register, limitations (15) and open items (16). Status `UNAUDITED`. |
+| S7 | ~ | Tag set and fracture types are explicit but there is no machine-readable schema; "output format" is its own open item 12. |
+| S8 | ✗ | **D20–D24** (wrong §17 pointer, silently dropped cross-document section, tag count, stray text); **D31** (flat-tag replacement not propagated). |
+
+### PKPF v0.6 — `review/PKPF-v0.6.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ✗ | Companion **ASRF v0.5** (§4.10 severity-conditional verifier rule); body also leans on 4LRR, LUDIC, Ember reservoir, PROPORTION, OCTOPUS, AA, PDE, "Do No Harm" (**D29**). No Dependencies line. |
+| S2 | ✗ | As above; worked example 3 only makes sense with ASRF v0.4/v0.5 text. |
+| S3 | ✗ | The ASRF handoff is wired into the confidence rules, not optional. |
+| S4 | ✔ | Migration table, version history, Protocol Integrity Record, disclosed omission of v0.5 §12. |
+| S7 | ✔ | Harvest Block is an explicit schema (§7). |
+| S8 | ✗ | **D25** (default rule contradicts runs), **D26** (confidence bands vs promotions), **D27**, **D28**, **D30**. |
+Also: 203 KB, mostly evidence record. A standalone v0.7 should separate the normative core (§1–§5, §7) from the worked-example record (§6, §10).
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -196,6 +217,9 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 
 | Framework | Last known version | Referenced by | Why we need it / notes |
 |---|---|---|---|
+| **ASRF** — Anomaly Stratification & Response Framework | v0.5 (reviewed as v0.4 in PKPF §6.5) | PKPF | Companion of PKPF; supplies 8 domains D1–D8, strain types, severity S1–S4. **Needed to make PKPF standalone or to audit §4.10.** |
+| **TEF Research Ledger** | CES-01…21, 2026-09-18 | TEF | Grounding source list for TEF v0.3 (**D23**). |
+| **4LRR (Risk in the Risk in the Risk)**, **LUDIC**, **Ember reservoir**, **PROPORTION**, **OCTOPUS**, **AA** | ?, ?, ?, v1.2.2, v1.3, v0.1 | PKPF, ASRF | Named by PKPF (**D29**); owner to say which are separate frameworks and which are sections of others. |
 | **FSVE** | v4.4 (now supplied) | POLY, SBUP, RMF, `src/` | **Supplied and shelved** — replaced by Scoring Bedrock (see 3.1). |
 | **FORGE** | v2.1 | POLY, SBUP, `src/` (`forge_audit.py`) | Implemented from changelog descriptions (DCG, CGP, Cq). Needs its real spec and a standalone pass. |
 | **STRUCTURAL GRAMMAR (SG)** | revised_v2 | SCORING BEDROCK | Grounding of SB (primitives, rungs, purpose metric, Collapse Test). **Needed to make SB standalone or to audit it.** |
@@ -250,3 +274,6 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q16 | After SB replaces FSVE: should SBUP's depth tier T4 ("FSVE ScoreTensor"), CAL, POLY and RMF be re-pointed at SB? | D15 |
 | Q17 | **USR** grades human/LLM reasoning, **RMF** is continued-fraction math discovery: keep both as library reference only, or are they meant to feed the package (e.g. USR as an LLM-explanation grader; RMF's ledger/expiry/ERQS ideas)? | scope |
 | Q18 | SB's pass/fail-only rule ("no middle category") vs the package's ALLOW/WARN/BLOCK/HUMAN_REVIEW: which governs the LLM-plugin output? | D15 |
+| Q19 | **TEF v0.3** retires the flat `[D][R][S][?][M]` tags that CAL, PRAXIS and others still use (D31). Should the library move to TEF's tag set, keep both, or leave TEF as a review-only vocabulary? | CAL v0.4, PRAXIS v0.8 |
+| Q20 | **PKPF/TEF are document-review frameworks.** Confirm they belong in the package roadmap as the "documents and frameworks" review path (north star), and whether PKPF should be split into a normative core + evidence record for v0.7. | review path scope |
+| Q21 | Supply **ASRF v0.5** (and the TEF Research Ledger), or say they are archive-only. PKPF §4.10 and TEF's grounding cannot be audited without them. | D23, D29 |
