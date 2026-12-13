@@ -30,7 +30,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `pde_types.py` | `PDEFinding`, `FindingsRegister`, `build_finding`, `build_register`, `compute_pdes`; SHA hash of findings; confidence floor 0.65 → LOW_CONFIDENCE. |
 | `forge_audit.py` | `merge_gate_registers()` + `_synthesize_inter_domain()`: dedupe CAL/FA findings by region bucket, add INTER_DOMAIN findings, Dual Convergence Gate verdict, bypass audit trail for `--skip-compliance`. `ForgeAuditResult`. |
 | `fsve_score.py` | Frozen `ScoreTensor` (EV from coverage + pass rate, declared weight rationale, SHA seal); `build_score_tensor`, `load_previous_ev(manifest_path)`, `compute_score_tensor`. |
-| `manifest.py` | `write_manifest()`: writes sealed `compliance_manifest.json`, rotates prior to `.prev`, includes forge audit + `compliance_bypass_record`. |
+| `manifest.py` | `write_manifest()`: atomically writes sealed `compliance_manifest.json`, rotates prior to `.prev`, includes forge audit + `compliance_bypass_record`. |
 
 ## tests/
 | Area | Summary |
@@ -51,7 +51,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
 
 ## Warning: most tests are mock-only
-Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1-F4 tests/unit, contract, property and integration are real; 24 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1-F5 only regression, performance, security and cleanliness remain mock-only: 11 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
 
 ## Current health (2026-12-13)
 Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

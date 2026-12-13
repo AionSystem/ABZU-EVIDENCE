@@ -11,6 +11,7 @@
 - **Part F2:** contract tests rewired to real code. Source changes: `Config` validates Literal fields in `__post_init__`; `schema_version` field added to PDEFinding/FindingsRegister/ScoreTensor/ForgeAuditResult and manifest (seal now covers it). conftest fixtures are factories. Real tamper tests added for manifest seal.
 - **Part F3:** property tests (cal, forge, fsve, negative-space, pde, stages) rewired to real code with real invariants. Overall 423 pass / 40 fail.
 - **Part F4:** integration tests rewritten against real gates/forge/manifest/magnify/amplify (41 pass). Overall 435 pass / 33 fail. Code smells logged in TASKS.md P2.5.
+- **Part F5:** survivability/observability/isolation/mutation rewritten on real code. Source: atomic manifest write; failed PyPI lookups not cached; stdlib logging + NullHandler; `load_previous_ev` rejects bool. Overall 512 pass / 29 fail.
 - Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
 - Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
 

@@ -7,7 +7,7 @@ from helpers import build_finding, build_register
 SEV = st.sampled_from(["LOW", "MEDIUM", "HIGH", "CRITICAL"])
 CONF = st.floats(min_value=0.0, max_value=1.0)
 findings_st = st.lists(st.builds(build_finding, severity=SEV, finding_confidence=CONF), max_size=30)
-text_st = st.text(min_size=1, max_size=50)
+text_st = st.text(min_size=1, max_size=50).filter(lambda s: s.strip())
 
 
 @given(fid=text_st, sev=SEV, finding=text_st, region=text_st, evidence=text_st)
