@@ -28,6 +28,10 @@ frameworks/
 ├── math/                      ← mathematical-discovery frameworks
 │   ├── README.md
 │   └── RMF-v0.6.md            ← Ramanujan-McCulloch Framework (continued-fraction identity search)
+├── review/                    ← frameworks for reviewing documents (not code)
+│   ├── README.md
+│   ├── TEF-v0.3.md            ← Evidential Framework: source-tagging of claims, fracture detector
+│   └── PKPF-v0.6.md           ← Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
 │   └── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
@@ -52,6 +56,8 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **FSVE** — Foundational Scoring and Validation Engine | v4.4 | — | **shelved** (by SB §0.4) | Epistemic state-machine scoring engine: 13 axes, ScoreTensor, FMIA gates, C-Mode, topology. Kept as reference. | scoring | [`scoring/FSVE-v4.4.md`](scoring/FSVE-v4.4.md) |
 | **FSVE-EXTENSIONS** | v2.0 | 2026-05 | **shelved** with FSVE | Opt-in add-ons for FSVE v4.2 (aviation, CARA, Monte Carlo, Kalman, time-budget statuses…). | scoring | [`scoring/FSVE-EXTENSIONS-v2.0.md`](scoring/FSVE-EXTENSIONS-v2.0.md) |
 | **RMF** — Ramanujan-McCulloch Framework | v0.6 | 2026-05-21 | M-NASCENT | Constitutional framework for auditable continued-fraction identity discovery (enumeration, PSLQ, MasseySeries, McCulloch-Pitts neural layer, append-only sealed registry). | math | [`math/RMF-v0.6.md`](math/RMF-v0.6.md) |
+| **TEF** — The Evidential Framework | v0.3 | 2026-09 | DRAFT · UNAUDITED | Source-tagging for document review: every claim gets an apparent and an actual tag (`[D] [R-doc] [R-ext] [Q-2nd] [Q-3rd] [Q-folk] [S] [K] [?] [M]`); a mismatch is a *fracture*. Judges source structure, not truth. Grounded in seven evidential traditions. | review | [`review/TEF-v0.3.md`](review/TEF-v0.3.md) |
+| **PKPF** — Plankton's Krabby Patty Formula | v0.6 | — | DRAFT · UNAUDITED | Dual-mode review-coverage framework: tracks which review lenses were tried per document class (Dead Batch, Repertoire), computes the untried complement, detects anomalies, emits one Harvest Block. Third live run was on its own companion ASRF. | review | [`review/PKPF-v0.6.md`](review/PKPF-v0.6.md) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 

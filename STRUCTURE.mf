@@ -43,6 +43,10 @@ tree:
     math/
       README.md
       RMF-v0.6.md               # Ramanujan-McCulloch Framework (continued-fraction identity discovery)
+    review/                     # document-review frameworks (not code)
+      README.md                 # TEF + PKPF guides, mapping to src/, discrepancies D20-D31
+      TEF-v0.3.md               # Evidential Framework: claim source-tagging, fracture detector
+      PKPF-v0.6.md              # Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
     governance/                 # how artifacts are built/versioned/signed off
       README.md
       SBUP-v1.1.0.md            # Sovereign Build & Update Protocol (supersedes VUP v1.0, SBD v1.0)
