@@ -148,3 +148,71 @@ def seal_of(manifest):
 
 def verify_seal(manifest):
     return manifest.get("integrity_seal") == seal_of(manifest)
+
+
+# ── audit chain verifier (independent of aionsystem_test.sandbox) ───────────────────────────
+def canon(v):
+    """Canonical JSON written by hand: sorted keys, no whitespace, minimal escapes, no floats."""
+    if v is None:
+        return "null"
+    if v is True:
+        return "true"
+    if v is False:
+        return "false"
+    if isinstance(v, int):
+        return str(v)
+    if isinstance(v, str):
+        out = ['"']
+        for ch in v:
+            c = ord(ch)
+            if ch == '"':
+                out.append('\\"')
+            elif ch == "\\":
+                out.append("\\\\")
+            elif ch == "\n":
+                out.append("\\n")
+            elif ch == "\r":
+                out.append("\\r")
+            elif ch == "\t":
+                out.append("\\t")
+            elif ch == "\b":
+                out.append("\\b")
+            elif ch == "\f":
+                out.append("\\f")
+            elif c < 0x20:
+                out.append("\\u%04x" % c)
+            else:
+                out.append(ch)
+        out.append('"')
+        return "".join(out)
+    if isinstance(v, (list, tuple)):
+        return "[" + ",".join(canon(x) for x in v) + "]"
+    if isinstance(v, dict):
+        keys = sorted(v.keys(), key=lambda k: k.encode("utf-8"))
+        return "{" + ",".join(canon(k) + ":" + canon(v[k]) for k in keys) + "}"
+    raise TypeError("float or unsupported type in a canonical record")
+
+
+def verify_chain_text(text, first_prev_hash):
+    """True iff every line is a well-formed event whose hash and link are right and seq counts 1..n."""
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    if not lines:
+        return False
+    prev = first_prev_hash
+    for i, line in enumerate(lines, start=1):
+        try:
+            ev = json.loads(line)
+            body = {k: ev[k] for k in ev if k != "hash"}
+            h = hashlib.sha256(canon(body).encode("utf-8")).hexdigest()
+        except (ValueError, TypeError, KeyError, AttributeError):
+            return False
+        if ev.get("hash") != h or ev.get("prev_hash") != prev or ev.get("seq") != i:
+            return False
+        prev = h
+    return True
+
+
+def genesis_hash_of(path_text):
+    return hashlib.sha256(canon(json.loads(path_text)).encode("utf-8")).hexdigest()

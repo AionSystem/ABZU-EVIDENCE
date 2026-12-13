@@ -51,6 +51,7 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
 | `safety_screen.py` | `screen_generated_code()`: static AST screen of LLM-written Python (denied imports/calls/paths, dynamic access); amplify refuses flagged code before executing it. Not a security boundary. |
 | `container.py` | Optional OS-level sandbox: `build_run_argv` (no network, read-only, cap-drop ALL, non-root, memory/cpu/pids caps, from UVM spec 18.6), `detect_runtime`, `ensure_image`, `run_pytest_in_container`. `sandbox_mode="container"` fails CLOSED if no runtime. End-to-end run unverified here (no daemon). |
+| `sandbox/` | Subpackage port of AION_SANDBOX: `profile.py`, `registry.py`, `backends.py`, `concurrency.py`, `audit.py`, `canonical.py`, `sandbox.py`, `adapter_amplify.py`, `version.py`, `errors.py`, `__main__.py`. See `frameworks/sandbox/README.md`. |
 | `amplify.py` | `amplify()`: LLM generates tests, `_clean_code`, temp venv, pytest with JSON report, fix loop until pass threshold; runs CAL+FA gates, FORGE merge, FSVE ScoreTensor, writes manifest. Returns `AmplifyResult`. |
 | `stages.py` | `TESTING_STAGES` (FlagShip, Integrity, Security, Survivability, Cleanliness) as `StageSpec`; `coverage_by_stage()` → `CoverageReport`; `get_all_stage_tools()`. Schema v1.1. |
 | `scanner.py` | `scan_test_dir()`: rglob + AST parse of test files, collects imports, counts parse errors → `ScanResult` with coverage report. |
@@ -77,6 +78,7 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `security/` | Atheris fuzz harnesses (cal/fa gates, llm, pde_types; run under pytest via a deterministic corpus, or standalone with atheris), bandit static scan with adversarial control, unicode edge cases. |
 | `invariants/` | Law-based tests over seeded programs: renaming/relocation/padding/comment irrelevance, monotonicity, determinism of gates, FSVE, freshness, manifest, scanner, screen. |
 | `oracle/` | Differential tests against `oracle.py`, a separately structured reference (character scanner, tokenizer screen, own seal recomputation). |
+| `sandbox/` | Sandbox subpackage tests: canonical + audit chain (tamper, seal, break, resolve), profile rules, registry, lifecycle with real subprocesses, concurrency with real threads. |
 | `redteam/` | Adversarial tests (always real): hostile LLM and PyPI over loopback HTTP, hostile source/filesystems, poisoned manifests, sandbox escape and secret-leak checks. |
 | `survivability/` | Chaos/failure injection for LLM, manifest, PyPI; async/thread resilience. |
 | `cleanliness/` | Coverage gate (runs the suite under coverage; per-module floors), pip-audit dependency scan, benchmark baseline save/compare; `tox.ini` (py310–312). |
@@ -151,6 +153,27 @@ The specs are the **source of truth for why the code checks what it checks**. Ea
 | `SBUP-v1.1.0.md` | Build/update process: inventory, anti-compression, handoff, depth tiers, exit gate, approval before execution. |
 | `BUILD-PROTOCOL-v1.0.md` | Session governance: purpose + τ per document, 3-round cap, verifier separation. |
 
+### 4.9 Sandbox — `frameworks/sandbox/` ([guide](frameworks/sandbox/README.md))
+
+| Spec | What it is |
+|---|---|
+| `AION-SANDBOX-PART-1-STRUCTURAL-READ.md` | Structural Grammar read of the sandbox. |
+| `AION-SANDBOX-PART-2-ARCHITECTURE.md` | Four layers, backends, concurrency, audit engine, fail-closed. |
+| `AION-SANDBOX-PART-3-POLICY-SCHEMA.md` | Profile schema, seven profiles, rules V-1..V-12. |
+| `AION-SANDBOX-PART-4-AUDIT-CHAIN.md` | Hash-chained audit log, seals, verification, recovery. |
+| `AION-SANDBOX-PART-5-LIFECYCLE.md` | State machine, rollback, orphans, crashes. |
+| `AION-SANDBOX-PART-6-INTEGRATION.md` | Adapters, pipes, version handshake, failure modes. |
+| `AION-SANDBOX-PART-7-HONEST-STATE.md` | Gap map, unknowns, first build, integrity record. |
+| `AION-SANDBOX-TREE.md` | Proposed repository tree. |
+
+### 4.10 Verification — `frameworks/verification/` ([guide](frameworks/verification/README.md))
+
+| Spec | What it is |
+|---|---|
+| `UNIVERSAL-VM-SPEC-v0.6.md` | The UVM spec: invariants, tool totality, second oracle, threat model. |
+| `UVM-v0.4.py` | Reference implementation and self-test. |
+| `UVM-MUTATION-CHECK.py` | 23 injected bugs; checks that the self-test can fail. |
+
 ### 4.8 Prompts — `frameworks/prompts/` ([guide](frameworks/prompts/README.md))
 
 | Spec | What it is |
@@ -162,4 +185,4 @@ The specs are the **source of truth for why the code checks what it checks**. Ea
 
 ## 5. Current health
 
-As of **2026-12-13**: package imports cleanly; **2118 tests pass, 3 skipped, 0 failed** (1968 real, 153 mocked; 336 red-team, 861 invariant, 9 oracle); coverage ≈ 95% (gate 85%); bandit `B101` baseline 0. Not yet verified: CI on GitHub, a real `mutmut` kill rate. The tests exercise the real package (the earlier mock-only suites were rewritten). See [`TASKS.md`](TASKS.md).
+As of **2026-12-13**: package imports cleanly; **2336 tests pass, 3 skipped, 0 failed** (2197 real, 153 mocked; 361 red-team, 869 invariant, 22 oracle); coverage ≈ 95% (gate 85%); bandit `B101` baseline 0. Not yet verified: CI on GitHub, a real `mutmut` kill rate. The tests exercise the real package (the earlier mock-only suites were rewritten). See [`TASKS.md`](TASKS.md).

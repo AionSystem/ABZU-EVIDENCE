@@ -207,6 +207,12 @@ S1–S4 ✔ (SG optional; revision log arithmetic reconciles), S7 ✔ (§7, §22
 ### KEYSTONE DESCENT v1.6 — `review/KEYSTONE-DESCENT-v1.6.pdf`
 S1–S3 ✔, S4 ~ (no changelog in the public edition), S7 ✔ (record template), S8 ✔. Declares its own failure modes; CC BY 4.0 (only licensed spec in the library).
 
+### AION_SANDBOX Parts 1-7 and tree — `sandbox/`
+S1 ✔, S2 ~ (cites SG, Protocol v3.3 and the Reader Pipeline spec; the last two **not supplied**), S3 ✔, S4 ✔ (§7.8 integrity record), S7 ✔ (profile/event/seal as text), S8 ✗ (**D79–D92**). Status UNAUDITED, design only. **Ported** into `src/aionsystem_test/sandbox/` (profiles, audit chain, lifecycle, concurrency, handshake; container and process backends). Open: Q41–Q43.
+
+### UNIVERSAL BYTECODE VM spec v0.6, code v0.4, mutation check — `verification/`
+S1 ✔, S2 ✔, S3 ✔, S4 ✔ (v0.6 is a design spec; code is v0.4), S7 ✔, S8 ~ (**D93–D95**). `UVM-v0.4.py selftest --no-c` printed ALL PASSED and `spec-sync --check` reported in sync when run here; the mutation check was not run. Its **method** is used by this repo (invariants, mutation check, tool totality, oracle). Open: Q44.
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -370,3 +376,7 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q38 | **Keystone Descent vs WHY PROTOCOL (D71):** keep both, merge into one descent method, or retire one? And **licence:** Keystone is CC BY 4.0 — is the library to carry a licence (per spec or repo-wide)? | review path, repo licence |
 | Q39 | **Nine review frameworks (D78, extends Q22).** Suggested core: **UAIRF** (what must hold + property records) for specs, **LEGAL's Claim-ID consolidation** for findings, **PLIMSOLL** as the gate, **Keystone/WHY** for root cause — the rest become lenses/archive. Confirm or choose. | review path |
 | Q40 | **Supply or retire:** ADVERSARIA (SG source), ANTI-FORGE, SAR, FORGE, and the "separate master file" behind Keystone Descent. | audit queue |
+| Q41 | **Parent-path deny (D82).** Is a deny on `.` legal alongside grants beneath it, and which wins? | sandbox profiles |
+| Q42 | **The design's seven Reader/training/AI profiles.** File them as data in this repo once the Reader exists, or keep them out? | sandbox |
+| Q43 | **Network exception (Part 5 E-4).** Is `network.mode: full` plus a recorded `policy.violation` the intended way to declare a network exception? The port assumes yes. | sandbox |
+| Q44 | **Oracle independence (UVM O2).** Should the repo's oracle be rewritten by a different author or a fresh session that has not seen the package? | verification |

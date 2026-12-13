@@ -11,7 +11,7 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 # frameworks/ — the AION framework library
 
 
-![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-8-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D78](https://img.shields.io/badge/DISCREPANCIES-D1–D78-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q40](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q40-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-10-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D95](https://img.shields.io/badge/DISCREPANCIES-D1–D95-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q44](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q44-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
 
 ---
 
@@ -41,7 +41,7 @@ The AION framework library: the specifications `aionsystem-test` is being built 
 
 | Who you are | Go here |
 |---|---|
-| Looking for domain guides | [![CODING GUIDE](https://img.shields.io/badge/CODING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](coding/README.md) [![SCORING GUIDE](https://img.shields.io/badge/SCORING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](scoring/README.md) [![MATH GUIDE](https://img.shields.io/badge/MATH-GUIDE-16213e?style=flat-square&labelColor=0d1117)](math/README.md) [![REVIEW GUIDE](https://img.shields.io/badge/REVIEW-GUIDE-16213e?style=flat-square&labelColor=0d1117)](review/README.md) [![DIAGNOSTICS GUIDE](https://img.shields.io/badge/DIAGNOSTICS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](diagnostics/README.md) [![FOUNDATIONS GUIDE](https://img.shields.io/badge/FOUNDATIONS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](foundations/README.md) [![GOVERNANCE GUIDE](https://img.shields.io/badge/GOVERNANCE-GUIDE-16213e?style=flat-square&labelColor=0d1117)](governance/README.md) [![PROMPTS GUIDE](https://img.shields.io/badge/PROMPTS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](prompts/README.md) |
+| Looking for domain guides | [![CODING GUIDE](https://img.shields.io/badge/CODING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](coding/README.md) [![SCORING GUIDE](https://img.shields.io/badge/SCORING-GUIDE-16213e?style=flat-square&labelColor=0d1117)](scoring/README.md) [![MATH GUIDE](https://img.shields.io/badge/MATH-GUIDE-16213e?style=flat-square&labelColor=0d1117)](math/README.md) [![REVIEW GUIDE](https://img.shields.io/badge/REVIEW-GUIDE-16213e?style=flat-square&labelColor=0d1117)](review/README.md) [![DIAGNOSTICS GUIDE](https://img.shields.io/badge/DIAGNOSTICS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](diagnostics/README.md) [![FOUNDATIONS GUIDE](https://img.shields.io/badge/FOUNDATIONS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](foundations/README.md) [![GOVERNANCE GUIDE](https://img.shields.io/badge/GOVERNANCE-GUIDE-16213e?style=flat-square&labelColor=0d1117)](governance/README.md) [![PROMPTS GUIDE](https://img.shields.io/badge/PROMPTS-GUIDE-16213e?style=flat-square&labelColor=0d1117)](prompts/README.md) [![SANDBOX GUIDE](https://img.shields.io/badge/SANDBOX-GUIDE-16213e?style=flat-square&labelColor=0d1117)](sandbox/README.md) [![VERIFICATION GUIDE](https://img.shields.io/badge/VERIFICATION-GUIDE-16213e?style=flat-square&labelColor=0d1117)](verification/README.md) |
 | Auditing or building | [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) |
 | Mapping the whole repo | [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../SUMMARIES.md) |
 | Back to the package | [![REPO README](https://img.shields.io/badge/REPO-README-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
@@ -101,12 +101,21 @@ frameworks/
 │   ├── README.md
 │   ├── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
 │   └── BUILD-PROTOCOL-v1.0.md ← session governance: purpose + τ per document, 3-round cap (supersedes PROTOCOL v3.3)
-└── prompts/                   ← prompt / prose-transformation frameworks
-    ├── README.md
-    ├── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
-    ├── BEDROCK-PROMPTING-PROTOCOL-v1.0.md  ← six LLM failure modes + 7-line directive block
-    ├── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
-    └── LUDIC-v5.1.md          ← divergent-idea pipeline (expand, prune, refract, tag, harvest)
+├── prompts/                   ← prompt / prose-transformation frameworks
+│   ├── README.md
+│   ├── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
+│   ├── BEDROCK-PROMPTING-PROTOCOL-v1.0.md  ← six LLM failure modes + 7-line directive block
+│   ├── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
+│   └── LUDIC-v5.1.md          ← divergent-idea pipeline (expand, prune, refract, tag, harvest)
+├── sandbox/                   ← AION_SANDBOX design (kernel-enforced sandbox, profiles, audit chain); ported to src/aionsystem_test/sandbox/
+│   ├── README.md              ← map, port decisions, discrepancies D79–D92
+│   ├── AION-SANDBOX-PART-1-STRUCTURAL-READ.md ... AION-SANDBOX-PART-7-HONEST-STATE.md   ← the seven design parts
+│   └── AION-SANDBOX-TREE.md   ← proposed repository tree
+└── verification/              ← the UVM verification methodology (invariants, mutation check, tool totality, second oracle)
+    ├── README.md              ← map, what the repo borrows, discrepancies D93–D95
+    ├── UNIVERSAL-VM-SPEC-v0.6.md   ← the spec
+    ├── UVM-v0.4.py            ← reference implementation + self-test
+    └── UVM-MUTATION-CHECK.py  ← 23 injected bugs
 ```
 
 More domain folders will be added as further frameworks are supplied (see *Not yet supplied* below).
@@ -141,6 +150,16 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **OCTOPUS** — Adversarial Boundary & Escape Protocol | v1.3 | 2026-08-28 | ACTIVE | Find the *seam* not the wall: five stages, six adversarial shapes, Seam Finding Record, coverage rule (UNDER-TESTED ≠ cleared), SEALED / PARTIALLY SEALED / NOT SEALED / COVERAGE INSUFFICIENT. | diagnostics | [`diagnostics/OCTOPUS-v1.3.md`](diagnostics/OCTOPUS-v1.3.md) |
 | **PLIMSOLL** (formerly PROPORTION) | v1.1.0 | — | self-disposition OPEN QUESTION, S1 | A conclusion may be neither stronger nor weaker than its evidence; rigor derived from consequence severity (bright-line S1–S4); builder / verifier / certifier separation with three-axis independence; R-codes R-01…R-09. | diagnostics | [`diagnostics/PLIMSOLL-v1.1.0.md`](diagnostics/PLIMSOLL-v1.1.0.md) |
 | **STRUCTURAL GRAMMAR (SG)** | v1.0 | 2026-10-10 | frozen baseline · UNAUDITED | The ground vocabulary the AION frameworks cite: tags `[D][R][S][?][M]` with rungs 5→0 and Source Deception Risk, 6 plan primitives + paired risks, 26 read markers, Collapse Test, Invariant-Testing, Justification Chain. **Declares the purpose metric Scoring Bedrock relies on as staged, not grammar (D67).** | foundations | [`foundations/STRUCTURAL-GRAMMAR-v1.0.md`](foundations/STRUCTURAL-GRAMMAR-v1.0.md) |
+| **AION_SANDBOX — Part 1** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Structural read (substrate, agency, plan primitives, 12 live risks). | sandbox | [`sandbox/AION-SANDBOX-PART-1-STRUCTURAL-READ.md`](sandbox/AION-SANDBOX-PART-1-STRUCTURAL-READ.md) |
+| **AION_SANDBOX — Part 2** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Architecture: four layers, backend trait, concurrency manager, audit engine, fail-closed. | sandbox | [`sandbox/AION-SANDBOX-PART-2-ARCHITECTURE.md`](sandbox/AION-SANDBOX-PART-2-ARCHITECTURE.md) |
+| **AION_SANDBOX — Part 3** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Policy schema: profiles, validation V-1..V-12, resolution, `extends`. | sandbox | [`sandbox/AION-SANDBOX-PART-3-POLICY-SCHEMA.md`](sandbox/AION-SANDBOX-PART-3-POLICY-SCHEMA.md) |
+| **AION_SANDBOX — Part 4** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Audit chain: events, canonical form, seals, verification, recovery. | sandbox | [`sandbox/AION-SANDBOX-PART-4-AUDIT-CHAIN.md`](sandbox/AION-SANDBOX-PART-4-AUDIT-CHAIN.md) |
+| **AION_SANDBOX — Part 5** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Lifecycle: state machine, application and rollback, orphans, crashes. | sandbox | [`sandbox/AION-SANDBOX-PART-5-LIFECYCLE.md`](sandbox/AION-SANDBOX-PART-5-LIFECYCLE.md) |
+| **AION_SANDBOX — Part 6** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Integration: adapters, pipes, version handshake, 16 failure modes. | sandbox | [`sandbox/AION-SANDBOX-PART-6-INTEGRATION.md`](sandbox/AION-SANDBOX-PART-6-INTEGRATION.md) |
+| **AION_SANDBOX — Part 7** | design 0.1.0 | 2026-10-05 | UNAUDITED · design, not built | Honest state: gap map, unknowns, falsification, first build. | sandbox | [`sandbox/AION-SANDBOX-PART-7-HONEST-STATE.md`](sandbox/AION-SANDBOX-PART-7-HONEST-STATE.md) |
+| **AION_SANDBOX — Tree** | design 0.1.0 | 2026-10-05 | design | Proposed repository tree for the sandbox. | sandbox | [`sandbox/AION-SANDBOX-TREE.md`](sandbox/AION-SANDBOX-TREE.md) |
+| **UNIVERSAL BYTECODE VM spec** | v0.6 (design) | — | v0.4 code passes its self-test | A 16-byte VM used to teach and test verification: invariants, exact analysis, mutation check, tool totality, second oracle, threat model. | verification | [`verification/UNIVERSAL-VM-SPEC-v0.6.md`](verification/UNIVERSAL-VM-SPEC-v0.6.md) |
+| **UVM reference code + mutation check** | v0.4 | — | self-test ALL PASSED (here, no C) | `UVM-v0.4.py` and `UVM-MUTATION-CHECK.py` (23 injected bugs). | verification | [`verification/UVM-v0.4.py`](verification/UVM-v0.4.py), [`verification/UVM-MUTATION-CHECK.py`](verification/UVM-MUTATION-CHECK.py) |
 | **LEGAL** — Legal Epistemic Adversarial Review | v3.1 | — | M-NASCENT | 15 legal-doctrine attack methods (cross-examination, Daubert, hearsay, chain of custody, spoliation, …), Claim-ID registration with max-severity consolidation, DEAD-claim lifecycle, verdict decision rule. | review | [`review/LEGAL-v3.1.md`](review/LEGAL-v3.1.md) |
 | **UAIRF** — Universal Adversarial Invariant Review Framework | v1.1 | 2026 | working baseline, not validated | Establish what must hold, where, when and why — then try to show where it does not; property records, test oracles, evidence and claim status, ~20 registers, result statuses, stopping rule, compact AI prompt. | review | [`review/UAIRF-v1.1.md`](review/UAIRF-v1.1.md) |
 | **KEYSTONE DESCENT** (PDF) | v1.6 | 2026-12-05 | working draft, unvalidated · CC BY 4.0 | Trace a claim's least-supported dependency downward to a terminal state T0–T5 (the Agrippan ends), with invariants I1–I7 including "nothing dropped". | review | [`review/KEYSTONE-DESCENT-v1.6.pdf`](review/KEYSTONE-DESCENT-v1.6.pdf) |

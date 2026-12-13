@@ -33,8 +33,10 @@ dev = [
     "bandit",
     "pip-audit",
     "coverage[toml]",
+    "pyyaml>=6",
 ]
 mutation = ["mutmut>=3"]
+sandbox = ["pyyaml>=6"]          # .yml sandbox profiles (JSON profiles need nothing)
 
 [project.scripts]
 aionsystem-test = "aionsystem_test.cli:main"
@@ -58,3 +60,6 @@ runner = "python -m pytest -x -q -p no:cacheprovider --ignore=tests/cleanliness 
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"aionsystem_test.sandbox" = ["data/profiles/*.yml"]
