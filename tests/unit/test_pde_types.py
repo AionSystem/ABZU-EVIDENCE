@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_pde_types.py
 """Unit tests for pde_types module."""
 import pytest
 import dataclasses

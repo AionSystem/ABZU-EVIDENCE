@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_fa_gate.py
 """Unit tests for fa_gate module."""
 import pytest
 

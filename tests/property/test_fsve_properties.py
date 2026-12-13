@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/property/test_fsve_properties.py
 """Property tests for FSVE score module."""
 from hypothesis import given, assume, settings, strategies as st
 import pytest

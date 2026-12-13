@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/contract/test_error_message_quality.py
 """Contract tests for error message quality - all exceptions must carry actionable messages."""
 import pytest
 

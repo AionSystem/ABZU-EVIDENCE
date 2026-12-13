@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/conftest.py
 import types
 
 import pytest

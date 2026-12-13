@@ -16,6 +16,8 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 ## src/aionsystem_test
 | File | Summary |
 |---|---|
+| `_validation.py` | `require(cond, msg)` → raises `ValueError` (replaces `assert`, which `python -O` strips). |
+| `_text.py` | `strip_code_fence()` — removes one outer markdown fence; shared by magnify and amplify. |
 | `__init__.py` | `__version__` (1.3.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
 | `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
@@ -23,7 +25,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `amplify.py` | `amplify()`: LLM generates tests, `_clean_code`, temp venv, pytest with JSON report, fix loop until pass threshold; runs CAL+FA gates, FORGE merge, FSVE ScoreTensor, writes manifest. Returns `AmplifyResult`. |
 | `stages.py` | `TESTING_STAGES` (FlagShip, Integrity, Security, Survivability, Cleanliness) as `StageSpec`; `coverage_by_stage()` → `CoverageReport`; `get_all_stage_tools()`. Schema v1.1. |
 | `scanner.py` | `scan_test_dir()`: rglob + AST parse of test files, collects imports, counts parse errors → `ScanResult` with coverage report. |
-| `pypi_checker.py` | `get_freshness()` / `is_recent()`: PyPI JSON API, thread-locked TTL cache, temporal decay score, typed `FreshnessResult` (never raises; `fragile` on network failure). |
+| `pypi_checker.py` | `get_freshness()` / `is_recent()`: PyPI JSON API, per-package locks + bounded TTL cache (failures never cached), temporal decay score, typed `FreshnessResult` with a specific failure reason (never raises; `fragile` on failure). |
 | `llm.py` | `call_llm()`: OpenAI-compatible POST; every failure path returns `LLMResult(success=False, error=…)`. |
 | `cal_gate.py` | `run_cal_gate()`: AST checks (loop invariants, assertion contracts, global state, error detection, complexity annotations, machine's-eye) → `FindingsRegister` of `PDEFinding`, capped/deduped. |
 | `fa_gate.py` | `run_fa_gate()`: checks public functions for speech-act (FTT-11), computability (FTT-13), abstraction-bargain (FTT-14) praxis metadata; computes FQI. |

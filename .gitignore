@@ -106,5 +106,8 @@ target/
 .Trashes
 ehthumbs.db
 Thumbs.db
-```.coverage
+
+.coverage
 .benchmarks/
+.mutmut-cache/
+mutants/

@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/property/test_cal_properties.py
 """Property tests for CAL gate module."""
 from hypothesis import given, assume, settings, strategies as st
 import pytest

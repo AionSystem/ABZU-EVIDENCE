@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_scanner.py
 import pytest
 from dataclasses import FrozenInstanceError
 from pathlib import Path

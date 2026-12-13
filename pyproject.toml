@@ -20,8 +20,21 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=7.0",
-    "pytest-json-report>=1.5.0",
+    "pytest-asyncio",
+    "pytest-timeout",
+    "pytest-benchmark",
+    "pytest-cov",
+    "hypothesis",
+    "responses",
+    "freezegun",
+    "syrupy",
+    "deal",
+    "atheris",
+    "bandit",
+    "pip-audit",
+    "coverage[toml]",
 ]
+mutation = ["mutmut>=3"]
 
 [project.scripts]
 aionsystem-test = "aionsystem_test.cli:main"
@@ -37,3 +50,11 @@ source = ["aionsystem_test"]
 [tool.coverage.report]
 fail_under = 85
 omit = ["*/tests/*", "*/conftest.py"]
+
+[tool.mutmut]
+paths_to_mutate = "src/aionsystem_test/"
+tests_dir = "tests/"
+runner = "python -m pytest -x -q -p no:cacheprovider --ignore=tests/cleanliness --ignore=tests/performance"
+
+[tool.setuptools.packages.find]
+where = ["src"]

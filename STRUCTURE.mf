@@ -5,7 +5,7 @@
 
 project: aionsystem-test
 package: aionsystem_test        # src layout: src/aionsystem_test
-declared_version: 1.3.0         # pyproject.toml + __init__.py   (CHANGELOG documents 1.4.0 — mismatch, see TASKS)
+declared_version: 1.4.0
 python: ">=3.10"
 entrypoint: aionsystem-test -> aionsystem_test.cli:main
 license: MIT
@@ -17,13 +17,17 @@ tree:
   CHANGELOG.md                  # release history (v1.4.0 / v1.3.0 / v1.2.0) + repo work log
   pyproject.toml                # build + metadata + console script
   pytest.ini                    # markers, asyncio auto, timeout 30, --strict-markers (coverage config lives in pyproject.toml)
+  tox.ini                       # py310-312, extras=dev
+  .github/workflows/ci.yml      # pytest on py3.10-3.13
   requirements.txt              # test/dev tool stack (pytest, hypothesis, mutmut, atheris, bandit...)
   STRUCTURE.mf                  # this file
   SUMMARIES.md                  # per-file summaries
   TASKS.md                      # living task list / roadmap
 
   src/aionsystem_test/          # the package (13 modules)
-    __init__.py                 # version + framework version constants
+    __init__.py                 # version + framework version constants; NullHandler on package logger
+    _validation.py              # require() -> ValueError (no asserts in the package)
+    _text.py                    # strip_code_fence()
     cli.py                      # argparse CLI: magnify / amplify subcommands
     config.py                   # frozen Config dataclass, env-var driven
     magnify.py                  # scan tests -> ask LLM for missing tools -> PyPI freshness -> install
@@ -44,7 +48,7 @@ tree:
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
     regression/__snapshots__/   # syrupy snapshots
-    unit/                       # one file per module (12, incl. test_cli)
+    unit/                       # per-module tests + cli, policy, pypi robustness, text helpers (15 files)
     integration/                # gate pipeline, amplify, magnify, manifest pipeline (4)
     contract/                   # config literals, fixtures, error msgs, schema versions, seal tamper (5)
     property/                   # hypothesis property tests (6)
@@ -66,8 +70,4 @@ import_graph:                   # intra-package, from source
   cal_gate: [config, pde_types]
   fa_gate: [config, pde_types]
 
-known_issues:                   # details + fixes tracked in TASKS.md
-  - 0 failures: 612 pass / 1 skip / 2 xfail (Part F complete; was 326 pass / 110 fail at start) — see TASKS.md Parts A-E
-  - version drift: code/pyproject 1.3.0 vs CHANGELOG 1.4.0
-  - no direct tests for cli.py, magnify.py, amplify.py
-  - config files in tests/ carry stray "# FILE: /workspace/..." header comments
+known_issues: []                # none open; see TASKS.md NEXT for planned work

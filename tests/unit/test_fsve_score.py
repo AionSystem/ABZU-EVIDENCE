@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_fsve_score.py
 import pytest
 from dataclasses import FrozenInstanceError
 from pathlib import Path

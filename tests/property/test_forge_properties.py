@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/property/test_forge_properties.py
 """Property tests for Forge audit module."""
 from hypothesis import given, assume, settings, strategies as st
 import pytest

@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_config.py
 """Unit tests for config.Config module."""
 import os
 import dataclasses

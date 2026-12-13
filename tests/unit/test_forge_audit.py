@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_forge_audit.py
 """Unit tests for forge_audit module."""
 import pytest
 import dataclasses

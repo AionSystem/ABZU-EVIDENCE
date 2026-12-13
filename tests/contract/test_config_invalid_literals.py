@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/contract/test_config_invalid_literals.py
 """Contract tests for Config invalid literal values."""
 import pytest
 

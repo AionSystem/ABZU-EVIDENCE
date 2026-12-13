@@ -1,4 +1,3 @@
-# FILE: /workspace/tests/unit/test_stages.py
 import pytest
 from hypothesis import given, strategies as st
 

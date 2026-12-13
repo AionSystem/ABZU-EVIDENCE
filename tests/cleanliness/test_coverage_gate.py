@@ -20,7 +20,7 @@ PKG = "aionsystem_test"
 MODULE_FLOORS = {
     "pde_types": 0.90, "fsve_score": 0.90, "cal_gate": 0.80, "fa_gate": 0.90, "forge_audit": 0.85,
     "manifest": 0.90, "pypi_checker": 0.90, "stages": 0.90, "scanner": 0.85, "config": 0.85,
-    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90,
+    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90, "_text": 0.90, "_validation": 0.90,
 }
 
 
