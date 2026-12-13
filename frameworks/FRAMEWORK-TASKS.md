@@ -195,6 +195,18 @@ S1 ✔, S2 ✔, S3 ✔, S4 ✔, S7 ~, S8 ~ (D56, D64). Best standalone of the di
 ### PLIMSOLL v1.1.0 — `diagnostics/PLIMSOLL-v1.1.0.md`
 S1–S4 ✔, S7 ✔ (verifier and certification report schemas), S8 ~ (D56–D59, D66). Declares itself OPEN QUESTION rung 1 / S1 — cannot self-certify.
 
+### STRUCTURAL GRAMMAR v1.0 — `foundations/STRUCTURAL-GRAMMAR-v1.0.md`
+S1–S3 ✔ (self-contained; ADVERSARIA, its earlier source framework, is unsupplied), S4 ✔ (revision record, honest limits L-1…L-9), S7 ~, S8 ✗ **as a foundation** (D67–D70). Read in full except E6/E8 evidence sections (see its README). Fresh-context audit not yet met by its own definition.
+
+### LEGAL v3.1 — `review/LEGAL-v3.1.md`
+S1 ✗ (FSVE principles, PROTOCOL v3.3, pipeline: FORGE/SAR/ANTI-FORGE), S2 ~, S3 ✗, S4 ✔, S7 ✔ (LVF), S8 ✗ (D74–D77).
+
+### UAIRF v1.1 — `review/UAIRF-v1.1.md`
+S1–S4 ✔ (SG optional; revision log arithmetic reconciles), S7 ✔ (§7, §22 templates), S8 ~ (D72, D73). **Read only in part** (§0, §24–§26, activation prompt); §1–§23 by heading.
+
+### KEYSTONE DESCENT v1.6 — `review/KEYSTONE-DESCENT-v1.6.pdf`
+S1–S3 ✔, S4 ~ (no changelog in the public edition), S7 ✔ (record template), S8 ✔. Declares its own failure modes; CC BY 4.0 (only licensed spec in the library).
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -276,7 +288,8 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | **ASRF** — Anomaly Stratification & Response Framework | v0.5 (reviewed as v0.4 in PKPF §6.5) | PKPF | Companion of PKPF; supplies 8 domains D1–D8, strain types, severity S1–S4. **Needed to make PKPF standalone or to audit §4.10.** |
 | **TEF Research Ledger** | CES-01…21, 2026-09-18 | TEF | Grounding source list for TEF v0.3 (**D23**). |
 | **4LRR (Risk in the Risk in the Risk)**, **LUDIC**, **Ember reservoir**, **PROPORTION**, **OCTOPUS**, **AA** | ?, ?, ?, v1.2.2, v1.3, v0.1 | PKPF, ASRF | Named by PKPF (**D29**); owner to say which are separate frameworks and which are sections of others. |
-| **STRUCTURAL GRAMMAR (SG)** — second reference | v0.3.1 (BP/RT/CRP) vs revised_v2 (SB) | BP, RT, CRP, SB | Version drift **D36**; owner to say which is current. |
+| **STRUCTURAL GRAMMAR (SG)** | v1.0 | BP, RT, CRP, SB, RESEARCH, LUDIC, UAIRF | **Supplied (batch 8)** — `foundations/STRUCTURAL-GRAMMAR-v1.0.md`. Others cite v0.3.1 / revised_v2 (**D36, D68**); purpose metric is staged (**D67**). |
+| **ADVERSARIA** | ? | SG (epistemic mechanisms) | The author's earlier adversarial role framework (50 role cards); source of Gap Map, Evidence Rungs, SDR, Retraction, Density Standard. Not supplied. |
 | **RESEARCH** | v3.1 | RT §0/§P.4, CRP §P.4, LUDIC | **Supplied (batch 6)** — `review/RESEARCH-v3.1.md`. |
 | **AA, ITF, EPE, ITS, EAE, SAR, ANTI-FORGE, PROPORTION, LEGAL, MCP/CCF modules** | v0.1, v0.1, v0.4, v0.2, v0.5, v0.2, v1.3, v1.2.2, v3.1, — | WHY, ASRF, PCE, MPTE, OCTOPUS | Instruments named by the diagnostics set (**D49, D54, D57, D60, D64**); **OCTOPUS** is now supplied (`diagnostics/`). Owner to say which exist as separate frameworks and which are sections of others. |
 | **CORE v3.3** | v3.3 | WHY PROTOCOL | Same framework as **PROTOCOL v3.3** (retired by BP v1.0)? Dates conflict (**D49**). |
@@ -352,3 +365,8 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q33 | **Independence standard for the plugin's verifier/council** (D58): fresh context (BP), new session/operator (PDE), or PLIMSOLL's three-axis (different model family *and* organization, builder-independent selection, frame probe)? | plugin design, D2 |
 | Q34 | **Supply or retire:** SAR, ITF, AA, EAE, EPE, ITS, ANTI-FORGE, LEGAL v3.1, PROPORTION v1.2.2 (D57), MCP/CCF. Also: is PCE v0.1 to get its red team (v0.2) before use? | audit queue |
 | Q35 | **Use MPTE/PCE ideas in the package?** (a) MPTE-style collision/fracture detection over the package's own check-id tables (cures D6-type faults); (b) PCE's fight-or-flight node taxonomy (hallucinate / collapse / default / refuse) as LLM failure codes. | roadmap |
+| Q36 | **Purpose metric (D67).** SG v1.0 declares CS-86…110 staged and "not part of the grammar", while SB v0.6 (and BP, RESEARCH, LUDIC through it) builds on CS-88…101. Promote those findings into an SG v1.1 (needs a decision per item, and the density minimum), or inline the purpose tuple inside SB v0.7 and drop the "no new grammar" claim? | SB v0.7, SG v1.1 |
+| Q37 | **Which SG is current?** Confirm v1.0 (2026-10-10) supersedes the "v0.3.1 / revised_v2" the other specs cite, and that BP, RT, CRP, LUDIC, RESEARCH, SB should be re-pointed (D36, D68, D69). | re-pointing pass |
+| Q38 | **Keystone Descent vs WHY PROTOCOL (D71):** keep both, merge into one descent method, or retire one? And **licence:** Keystone is CC BY 4.0 — is the library to carry a licence (per spec or repo-wide)? | review path, repo licence |
+| Q39 | **Nine review frameworks (D78, extends Q22).** Suggested core: **UAIRF** (what must hold + property records) for specs, **LEGAL's Claim-ID consolidation** for findings, **PLIMSOLL** as the gate, **Keystone/WHY** for root cause — the rest become lenses/archive. Confirm or choose. | review path |
+| Q40 | **Supply or retire:** ADVERSARIA (SG source), ANTI-FORGE, SAR, FORGE, and the "separate master file" behind Keystone Descent. | audit queue |

@@ -240,6 +240,23 @@ ANCHORS = [
     ("PLIMSOLL-v1.1.0.md", 397, "## 5. The Verifier"),
     ("PLIMSOLL-v1.1.0.md", 651, "## 8. Self-Application"),
     ("PLIMSOLL-v1.1.0.md", 847, "## 12. Glossary"),
+    # batch 8
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 165, "## PREAMBLE"),
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 652, "## IV. PLAN PRIMITIVES"),
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 1343, "## XXV. THE READ RULES"),
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 2425, "## XXII. EPISTEMIC LAYER"),
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 3350, "## XXX. THE HONEST STATE"),
+    ("STRUCTURAL-GRAMMAR-v1.0.md", 3819, "## XXXIII. THE PURPOSE METRIC"),
+    ("UAIRF-v1.1.md", 47, "## §0 — Purpose"),
+    ("UAIRF-v1.1.md", 776, "## §7 — Operational Property Record"),
+    ("UAIRF-v1.1.md", 1950, "## §16 — Result Status"),
+    ("UAIRF-v1.1.md", 2487, "## §24 — Relationship to Structural Grammar"),
+    ("UAIRF-v1.1.md", 2600, "## §26 — Stopping and Version Control"),
+    ("LEGAL-v3.1.md", 98, "## §2: The Fifteen"),
+    ("LEGAL-v3.1.md", 608, "## §3: The LEGAL"),
+    ("LEGAL-v3.1.md", 670, "## §4: The LEGAL Verdict"),
+    ("LEGAL-v3.1.md", 737, "## §5: On S4"),
+    ("LEGAL-v3.1.md", 833, "## §9: Validation"),
 ]
 
 
@@ -262,7 +279,8 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
                 "ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md": "Advocatus Diaboli Protocol",
                 "LUDIC-v5.1.md": "LUDIC v5.1", "RESEARCH-v3.1.md": "RESEARCH v3.1", "WHY-PROTOCOL-v0.4.md": "WHY PROTOCOL v0.4",
                 "PDE-v0.6.md": "PELLUCID DIAGNOSTIC ENGINE v0.6", "MPTE-v1.2.md": "(MPTE) v1.2", "PCE-v0.1.md": "PCE v0.1",
-                "OCTOPUS-v1.3.md": "OCTOPUS v1.3", "PLIMSOLL-v1.1.0.md": "PLIMSOLL v1.1.0"}
+                "OCTOPUS-v1.3.md": "OCTOPUS v1.3", "PLIMSOLL-v1.1.0.md": "PLIMSOLL v1.1.0",
+                "STRUCTURAL-GRAMMAR-v1.0.md": "THE STRUCTURAL GRAMMAR", "UAIRF-v1.1.md": "UNIVERSAL ADVERSARIAL INVARIANT REVIEW FRAMEWORK", "LEGAL-v3.1.md": "LEGAL v3.1"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
@@ -299,7 +317,14 @@ def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
     rows = []
     for d in domain_dirs():
         rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 66
+    assert len(rows) == len(set(rows)) and len(rows) >= 78
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"
+
+
+def test_pdf_specs_are_present_and_indexed():
+    pdf = FW / "review" / "KEYSTONE-DESCENT-v1.6.pdf"
+    assert pdf.read_bytes()[:5] == b"%PDF-", "Keystone Descent must be stored verbatim as a PDF"
+    assert pdf.name in (FW / "review" / "README.md").read_text()
+    assert pdf.name in (FW / "README.md").read_text()

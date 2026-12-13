@@ -10,8 +10,11 @@ Frameworks for reviewing **documents** (specifications, regulations, contracts, 
 | [`ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`](ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) | ADVOCATUS DIABOLI PROTOCOL (ADP) | v0.9 (2026-08-31) | 2026-08-31 | red-team method; self-tested plus one independent run | 502 |
 | [`RESEARCH-v3.1.md`](RESEARCH-v3.1.md) | RESEARCH — THE EMPIRICAL GROUNDING ENGINE | v3.1 | (undated) | ACTIVE · UNAUDITED | 614 |
 | [`WHY-PROTOCOL-v0.4.md`](WHY-PROTOCOL-v0.4.md) | WHY PROTOCOL — recursive descent interrogative | v0.4 | 2026-09-11 | UNAUDITED | 660 |
+| [`LEGAL-v3.1.md`](LEGAL-v3.1.md) | LEGAL — Legal Epistemic Adversarial Review (15 attack methods) | v3.1 | — | M-NASCENT | 948 |
+| [`UAIRF-v1.1.md`](UAIRF-v1.1.md) | UNIVERSAL ADVERSARIAL INVARIANT REVIEW FRAMEWORK | v1.1 | 2026 | working baseline, not validated | 2,821 |
+| [`KEYSTONE-DESCENT-v1.6.pdf`](KEYSTONE-DESCENT-v1.6.pdf) | KEYSTONE DESCENT (public edition, PDF) | v1.6 | 2026-12-05 | working draft, unvalidated, CC BY 4.0 | 12 pp |
 
-> **Reading depth.** All six files were read **in full**, line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
+> **Reading depth.** Files in sections 1–7 were read **in full** (batch 8's UAIRF only in part — see §9), line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
 
 **How the two fit together.** TEF answers *"where does each claim in this document come from?"* (source-tagging, per claim). PKPF answers *"which review lenses have we run, which haven't we, and what did they find?"* (coverage tracking, per document class). TEF is a lens; PKPF is the bookkeeping that decides which lenses to run next. They do not reference each other.
 
@@ -230,3 +233,86 @@ Per the owner's direction **no code changes follow from this**; the specs are st
 | D52 | **PDE version drift.** RMF v0.6 depends on **PDE v0.5**; WHY PROTOCOL (and ASRF per PKPF) cite **PDE v0.6**; the package's `pde_types.py` was written from descriptions of an unsupplied PDE. | RMF 11; WHY 8, 429; PKPF 1309 |
 
 **D32 root cause.** The author-reachable τ doctrine that contradicts BP originates in **RESEARCH v3.1** (§P.2 "reachable within a single cycle"; §0 "reachable by the protocol's author"; §13 "τ — reachable by protocol author"), which the Red-Team Protocol, CRP and LUDIC then inherit as a "fix" (RT §0, CRP §0.3, LUDIC §P.2). BP §B.1 asks the opposite.
+
+---
+
+## 9. Batch 8 additions — LEGAL, UAIRF, Keystone Descent
+
+| File | Framework | Version | Date | Status (own header) | Size |
+|---|---|---|---|---|---|
+| [`LEGAL-v3.1.md`](LEGAL-v3.1.md) | LEGAL — Legal Epistemic Adversarial Review | v3.1 (supersedes v3.0) | — | M-NASCENT · PROVISIONAL | 948 lines |
+| [`UAIRF-v1.1.md`](UAIRF-v1.1.md) | UNIVERSAL ADVERSARIAL INVARIANT REVIEW FRAMEWORK | v1.1 (supersedes v0.1–v1.0) | 2026 | "working baseline ready for external use, not independently validated" | 2,821 lines |
+| [`KEYSTONE-DESCENT-v1.6.pdf`](KEYSTONE-DESCENT-v1.6.pdf) | KEYSTONE DESCENT (public edition) | v1.6 | 2026-12-05 | "Working draft. Unvalidated", CC BY 4.0, Zenodo DOI | 12 pages (PDF) |
+
+> **Reading depth.** **LEGAL** and **Keystone Descent** were read **in full** (Keystone as a 12-page PDF rendered to images, so no line numbers — page numbers are used). **UAIRF** was read **partially**: the header, development basis and §0 (lines 1–140), and §24–§26, the revision log and the compact activation prompt (lines 2,487–2,821). Its §1–§23 (about 2,350 lines: the property types, review contract, evidence rules, the §7 record, the §12 registers, §16 result statuses, §23 calibration tests) were read **by heading only**; the file says what they contain and I did not audit them.
+
+### 9a. LEGAL v3.1 — `LEGAL-v3.1.md`
+
+**Identity.** Architect Sheldon K. Salmon; supersedes v3.0; "Workshop 7 (Gauntlet), Sequential Slot 2" (after SAR, before ANTI-FORGE). This is the **LEGAL v3.1 whose 15-method register OCTOPUS v1.3 §9.2 ran against itself**.
+
+**What it is.** A document red-team that treats the document as **a witness under oath**. **Fifteen attack methods**, each a legal doctrine with a target, a test, an output and a severity map: Cross-Examination (CX), Daubert (DAU), Impeachment by prior inconsistent statement (IMP), Hearsay (HR), Burden of Proof (BOP), Materiality (MAT), Bias (BIAS), Integration/operative-text supremacy (PAR), Rule of Completeness (ROC), Spoliation/adverse inference (SPOL), Causal inference (RIA), Void for vagueness (VAG), Chain of custody (COC), Constructive notice (CN), Unclean hands (UH). Mechanics: **Phase 0 Claim Registration** (every material claim gets a Claim ID; findings are filed against Claim IDs and **consolidated to the maximum severity, never summed** — Principle 6), a **Claim Lifecycle** (a claim ruled WITHDRAWN/EXCLUDED/INADMISSIBLE/NOT MET/ADVERSE/UNSUPPORTED/UNTRACEABLE/CONSTRUCTIVELY NOTICED/UNCLEAN HANDS is DEAD and is not re-attacked), a 15-step sequence in 4 phases, a **Verdict Format (LVF)** and **Verdict Decision Rule** (ADMISSIBLE / CONDITIONALLY ADMISSIBLE / INADMISSIBLE with stipulated thresholds), and a **reflexive-application** principle (LEGAL may not assert a Self-EV score it has not itself passed Daubert on). Self-application result: **CONDITIONALLY ADMISSIBLE**, Self-EV UNTESTED.
+
+| Part | Line |
+|---|---|
+| §0 what it is · §1 principles 1–8 · §1.1 two-axis tags `[Type:Status]` | 17 · 39 · 69 |
+| **§2 the fifteen methods** | 98 |
+| **§3 attack sequence, Claim Registration, Claim Lifecycle** | 608 |
+| **§4 verdict format and decision rule** · §5 why only three methods reach S4 | 670 · 737 |
+| §6 Workshop 7 integration · §7 relationship to other frameworks · §8 self-assessment and Bias Register · §9 validation plan · §10 handoff | 747 · 763 · 779 · 833 · 848 |
+| §11–§13 changelogs v1.0→v3.1 | 897 · 918 · 933 |
+
+**Relevance.** The **Claim-ID consolidation** (one claim, many methods, report the *maximum* severity) is the same de-duplication the package's `forge_audit.merge_gate_registers` performs on CAL/FA findings — LEGAL names the principle and its reason (stacking inflates severity). The **DEAD-claim rule** (don't re-attack what is already refuted) and the **Verdict Decision Rule** shape (`n` S3 findings or any S4 → INADMISSIBLE) mirror the package's block-on-critical policy. **Chain of custody** (can a reported number be traced back to source data?) is exactly the question the placeholder `fsve_score` fails.
+
+**Standalone status:** ✗ S1 (inherits "all FSVE Foundational Principles" — FSVE is shelved; pipeline position depends on FORGE, SAR, ANTI-FORGE, PROTOCOL v3.3), ~ S2 (methods fully defined inside), ✗ S3, ✔ S4, ✔ S7 (LVF template), ✗ S8 (D74–D77).
+
+### 9b. UAIRF v1.1 — `UAIRF-v1.1.md`
+
+**Identity.** Author Sheldon K. Salmon, "prepared with AI assistance"; supersedes v0.1–v1.0 (retired; "do not combine their operational instructions"). **"SG is not required to run this framework" (§24.2)** — it is standalone by declaration; it was developed *with reference to* the SG. Applied (versions v0.3–v0.9) to **WHY PROTOCOL v0.4 and Bedrock Red-Team Protocol v3.1** (both in this library), MASS Regulatory Bridge, an introductory topology text, NICE NG28, the UCC PEB report, a comparative-contracts text and two Supreme Court stay orders — all by the same AI collaborator, so it states that this is development evidence, not independent validation (§25.3).
+
+**What it is.** A **reusable architecture for adversarially reviewing a document or system against what *must hold***: establish what is required, where/when, and why — *then* try to show where it does not hold. It keeps seven questions apart (what is required / claimed / implemented / observed / follows / unknown), classifies each discovered property (invariant, transition, consistency, progress, goal, **framing principle, quantitative-model claim, procedural safeguard, proof-supported claim, posed exercise, interpretation-layer property**), records each in an **Operational Property Record (§7)**, evaluates with declared **test oracles (§8)**, tracks **evidence, provenance and claim status (§9)**, challenges by **adversarial methods (§11)**, keeps ~20 **registers** (§12: defect effect, claim origin, gap status, term-conflict, research agenda, cross-reference-as-recommendation, repeated structure, internal authority hierarchy …), reports **result statuses (§16)**, aggregates (§17), separates **findings from root causes (§18)**, and ends with a **stopping rule (§26.1)**, a **revision log** and a **compact AI activation prompt**. It states it is *not* validated, *not* independently audited and *not* complete — "the addition rate has not visibly turned downward".
+
+| Part | Line |
+|---|---|
+| Header · development basis · evidence carried forward | 1 · 14 · 28 |
+| §0 purpose, what "universal"/"adversarial" do **not** mean, what is *not* an invariant | 47 |
+| §1 meaning of invariant and related properties · §2 review contract · §3 permissions/untrusted material · §4 readability/access | 135 · 393 · 514 · 551 |
+| §5 discovery · §6 candidate qualification · **§7 operational property record** · §8 evaluation rules/oracles · §9 evidence and claim status · §10 baseline/transformation · **§11 adversarial methods** | 605 · 719 · 776 · 1046 · 1142 · 1286 · 1330 |
+| §12 schema and classification registers · §13 reporting/calculation integrity · §14 vacuity · §15 test/counterexample record · **§16 result status** · §17 aggregation · §18 findings vs root causes · §19 requirement quality · §20 repair/retest/retraction · §21 reviewer commitments · §22 report format · §23 calibration tests | 1386 · 1785 · 1837 · 1861 · 1950 · 2098 · 2190 · 2204 · 2244 · 2295 · 2336 · 2405 |
+| §24 relationship to SG, self-application record · §25 evidence and limits · **§26 stopping, revision log, lineage** · compact prompt · governing summary | 2487 · 2534 · 2600 · 2811 · 2815 |
+
+**Relevance — very high for the package.** It is the closest thing in the library to a **specification of what a test should do**: "what must hold, where and when, and why — then try to show where it does not". The **Operational Property Record**, the **result statuses** (rescoped / supported violation / undetermined), the rule that a successful test is "evidence about the cases tested", and **§26.6** ("'no silent drops' is not supported unless a lineage method is declared — hashes, diff, itemised list") are directly applicable to the package's own manifest and to this repository's migration-table audits. The **compact AI activation prompt** (line 2,811) is a ready, though very long, LLM-plugin review prompt.
+
+**Standalone status:** ✔ S1 (SG optional), ✔ S2, ✔ S3, ✔ S4 (revision log, deferred list — its arithmetic checks out: 20 resolved = 5 folded + 7 absorbed + 8 declined), ✔ S7 (record templates §7, §22), ~ S8 (D73).
+
+### 9c. KEYSTONE DESCENT v1.6 — `KEYSTONE-DESCENT-v1.6.pdf`
+
+**Identity.** Public edition, v1.6, 2026-12-05, Sheldon K. Salmon, **CC BY 4.0**, Zenodo DOI (earlier v0.8: 10.5281/zenodo.24783413). "This file is the method only. It is derived from a separate master file that holds the author's working notes" (not supplied). Status box: *Working draft. Unvalidated: its test runs were done by AI models … not reviewed by a person independent of the author. Treat its output as questions to check, not findings.*
+
+**What it is.** "Somewhere in [an answer] is one stone that, if pulled, brings the whole thing down." Take any claim **A0**, find the **keystone K** (the assumption it cannot survive losing that is *least supported by the material*, via a **removal test**), then restate K as a claim and repeat, until a **terminal state**: **T0** no keystone · **T1** checkable (a named check settles it) · **T2** unknown (declared or undeclared) · **T3** accepted ground · **T4** circular · **T5** depth cap (default 5). T3/T4/T5 are the three ends of the **Agrippan trilemma**. 11-step procedure (state A0 as one claim, list candidates, removal test, select K with a tie rule, **sense check** for term ambiguity, terminal check, descend, depth cap, **synthesis check** forward from the floor, **invariant check**, record); a **record template**; verdict vocabulary (*stands / stands conditionally on [K] and [n] parked passes / does not stand / not independently supported / untested*); **seven invariants I1–I7** (same question every level, strictly downward, negatable, one terminal state, weakest-link ceiling, blast radius grows downward, **nothing dropped** — counts must reconcile); two properties not yet established (scale, reproducibility); and a long, honest **known-failure-modes** list. Worked example is hypothetical and its count arithmetic reconciles (3 keystones + 2 parked + 1 discarded = 6 surfaced).
+
+| Part | Page |
+|---|---|
+| Cover · document information, status · contents | 1 · 2 |
+| §1 the picture · §2 purpose · §3 definitions | 3 |
+| §4 the core questions · §5 procedure (steps 1–11, fan-out mode) | 4–6 |
+| §6 terminal states T0–T5 · §7 record template | 6–7 |
+| §8 invariants I1–I7 | 8–9 |
+| §9 known failure modes (manufactured keystone, restatement drift, selection bias, runner-dependent boundaries, run on itself only by AI runners …) | 9–11 |
+| §10 illustrative example · §11 related methods | 11–12 |
+
+**Relevance.** A compact, auditable **root-cause/assumption-tracing protocol** with a built-in **"nothing dropped" invariant (I7)** and explicit *terminal states* — the same job as WHY PROTOCOL's floors (D71) and the same Agrippa terminal modes as SG's Justification Chain. Its **record template is machine-friendly** (fixed field names) and its verdict vocabulary ("stands conditionally on …", "untested") is the model for how the package should phrase a result that rests on open assumptions.
+
+**Standalone status:** ✔ S1, ✔ S2, ✔ S3, ~ S4 (version and date stated; no changelog in the public edition), ✔ S7 (record template), ✔ S8 (no internal inconsistency found; failure modes are disclosed rather than hidden). Licence note: the only supplied spec that declares a licence (CC BY 4.0).
+
+## 10. Discrepancies and gaps found while reading batch 8
+
+| # | Finding | Where |
+|---|---|---|
+| D71 | **Two descent protocols, two stopping vocabularies, no mapping.** WHY PROTOCOL: five floors (Axiomatic, Historical, Mandate, Cognitive, Incentive) + `NO_FLOOR` at 3+ levels, typical depth ≤ 7, pick by floor type, one-more-why guard. Keystone Descent: terminal states T0–T5 (checkable, unknown, accepted ground, circular, cap), depth cap 5, pick the *least-supported* assumption by the removal test, sense-check, synthesis-check. Both are "recursive descent to a stopping point"; KD's T3/T4/T5 map to the Agrippa modes the SG formalises, WHY's floors do not. | WHY 324–407 vs Keystone pp. 4–7 |
+| D72 | **Lifecycle doctrines now number four.** BP: 3-round cap, new question for more. SG: "declared finite project", freeze, errata only. UAIRF: v0.1→v1.1 with its own stopping rule and author-directed overrides, "addition rate has not visibly turned downward". LEGAL/PDE/MPTE/PKPF: open-ended versions with "UNAUDITED" notices. A repository policy for when a framework is "done" is needed (Q26). | BP 123; SG 3425; UAIRF 2570, 2612 |
+| D73 | **UAIRF's own SG dependency is to a different SG than its siblings'.** UAIRF cites **SG v1.0** and says SG is optional; BP, RT, CRP, LUDIC, RESEARCH cite SG v0.3.1 and treat it as a standing framework. (Sharpens D36/D68.) | UAIRF 2491–2505 vs BP 181 |
+| D74 | **LEGAL's self-application verdict contradicts its own decision rule and severity cap.** §8/§13: the run "returned CONDITIONALLY ADMISSIBLE — **one S4 finding** (the Verdict Decision Rule fails Daubert reflexively) and four S2 findings". But the Verdict Decision Rule makes CONDITIONALLY ADMISSIBLE require **no S4**, and §5 says Daubert (Method 2) **caps at S3** — only BOP, MAT and PAR can reach S4. | LEGAL 829, 938 vs 730–731, 164, 739 |
+| D75 | **LEGAL miscounts its own non-DEAD methods.** §3 names five (VAG, MAT, IMP, BIAS, ROC); §8 says "Five methods (IMP, MAT, BIAS, PAR-adjacent ROC)" — four names, one mislabelled; the handoff says Method 12 is the **sole** exception to "do not re-attack a DEAD claim" (but VAG never kills a claim, so it is not an exception to that rule at all). | LEGAL 622–628, 808, 884–885 |
+| D76 | **LEGAL depends on shelved and unsupplied frameworks.** "Inherits all FSVE Foundational Principles" and a **Self-EV** score (FSVE term; FSVE shelved by SB §0.4); pipeline slot after FORGE certification, SAR, before ANTI-FORGE; "PROTOCOL v3.3". Its header says M-NASCENT, its handoff says "SEALED. READY FOR VALIDATION" (OCTOPUS retired "SEALED" as a per-seam term for exactly this ambiguity). | LEGAL 31, 41, 749–759, 892 vs OCTOPUS 136 |
+| D77 | **The severity scale divides the library 3 : 2 on direction.** LEGAL (S2 operational weakness, S3 structural, S4 = undermines the Unified Thesis), OCTOPUS and ADP: **S4 worst**. ASRF and PLIMSOLL: **S1 worst**. PDE/MPTE: words. (Extends D40, D56 — now five frameworks.) | LEGAL 127–133, 261–265, 296–300; OCTOPUS 54–60; PLIMSOLL 77–84 |
+| D78 | **Nine document-review frameworks, one job.** TEF, PKPF, Bedrock Red-Team, ADP, WHY, OCTOPUS, **LEGAL, UAIRF, Keystone** (plus PLIMSOLL as the gate) overlap heavily (e.g. LEGAL Hearsay/Chain-of-Custody ≈ RT traceability ≈ TEF source tags; LEGAL Claim IDs ≈ UAIRF property records ≈ PKPF Harvest findings) and each defines its own result shape (extends D42). |  — |
