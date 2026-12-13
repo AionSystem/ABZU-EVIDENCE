@@ -73,4 +73,6 @@ pytest -m "not slow"        # skip the coverage-gate run
 pytest tests/regression --snapshot-update   # accept intentional verdict/rationale text changes
 ```
 
+The specifications this tool implements live in [`frameworks/`](frameworks/README.md) (start there to understand what CAL, FA and POLY-ENGINEER check).
+
 See `STRUCTURE.mf` (repo map), `SUMMARIES.md` (what each file does), `TASKS.md` (plan) and `CHANGELOG.md`.

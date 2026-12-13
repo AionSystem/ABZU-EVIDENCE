@@ -13,6 +13,20 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | .gitignore / LICENSE | Standard ignore; MIT. |
 | STRUCTURE.mf / SUMMARIES.md / TASKS.md | Repo navigation + planning docs (this set). |
 
+## frameworks/ (specifications — read these to understand *why* the code checks what it checks)
+| File | Summary |
+|---|---|
+| `frameworks/README.md` | Index of all frameworks, how they relate, shared vocabulary, how to add one, and the list of referenced-but-not-yet-supplied frameworks. |
+| `frameworks/FRAMEWORK-TASKS.md` | Work list for the *specifications*: the standalone rule (S1–S8), an audit of CAL/FA/POLY against it (all currently fail), what to build or update (**CAL v0.4**, **FSVE rebuild from scratch**, FA, POLY-ENGINEER, the not-yet-supplied frameworks), cross-cutting items (risk/failure-code catalogue, check catalogue, standalone linter), the per-framework workflow, and the owner decisions Q1–Q9. Frameworks are not turned into code until their specs are signed off. |
+| `frameworks/coding/README.md` | Detailed guide to the coding frameworks: structure, full check catalogues (FTT-1..14, APD-01..25, CAL-01..10, ECI-01..10), tier matrices, FA principles/FQI/anti-patterns, POLY-ENGINEER flags and manifest, **discrepancies D1–D13**, mapping to `src/`, and where-to-look-for-what with line numbers. |
+| `frameworks/coding/PRAXIS-v0.7.md` | PRAXIS v0.7 — root pre-build reasoning layer: 14 FTT checks (fullest definitions), naive path, PL-theory lens (14 dimensions), build + delta, v0.8 roadmap. Verbatim. |
+| `frameworks/coding/CAL-v0.2.md` | CAL v0.2 — superseded, kept because it alone holds the full text of FTT-CAL-01..10, FTT-ECI-01..10 and the 20-row Lens map. Verbatim. |
+| `frameworks/governance/README.md`, `SBUP-v1.1.0.md` | SBUP v1.1.0 — build/update process framework (Pre-Action Inventory, Anti-Compression Gate, context handoff, depth tiers, exit gate, approval-before-execution); supersedes VUP and SBD. Verbatim + guide. |
+| `frameworks/prompts/README.md`, `DUAL-HELIX-v2.0.md` | DUAL-HELIX v2.0 — prose-transformation prompt (VELA · TOPOS · VELA-C) with deformation check; not a code framework. Verbatim + guide. |
+| `frameworks/coding/CAL-v0.3.md` | CODE-AS-LANGUAGE v0.3 — 59-check, three-layer (PRAXIS → APD → CAL/ECI) code governance. Verbatim. |
+| `frameworks/coding/FUNCTIONAL-ARCHITECTURE-v4.0.md` | FA v4.0 — function taxonomy, 20 principles, FQI scoring, metadata schema, 19 anti-patterns, 15 testing patterns, Pre-Check v1.2. Verbatim. |
+| `frameworks/coding/POLY-ENGINEER-v2.2.md` | POLY-ENGINEER v2.2 — orchestrator that applies CAL + FA as tiered compliance gates and writes a sealed manifest. Verbatim. |
+
 ## src/aionsystem_test
 | File | Summary |
 |---|---|
@@ -48,6 +62,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `survivability/` | Chaos/failure injection for LLM, manifest, PyPI; async/thread resilience. |
 | `cleanliness/` | Coverage gate (runs the suite under coverage; per-module floors), pip-audit dependency scan, benchmark baseline save/compare; `tox.ini` (py310–312). |
 | `isolation/` | `deal` contract liveness, memory ceiling, module global-state audit. |
+| `frameworks/` | Doc guards: every spec file is indexed in the READMEs, relative links resolve, and the line anchors quoted in `frameworks/coding/README.md` still point at the right headings. |
 | `observability/` | Idempotency (freezegun), log structure, cross-version manifest compat. |
 | `performance/` | pytest-benchmark for cal_gate and scanner. |
 | `regression/` | Syrupy snapshots (committed in `__snapshots__/`) of the real EV rationale/status and FORGE verdict text. Update with `--snapshot-update`. |
