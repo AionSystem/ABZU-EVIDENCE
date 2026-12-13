@@ -35,7 +35,10 @@ frameworks/
 │   ├── BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   ← six-check minimum-depth review block
 │   ├── ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  ← seven-check adversarial review from the canonization process
 │   ├── RESEARCH-v3.1.md       ← empirical grounding engine: countable confidence formula, evidence stream
-│   └── WHY-PROTOCOL-v0.4.md   ← recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
+│   ├── WHY-PROTOCOL-v0.4.md   ← recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
+│   ├── LEGAL-v3.1.md          ← 15 legal-doctrine attack methods, Claim-ID consolidation, verdict rule
+│   ├── UAIRF-v1.1.md          ← what must hold, where, why — then try to break it; property records, result statuses
+│   └── KEYSTONE-DESCENT-v1.6.pdf  ← least-supported-assumption descent, terminal states T0–T5 (PDF)
 ├── diagnostics/               ← risk, failure and review-gate frameworks (PDE is the schema behind pde_types.py)
 │   ├── README.md
 │   ├── PDE-v0.6.md            ← Pellucid Diagnostic Engine: 12 domains × 5 variants × 2 channels, substrate-honest scoring
@@ -43,6 +46,9 @@ frameworks/
 │   ├── PCE-v0.1.md            ← Pellucid Cascade Engine: low-frequency failure paths, fight-or-flight nodes
 │   ├── OCTOPUS-v1.3.md        ← seam-finding red team: five stages, six shapes
 │   └── PLIMSOLL-v1.1.0.md     ← disposition ceiling/floor, severity bright lines, R-codes, three-role gate
+├── foundations/               ← grammars other specs are built on
+│   ├── README.md
+│   └── STRUCTURAL-GRAMMAR-v1.0.md  ← SG: tag system + rungs, 6 plan primitives, 26 read markers, Collapse Test, Invariant-Testing
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
 │   ├── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
@@ -86,6 +92,10 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **PCE** — Pellucid Cascade Engine | v0.1 | — | M-NASCENT, no red team | Low-frequency / high-consequence failure paths: latent incubation cascades, asymmetric-density mining, fight-or-flight node detection (hallucinate / collapse / default / refuse). | diagnostics | [`diagnostics/PCE-v0.1.md`](diagnostics/PCE-v0.1.md) |
 | **OCTOPUS** — Adversarial Boundary & Escape Protocol | v1.3 | 2026-08-28 | ACTIVE | Find the *seam* not the wall: five stages, six adversarial shapes, Seam Finding Record, coverage rule (UNDER-TESTED ≠ cleared), SEALED / PARTIALLY SEALED / NOT SEALED / COVERAGE INSUFFICIENT. | diagnostics | [`diagnostics/OCTOPUS-v1.3.md`](diagnostics/OCTOPUS-v1.3.md) |
 | **PLIMSOLL** (formerly PROPORTION) | v1.1.0 | — | self-disposition OPEN QUESTION, S1 | A conclusion may be neither stronger nor weaker than its evidence; rigor derived from consequence severity (bright-line S1–S4); builder / verifier / certifier separation with three-axis independence; R-codes R-01…R-09. | diagnostics | [`diagnostics/PLIMSOLL-v1.1.0.md`](diagnostics/PLIMSOLL-v1.1.0.md) |
+| **STRUCTURAL GRAMMAR (SG)** | v1.0 | 2026-10-10 | frozen baseline · UNAUDITED | The ground vocabulary the AION frameworks cite: tags `[D][R][S][?][M]` with rungs 5→0 and Source Deception Risk, 6 plan primitives + paired risks, 26 read markers, Collapse Test, Invariant-Testing, Justification Chain. **Declares the purpose metric Scoring Bedrock relies on as staged, not grammar (D67).** | foundations | [`foundations/STRUCTURAL-GRAMMAR-v1.0.md`](foundations/STRUCTURAL-GRAMMAR-v1.0.md) |
+| **LEGAL** — Legal Epistemic Adversarial Review | v3.1 | — | M-NASCENT | 15 legal-doctrine attack methods (cross-examination, Daubert, hearsay, chain of custody, spoliation, …), Claim-ID registration with max-severity consolidation, DEAD-claim lifecycle, verdict decision rule. | review | [`review/LEGAL-v3.1.md`](review/LEGAL-v3.1.md) |
+| **UAIRF** — Universal Adversarial Invariant Review Framework | v1.1 | 2026 | working baseline, not validated | Establish what must hold, where, when and why — then try to show where it does not; property records, test oracles, evidence and claim status, ~20 registers, result statuses, stopping rule, compact AI prompt. | review | [`review/UAIRF-v1.1.md`](review/UAIRF-v1.1.md) |
+| **KEYSTONE DESCENT** (PDF) | v1.6 | 2026-12-05 | working draft, unvalidated · CC BY 4.0 | Trace a claim's least-supported dependency downward to a terminal state T0–T5 (the Agrippan ends), with invariants I1–I7 including "nothing dropped". | review | [`review/KEYSTONE-DESCENT-v1.6.pdf`](review/KEYSTONE-DESCENT-v1.6.pdf) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 

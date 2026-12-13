@@ -43,6 +43,9 @@ tree:
     math/
       README.md
       RMF-v0.6.md               # Ramanujan-McCulloch Framework (continued-fraction identity discovery)
+    foundations/                # grammars other specs are built on
+      README.md                 # SG guide, reading depth, discrepancies D67-D70
+      STRUCTURAL-GRAMMAR-v1.0.md  # SG: tags+rungs, 6 plan primitives, 26 read markers, Collapse Test, Invariant-Testing
     diagnostics/                # risk, failure and review-gate frameworks (PDE = schema behind pde_types.py)
       README.md                 # guides, mapping to src/, discrepancies D53-D66
       PDE-v0.6.md               # Pellucid Diagnostic Engine: 12 domains x 5 variants x 2 channels, substrate-honest scoring
@@ -58,6 +61,9 @@ tree:
       ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  # seven-check adversarial review, EU AI Act demonstration
       RESEARCH-v3.1.md          # empirical grounding engine: countable confidence formula, evidence stream
       WHY-PROTOCOL-v0.4.md      # recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
+      LEGAL-v3.1.md             # 15 legal-doctrine attack methods, Claim-ID consolidation
+      UAIRF-v1.1.md             # what must hold, where, why; property records, result statuses
+      KEYSTONE-DESCENT-v1.6.pdf # least-supported-assumption descent, terminal states T0-T5 (PDF)
     governance/                 # how artifacts are built/versioned/signed off
       README.md
       SBUP-v1.1.0.md            # Sovereign Build & Update Protocol (supersedes VUP v1.0, SBD v1.0)
