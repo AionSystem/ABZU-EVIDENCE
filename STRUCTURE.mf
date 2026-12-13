@@ -45,7 +45,7 @@ tree:
     pytest.ini                  # (copy also at repo root) markers, asyncio auto, timeout 30, --strict-markers
     .coveragerc                 # branch cov, source=src, fail_under=85
     unit/                       # one file per module (11)
-    integration/                # gate pipeline, amplify/magnify/manifest flows (5)
+    integration/                # gate pipeline, amplify, magnify, manifest pipeline (4)
     contract/                   # config literals, fixtures, error msgs, schema versions, seal tamper (5)
     property/                   # hypothesis property tests (6)
     mutation/                   # mutmut.ini + mutation target tests (1)
@@ -67,7 +67,7 @@ import_graph:                   # intra-package, from source
   fa_gate: [config, pde_types]
 
 known_issues:                   # details + fixes tracked in TASKS.md
-  - 40 of 450 tests fail (after Part F3; was 110); unit/contract/property are fully real — see TASKS.md Parts A-E
+  - 33 of 450 tests fail (after Part F4; was 110); unit/contract/property/integration are fully real — see TASKS.md Parts A-E
   - version drift: code/pyproject 1.3.0 vs CHANGELOG 1.4.0
   - no direct tests for cli.py, magnify.py, amplify.py
   - config files in tests/ carry stray "# FILE: /workspace/..." header comments

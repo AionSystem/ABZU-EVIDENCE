@@ -38,7 +38,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `helpers.py` | Wrappers over `pde_types.build_finding/build_register` accepting simplified kwargs (`finding`, `region`) with valid defaults. |
 | `conftest.py`, `pytest.ini`, `.coveragerc` | Fixture factories, hypothesis profiles; markers/timeouts; 85% branch coverage gate. |
 | `unit/` | Per-module tests: cal_gate, config, fa_gate, forge_audit, fsve_score, llm, manifest, pde_types, pypi_checker, scanner, stages. |
-| `integration/` | Gate pipeline, amplify↔gate↔manifest, magnify, manifest pipeline (mocked LLM/HTTP). |
+| `integration/` | Real end-to-end: gate pipeline, magnify (HTTP mocked), amplify (LLM + sandbox stubbed), manifest pipeline. |
 | `contract/` | Invalid Config literals, fixture contracts, actionable error messages, schema versions, seal tamper detection. |
 | `property/` | Hypothesis invariants for cal, forge, fsve, pde, stages, plus impossible-state ("negative space") checks. |
 | `mutation/` | `mutmut.ini` + tests targeting mutation survivors. |
@@ -51,7 +51,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
 
 ## Warning: most tests are mock-only
-Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1-F3 tests/unit, contract and property are real; 28 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
+Originally 45 of 50 test files defined their own local copies of the code under test and never import `aionsystem_test` (after F1-F4 tests/unit, contract, property and integration are real; 24 files in other directories remain mock-only). Passing results there prove nothing about the package until rewired (TASKS.md Part F).
 
 ## Current health (2026-12-13)
 Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

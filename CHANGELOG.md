@@ -10,6 +10,7 @@
 - **Part F1:** rewrote unit tests for fsve_score, llm, pypi_checker, scanner, stages, manifest to import the real modules (they previously tested local copies). tests/unit is now 100% real: 199 pass, 2 xfail. Overall 395 pass / 47 fail.
 - **Part F2:** contract tests rewired to real code. Source changes: `Config` validates Literal fields in `__post_init__`; `schema_version` field added to PDEFinding/FindingsRegister/ScoreTensor/ForgeAuditResult and manifest (seal now covers it). conftest fixtures are factories. Real tamper tests added for manifest seal.
 - **Part F3:** property tests (cal, forge, fsve, negative-space, pde, stages) rewired to real code with real invariants. Overall 423 pass / 40 fail.
+- **Part F4:** integration tests rewritten against real gates/forge/manifest/magnify/amplify (41 pass). Overall 435 pass / 33 fail. Code smells logged in TASKS.md P2.5.
 - Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
 - Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
 

@@ -5,7 +5,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done. Add new work at the botto
 - [x] (2026-12-13) **Fix import mismatch:** `amplify.py`, `magnify.py`, `manifest.py` import `.forge_audit` but file is `forge_audits.py`. Rename file to `forge_audit.py` (matches docs/tests) — then verify `import aionsystem_test.amplify`.
 - [x] (2026-12-13) **Fix test import paths:** `tests/conftest.py` and tests use `from src.xxx import …`; package is `aionsystem_test`. Switch to `from aionsystem_test.xxx import …` (+ `pip install -e .`). Also `conftest.py` imports `ForgeAuditResult`/`LLMResult` from `pde_types`, where they don't live.
 - [x] (2026-12-13) Get `pytest tests/` collecting. Fixed: unescaped docstring quote in test_fa_gate.py, `deal.inv` misuse (2 files), `register_profile` import, missing `atheris` install.
-- [ ] **Baseline: 450 collected → 326 pass, 110 fail, 13 skip. After Parts A+B: 369 pass, 65 fail. After C+F1+F2+F3: 423 pass, 40 fail, 2 xfail, 13 skip.** Triage the 110 failures (tests vs code). Do in parts:
+- [ ] **Baseline: 450 collected → 326 pass, 110 fail, 13 skip. After Parts A+B: 369 pass, 65 fail. After C+F1-F4: 435 pass, 33 fail, 2 xfail, 13 skip.** Triage the 110 failures (tests vs code). Do in parts:
   - [x] Part A (2026-12-13): test_pde_types.py — tests used a simplified API; added `tests/helpers.py` wrappers (`build_finding`/`build_register`) that fill defaults and delegate to the real functions. `build_finding` now rejects empty `finding_text`.
   - [x] Part B (2026-12-13): test_forge_audit.py — `ForgeAuditResult` is now `frozen=True`; tests fixed (inter-domain needs distinct `forge_role`; `dcg_score`→`ev_proxy`; verdict lives on `merged_register`).
   - [~] Part C (2026-12-13): config / fa_gate / cal_gate fixed (tests were wrong: docstrings contained the keywords they tested for, `dry_run` isn't a Config field, empty-source is a documented precondition). **Remaining 9 unit fails are in tests that don't import the package at all — see Part F.**
@@ -24,7 +24,7 @@ They define local mock copies of the code (e.g. `class ScoreTensor`, `def call_l
 - [x] Part F1 (2026-12-13): unit/ — fsve_score, llm, pypi_checker, scanner, stages, manifest now test the real modules. unit/ is 199 pass + 2 xfail, all real code. (llm retry tests removed: call_llm has no retries; scanner `recursive` flag tests removed: scan is always recursive.)
 - [x] Part F2 (2026-12-13): contract/ (5) now test real code (63 pass). Code changes this part: `Config.__post_init__` now enforces Literal fields (TypeError/ValueError) + pass_threshold range; `schema_version="1.4"` added to PDEFinding, FindingsRegister, ScoreTensor, ForgeAuditResult and the manifest dict (ScanResult stays 1.3). conftest fixtures converted to factory fixtures (they were invalid pytest fixtures). Fixed unit test that expected non-existent forge tiers.
 - [x] Part F3 (2026-12-13): property/ (6 files, 38 tests) now exercise real code; no src changes. Replaced invalid properties (e.g. 'finding_hash deterministic across build_finding calls' — it embeds a random UUID — now tested on `_compute_finding_hash`; cross-module 'VALID never with CRITICAL' reframed to what the code actually guarantees).
-- [ ] Part F4: integration/ (5)
+- [x] Part F4 (2026-12-13): integration/ — 4 files, 41 tests on real code (test_amplify_gate_manifest merged into test_amplify_integration; magnify tested with HTTP-level mocks for LLM+PyPI; amplify with only LLM/sandbox-subprocess stubbed). No src changes. Found (not fixed, see P2.5): magnify `lstrip("```json")` is a char-set strip; `_clean_code` drops the trailing newline; amplify hardcodes `total_packages=0` for the tensor and writes `last_amplified_attempt.py` into cwd.
 - [ ] Part F5: survivability/ + observability/ + isolation/ + mutation/ (13)
 - [ ] Part F6: regression/ + performance/ + security/ + cleanliness/ (14) — some are tool runners (bandit/safety/coverage) and need real src paths
 Rule: delete a test only if it tests nothing real; otherwise point it at the real function and fix expectations against real behaviour.
@@ -36,6 +36,13 @@ Rule: delete a test only if it tests nothing real; otherwise point it at the rea
 ## P2 — Coverage gaps
 - [ ] Direct tests for `cli.py`, `magnify.py`, `amplify.py` (currently only indirect/integration).
 - [ ] CI workflow (GitHub Actions): lint, pytest, coverage ≥85, bandit.
+
+## P2.5 — Small code smells found while testing (not fixed)
+- [ ] `magnify`: `raw.strip().lstrip("```json").lstrip("```").rstrip("```")` strips a *character set*, not a prefix; could eat leading chars of a name like `jsonschema` if the LLM output is not a JSON array. Use proper fence removal (like amplify `_clean_code`).
+- [ ] `amplify._clean_code` strips the trailing newline, so committed `test_amplified.py` lacks one.
+- [ ] `amplify` passes `fragile_packages=0, total_packages=0` to the tensor, so F_x is always 0 for amplify runs.
+- [ ] `amplify` writes `last_amplified_attempt.py` to the current directory (side effect outside `test_dir`).
+- [ ] No direct unit tests for `cli.py`.
 
 ## P3 — Ideas / future (add here as we plan features)
 - [ ] _(to be filled as we decide what to build)_
