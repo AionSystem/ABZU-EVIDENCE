@@ -33,7 +33,9 @@ frameworks/
 │   ├── TEF-v0.3.md            ← Evidential Framework: source-tagging of claims, fracture detector
 │   ├── PKPF-v0.6.md           ← Plankton's Krabby Patty Formula: review-coverage tracking, Harvest Block
 │   ├── BEDROCK-RED-TEAM-PROTOCOL-v3.1.md   ← six-check minimum-depth review block
-│   └── ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  ← seven-check adversarial review from the canonization process
+│   ├── ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md  ← seven-check adversarial review from the canonization process
+│   ├── RESEARCH-v3.1.md       ← empirical grounding engine: countable confidence formula, evidence stream
+│   └── WHY-PROTOCOL-v0.4.md   ← recursive descent: five floors + NO_FLOOR, Efficient vs Final cause split
 ├── governance/                ← how artifacts are built, versioned and signed off
 │   ├── README.md
 │   ├── SBUP-v1.1.0.md         ← Sovereign Build & Update Protocol
@@ -42,7 +44,8 @@ frameworks/
     ├── README.md
     ├── DUAL-HELIX-v2.0.md     ← VELA · TOPOS · VELA-C prompt wrapper
     ├── BEDROCK-PROMPTING-PROTOCOL-v1.0.md  ← six LLM failure modes + 7-line directive block
-    └── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
+    ├── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
+    └── LUDIC-v5.1.md          ← divergent-idea pipeline (expand, prune, refract, tag, harvest)
 ```
 
 More domain folders will be added as further frameworks are supplied (see *Not yet supplied* below).
@@ -68,6 +71,9 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **CURRENT RIDER PROTOCOL** | v3.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Tests whether identity-framing the Bedrock directives changes output vs the plain directive list; scope boundary, paste-ready block, A/B falsifiability test, EVIDENCE_ROW. | prompts | [`prompts/CURRENT-RIDER-PROTOCOL-v3.1.md`](prompts/CURRENT-RIDER-PROTOCOL-v3.1.md) |
 | **BEDROCK RED-TEAM PROTOCOL** | v3.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Six-check minimum-depth review block (traceability, self-consistency, purpose-fit, empirical grounding, source tier, extrapolation) with Check Disposition line; silent skipping fails. | review | [`review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`](review/BEDROCK-RED-TEAM-PROTOCOL-v3.1.md) |
 | **ADVOCATUS DIABOLI PROTOCOL** | v0.9 | 2026-08-31 | red-team method; self-tested + one independent run | Seven-check adversarial review borrowed from the canonization process (full-dossier objection, hard gate, natural-explanation-first, motive, interrogatories, Lambertini's seven admissibility questions, counter-expert), Tier-1/Tier-2 split, EU AI Act Arts 51–56 demonstration. | review | [`review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`](review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) |
+| **RESEARCH** — Empirical Grounding Engine | v3.1 | — | ACTIVE · UNAUDITED | Three-phase engine (prior art, adversarial falsification, gap map) producing a research artifact with a **countable confidence formula** (ceiling − 20·SPEC − 10·? − 5·?R, arithmetic displayed), evidence stream with hashes, decay audit, ceiling propagation. | review | [`review/RESEARCH-v3.1.md`](review/RESEARCH-v3.1.md) |
+| **WHY PROTOCOL** | v0.4 | 2026-09-11 | UNAUDITED | Recursive "Why" descent that stops at one of five floors (axiomatic, historical, mandate, cognitive, incentive) or NO_FLOOR; the Split (efficient vs final cause, per party); minimum-depth guard; FULL/LITE records. | review | [`review/WHY-PROTOCOL-v0.4.md`](review/WHY-PROTOCOL-v0.4.md) |
+| **LUDIC** — Cognitive Playground | v5.1 | — | STOPPED, round 3 of 3 · UNAUDITED | Divergent-idea pipeline: 4 vectors, prune, refract, tether, tag (Anchor/Leap/Warp/Dream), optional 5-lens gauntlet, Harvest Block; Law 6 never suspended. | prompts | [`prompts/LUDIC-v5.1.md`](prompts/LUDIC-v5.1.md) |
 | **SBUP** — Sovereign Build & Update Protocol | v1.1.0 | 2026-05-02 | ACTIVE; supersedes v1.0.1, SBD v1.0, **VUP v1.0** | Process framework: Pre-Action/Code-Change Inventory, Anti-Compression Gate, context handoff, depth tiers T1–T4, changelog governance, exit gate, "approval before execution" for code. | governance | [`governance/SBUP-v1.1.0.md`](governance/SBUP-v1.1.0.md) |
 | **DUAL-HELIX** — VELA · TOPOS · VELA-C | v2.0 | 2026-03 | (supersedes v1.2) | A prompt template for turning input into high-density prose using two strands and a persistent-shape base-pair layer, with a deformation check. Not a code framework. | prompts | [`prompts/DUAL-HELIX-v2.0.md`](prompts/DUAL-HELIX-v2.0.md) |
 

@@ -161,6 +161,25 @@ S1/S2 ✗ (RESEARCH v3.1, SG, SB, BP), S3 ✔, S4 ✔, S7 ~ (Check Disposition +
 ### ADVOCATUS DIABOLI PROTOCOL v0.9 — `review/ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`
 S1 ✔ (strict), S2 ✔ (method fully defined), S4 ✔, S5 ✗ (S1/S2 severities undefined — D40), S7 ✔ (Output format), S8 ~ (D40–D42). **Best standalone of the review frameworks**; its own open findings (no independent reviewer, selective-disclosure gap, unverified 1917 canon) are disclosed.
 
+### RESEARCH v3.1 — `review/RESEARCH-v3.1.md`
+| Rule | Result | Evidence |
+|---|---|---|
+| S1 | ~ | Says SG/SB/BP are "available, not dependencies", but §7 is a "complete projection of SB §5.1". |
+| S2 | ✗ | SB §5.1 schema and SG primitives needed to read §2–§7. |
+| S3 | ✔ | Companion coupling isolated in Annex A; manual trigger is primary. |
+| S4 | ✔ | Migration table, falsifiability declarations, integrity record. |
+| S7 | ✔ | Full artifact YAML, BYPASS schema, CES entry, constraint block. **Best schema in the library.** |
+| S8 | ✗ | D43 (SB-fixed mislabel), D44 (not a complete SB §5.1 projection), D45 (CIG v2.0), D46 (FSVE). |
+
+### LUDIC v5.1 — `prompts/LUDIC-v5.1.md`
+S1 ✔ solo, S2 ~ (RES/REF/floor lean on SG/SB/CRP names), S3 ✔, S4 ✔, S7 ✔ (Harvest Block, evidence row), S8 ✗ (D43, D47, D48, D35).
+
+### WHY PROTOCOL v0.4 — `review/WHY-PROTOCOL-v0.4.md`
+S1 ✗ (CORE v3.3; AA, ITF, PDE, EPE, OCTOPUS, PROPORTION), S2 ✔ for the method (floors, Split, records defined inside), S4 ✔, S7 ✔ (Descent Record), S8 ✗ (D49, D50, D51, D45, D52). Self-application is `UNAUDITED` across three same-lineage passes.
+
+### SCORING BEDROCK v0.6 (re-supplied)
+Byte-identical to `scoring/SCORING-BEDROCK-v0.6.md` — nothing new filed, audit above stands.
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -243,7 +262,9 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | **TEF Research Ledger** | CES-01…21, 2026-09-18 | TEF | Grounding source list for TEF v0.3 (**D23**). |
 | **4LRR (Risk in the Risk in the Risk)**, **LUDIC**, **Ember reservoir**, **PROPORTION**, **OCTOPUS**, **AA** | ?, ?, ?, v1.2.2, v1.3, v0.1 | PKPF, ASRF | Named by PKPF (**D29**); owner to say which are separate frameworks and which are sections of others. |
 | **STRUCTURAL GRAMMAR (SG)** — second reference | v0.3.1 (BP/RT/CRP) vs revised_v2 (SB) | BP, RT, CRP, SB | Version drift **D36**; owner to say which is current. |
-| **RESEARCH** | v3.1 | RT §0/§P.4, CRP §P.4 | Source of the **reflexivity rule** and evidence-cycle (INTERNAL mode, gap_map); not supplied (**D35**). |
+| **RESEARCH** | v3.1 | RT §0/§P.4, CRP §P.4, LUDIC | **Supplied (batch 6)** — `review/RESEARCH-v3.1.md`. |
+| **AA, ITF, EPE, OCTOPUS, PROPORTION** | v0.1, v0.1, v0.4, v1.3, v1.2.2 | WHY PROTOCOL, ASRF | Instruments the WHY PROTOCOL integrates with (**D49**); owner to say which exist as separate frameworks. |
+| **CORE v3.3** | v3.3 | WHY PROTOCOL | Same framework as **PROTOCOL v3.3** (retired by BP v1.0)? Dates conflict (**D49**). |
 | **PROTOCOL v3.3** | v3.3 (Oct 2026) | BUILD PROTOCOL | Retired by BP v1.0; owner to say archive-only. |
 | **FSVE** | v4.4 (now supplied) | POLY, SBUP, RMF, `src/` | **Supplied and shelved** — replaced by Scoring Bedrock (see 3.1). |
 | **FORGE** | v2.1 | POLY, SBUP, `src/` (`forge_audit.py`) | Implemented from changelog descriptions (DCG, CGP, Cq). Needs its real spec and a standalone pass. |
@@ -307,3 +328,7 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q24 | **τ doctrine (D32):** must a τ be runnable by someone other than the author (BP) or only reachable by the author (Red-Team/CRP fix)? | BP, RT, CRP |
 | Q25 | **One severity scale?** ADP's S3/S4 (S4 highest), ASRF's S1–S4 (S1/S2 severe) and HIGH/MEDIUM/LOW disagree (D40). Which is canonical for risk/failure codes? | risk catalogue |
 | Q26 | Adopt **BP's purpose + τ + 3-round cap + Build State** as the lifecycle rule for this repository's own framework work? Supply SG, RESEARCH v3.1 (or mark archive-only)? | process, audits |
+| Q27 | **SCORING_BEDROCK_v0.6.md was re-supplied and is byte-identical** to the copy already filed. Confirm nothing changed and no newer SB exists (SB v0.7 is still the open task). | SB v0.7 |
+| Q28 | **Replace `fsve_score.py` with RESEARCH's countable confidence formula?** RESEARCH v3.1 is the only supplied score that is fully computable from counts with its arithmetic displayed (and it is SB-shaped). Adopt it (adapted to test evidence) as the basis for the package score, or keep the placeholder until SB v0.7? | D14, scoring plan |
+| Q29 | **Use WHY PROTOCOL's five floors + NO_FLOOR as the root-cause part of failure codes?** (Axiomatic / Historical / Mandate / Cognitive / Incentive / NO_FLOOR.) | risk catalogue |
+| Q30 | **CORE v3.3 vs PROTOCOL v3.3**: same framework under two names? And which is canonical for the `EMT`, `CIG`, `EVC` module versions (D45)? | audits |

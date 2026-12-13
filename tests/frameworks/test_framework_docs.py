@@ -198,6 +198,23 @@ ANCHORS = [
     ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 256, "## Open findings"),
     ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 274, "## Independent Demonstration"),
     ("ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md", 458, "## Directive block"),
+    # batch 6
+    ("LUDIC-v5.1.md", 16, "§P — PURPOSE"),
+    ("LUDIC-v5.1.md", 187, "§5 — PRE-FLIGHT ROUTING"),
+    ("LUDIC-v5.1.md", 413, "§13 — HARVEST"),
+    ("LUDIC-v5.1.md", 472, "§14 — SYNTHESIS"),
+    ("LUDIC-v5.1.md", 515, "§16 — MIGRATION TABLE"),
+    ("RESEARCH-v3.1.md", 10, "§P — PURPOSE"),
+    ("RESEARCH-v3.1.md", 120, "§4 — THE THREE-PHASE ENGINE"),
+    ("RESEARCH-v3.1.md", 223, "§6 — THE CONFIDENCE FORMULA"),
+    ("RESEARCH-v3.1.md", 263, "§7 — THE RESEARCH ARTIFACT"),
+    ("RESEARCH-v3.1.md", 521, "§11 — MIGRATION"),
+    ("WHY-PROTOCOL-v0.4.md", 25, "# GAP-HUNT RECORD"),
+    ("WHY-PROTOCOL-v0.4.md", 169, "# §3 — The Split"),
+    ("WHY-PROTOCOL-v0.4.md", 270, "# §5 — The Descent Protocol"),
+    ("WHY-PROTOCOL-v0.4.md", 324, "# §6 — The Stopping Rule"),
+    ("WHY-PROTOCOL-v0.4.md", 548, "# §14 — PASTE-READY"),
+    ("WHY-PROTOCOL-v0.4.md", 629, "# PROTOCOL INTEGRITY RECORD"),
 ]
 
 
@@ -217,7 +234,8 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
                 "TEF-v0.3.md": "Evidential Framework — v0.3", "PKPF-v0.6.md": "(PKPF) — v0.6",
                 "BUILD-PROTOCOL-v1.0.md": "BUILD PROTOCOL v1.0", "BEDROCK-PROMPTING-PROTOCOL-v1.0.md": "Bedrock Prompting Protocol",
                 "CURRENT-RIDER-PROTOCOL-v3.1.md": "CURRENT RIDER PROTOCOL v3.1", "BEDROCK-RED-TEAM-PROTOCOL-v3.1.md": "BEDROCK RED-TEAM PROTOCOL v3.1",
-                "ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md": "Advocatus Diaboli Protocol"}
+                "ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md": "Advocatus Diaboli Protocol",
+                "LUDIC-v5.1.md": "LUDIC v5.1", "RESEARCH-v3.1.md": "RESEARCH v3.1", "WHY-PROTOCOL-v0.4.md": "WHY PROTOCOL v0.4"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
@@ -254,7 +272,7 @@ def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
     rows = []
     for d in domain_dirs():
         rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 42
+    assert len(rows) == len(set(rows)) and len(rows) >= 52
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"

@@ -8,8 +8,10 @@ Frameworks for reviewing **documents** (specifications, regulations, contracts, 
 | [`PKPF-v0.6.md`](PKPF-v0.6.md) | PLANKTON'S KRABBY PATTY FORMULA ("PKPF") | v0.6 (supersedes v0.5) | — (undated) | DRAFT — v0.6 fused build, single-lineage, UNAUDITED | 1,709 |
 | [`BEDROCK-RED-TEAM-PROTOCOL-v3.1.md`](BEDROCK-RED-TEAM-PROTOCOL-v3.1.md) | BEDROCK RED-TEAM PROTOCOL | v3.1 (stopped, round 3 of 3) | (undated) | UNAUDITED | 452 |
 | [`ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md`](ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md) | ADVOCATUS DIABOLI PROTOCOL (ADP) | v0.9 (2026-08-31) | 2026-08-31 | red-team method; self-tested plus one independent run | 502 |
+| [`RESEARCH-v3.1.md`](RESEARCH-v3.1.md) | RESEARCH — THE EMPIRICAL GROUNDING ENGINE | v3.1 | (undated) | ACTIVE · UNAUDITED | 614 |
+| [`WHY-PROTOCOL-v0.4.md`](WHY-PROTOCOL-v0.4.md) | WHY PROTOCOL — recursive descent interrogative | v0.4 | 2026-09-11 | UNAUDITED | 660 |
 
-> **Reading depth.** All four files were read **in full**, line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
+> **Reading depth.** All six files were read **in full**, line by line, before this README was written. Line numbers below are for the stored (verbatim, never edited) copies.
 
 **How the two fit together.** TEF answers *"where does each claim in this document come from?"* (source-tagging, per claim). PKPF answers *"which review lenses have we run, which haven't we, and what did they find?"* (coverage tracking, per document class). TEF is a lens; PKPF is the bookkeeping that decides which lenses to run next. They do not reference each other.
 
@@ -155,3 +157,76 @@ Per the owner's direction **no code changes follow from this**; the specs are st
 | D40 | **Severity vocabularies and direction collide.** ADP uses **S3 (Structural) / S4 (Catastrophic)**, S4 highest, S1/S2 undefined; ASRF/PKPF use S1–S4 where **S1/S2 are the severe tiers** (PKPF §4.10: "S1 and S2 … mandate the full AEM evaluation"; S2 Critical, S3 Marginal); RT, CRP and BP use HIGH/MEDIUM/LOW. A finding "S3" means different things in different frameworks. | ADP 48 vs PKPF 488, 1360; RT 79–82 |
 | D41 | **ADP binds to a stale CRP.** ADP v0.9 says "Bound by … Current Rider Protocol **v2.0**"; the supplied CRP is **v3.1**. | ADP 5 vs CRP 1–4 |
 | D42 | **Four review frameworks, no shared finding schema.** Red-Team Protocol (`Check Disposition` + `EVIDENCE_ROW`), ADP (Output format), PKPF (Harvest Block) and TEF (evidential map) each define a different result shape for overlapping jobs (RT check 1 traceability ≈ TEF source-tagging ≈ ADP check 1 coverage). The package's own finding/register schema (PDE) matches none. | RT 303–306, 349–357; ADP 162–191; PKPF 1482; TEF 385–400 |
+
+---
+
+## 7. Batch 6 additions — RESEARCH and WHY PROTOCOL
+
+> **Duplicate noted.** The batch also contained `SCORING_BEDROCK_v0.6.md`. It is **byte-identical** to the already-filed [`../scoring/SCORING-BEDROCK-v0.6.md`](../scoring/SCORING-BEDROCK-v0.6.md) (786 lines), so nothing new was stored.
+
+| File | Framework | Version | Status (own header) | Lines |
+|---|---|---|---|---|
+| [`RESEARCH-v3.1.md`](RESEARCH-v3.1.md) | RESEARCH — THE EMPIRICAL GROUNDING ENGINE | v3.1 (supersedes v2.0) | ACTIVE · STANDALONE · UNAUDITED | 614 |
+| [`WHY-PROTOCOL-v0.4.md`](WHY-PROTOCOL-v0.4.md) | WHY PROTOCOL — The Recursive Descent Interrogative | v0.4 (supersedes v0.3) | ACTIVE · STANDALONE-WITH-DECLARED-DEPENDENCY · UNAUDITED | 660 |
+
+> **Reading depth.** Both read **in full**.
+
+### 7a. RESEARCH v3.1 — `RESEARCH-v3.1.md`
+
+**Identity.** Architect Sheldon K. Salmon; built by Claude under BP v1.0; `RESEARCH_ARTIFACT_SCHEMA_v3.1`; **this is the "RESEARCH v3.1" that the Red-Team Protocol, Current Rider and LUDIC cite for the reflexivity rule** (so the earlier "not supplied" entry for it is now closed).
+
+**What it is.** A three-phase engine that turns an unverified concept into a **citable research artifact with a countable confidence number**: **Phase 1 prior-art scan** (functional / structural / domain axes, ≥2-of-3 match, a *LOW DENSITY GATE* when nothing is found) → **Phase 2 adversarial falsification** (primary + secondary risk, domain-specific fatal conditions, `[FALSIFIED]` flag) → **Phase 3 epistemic gap map** (3–15 atomic claims tagged `[D] [R] [S] [?] [?R] [SPEC]`, counted as known / inferred / unknown). **Confidence = ceiling − 20×SPEC − 10×? − 5×?R, floored at 0**, with ceiling 60/70/90/100 depending on INTERNAL vs EXTERNAL (retrieval tools present) and LOW DENSITY, and the **arithmetic line printed with every score**. Evidence goes to a **Citation Evidence Stream** (URL, ≤50-word verbatim snippet, optional SHA-256); `[D]` is impossible without a CES entry; an **epistemic decay audit** degrades `[D]→[?]` when a source changes; no downstream consumer may raise a claim above its ceiling.
+
+| Part | Line |
+|---|---|
+| §P purpose · τ · invariant · §0 reflexivity rule | 10 · 29 |
+| §1 subject · §2 scale (objective, 0–ceiling) · §3 purpose of the score | 42 · 60 · 93 |
+| §4 three-phase engine (4.1 prior art, 4.2 falsification, 4.3 gap map) | 120 |
+| §5 tag registry and penalties · §6 **confidence formula**, boundary conditions, verification level, applicable classes | 200 · 223 |
+| §7 the artifact (full YAML projection of SB §5.1) · §7.1 BYPASS schema | 263 · 374 |
+| §8 ledger, CES, storage tiers, decay protocol, handoff, constraint block, GTL/MEASURE feeds | 391 |
+| §9 INTERNAL / EXTERNAL modes, query adapter, ingestion · §10 triggers | 452 · 505 |
+| §11 migration (v2.0 → v3.1) · §12 falsifiability declarations · §13 integrity · §14 Annex A companion binding · §15 citations | 521 · 548 · 558 · 580 · 608 |
+
+**Relevance to this package — high.** It is the first framework in the library whose score is **fully computable from countable items** (no judge, no hidden weights), exactly the property `fsve_score.py` lacks (D14, D43-note). Directly reusable ideas: **mode = tools present or not** (the LLM plugin knows whether it can run code/search), **ceilings that cap what a run without evidence may claim**, **arithmetic displayed with every number**, **evidence stream with hashes**, **expiry/decay of a verified claim** (compare `pypi_checker` freshness), and **ceiling propagation** (a downstream consumer cannot upgrade a claim). A candidate replacement design for the `ScoreTensor` placeholder — decision for the owner (Q28).
+
+**Standalone status.** ✔ S3 (companions only via Annex A), ✔ S4, ✔ S7 (strongest schema in the library), ~ S1 (declares SG/SB/BP "not dependencies" but §7 is "a complete projection of SB §5.1"), ✗ S2 (SB §5.1 and SG primitives are needed to read §2–§7), ✗ S8 (D43–D46).
+
+### 7b. WHY PROTOCOL v0.4 — `WHY-PROTOCOL-v0.4.md`
+
+**Identity.** Architect Sheldon K. Salmon; "Meta-interrogative instrument"; v0.4 folds in **three self-authored passes** (an ADP v0.9 adversarial pass, a reflective critique, and the instrument run on itself); `UNAUDITED`; header says `STANDALONE-WITH-DECLARED-DEPENDENCY` on **CORE v3.3** (EMT tags).
+
+**What it is.** A method for the "Why?" question. Every other interrogative maps the surface; "Why" is a **recursive descent operator** that must stop at a **floor**, not at fatigue. Five floors — **Axiomatic** (law of physics/logic), **Historical** (named precedent), **Mandate** (specific external rule), **Cognitive** (bias / sincere belief-drift, added in v0.4 because the Challenger paradigm case did not fit Incentive), **Incentive** (named self-interest) — plus **NO_FLOOR** (3+ levels, answers getting vaguer; a hard gate). Core device: **the Split** — ask *Efficient Cause* (what pushed it into being) and *Final Cause* (what it was for) separately and check whether they agree (`AGREES / DISAGREES / INDETERMINATE / CROSS-TYPE`), **per party** when interests diverge (Multi-Party Split). A **minimum-depth guard** forbids declaring a floor on the first candidate answer. FULL and LITE record formats; four Adversarial Whys (Teleological, Mechanistic, Epistemic, and a proposal-grade Convergence).
+
+| Part | Line |
+|---|---|
+| Red-team / self-critique / gap-hunt records (WT-01…21, two full Descent Records as evidence) | 13 · 19 · 25 |
+| §0 purpose · §1 definitions · §2 interrogative topology | 99 · 115 · 145 |
+| §3 **The Split** (+ Multi-Party Split, CROSS-TYPE, INDETERMINATE) | 169 |
+| §4 Adversarial Whys (4.1–4.4) | 212 |
+| §5 **Descent Protocol** (5 steps, FULL / LITE records) | 270 |
+| §6 **Stopping rule — the five floors and NO_FLOOR** | 324 |
+| §7 infinite regress · §8 integration · §9 self-application | 409 · 423 · 442 |
+| §10 NBP entries (WHY-NBP-01…10) · §11 limitations · §12 history · §13 migration | 462 · 493 · 515 · 526 |
+| §14 **paste-ready directive block** · §15 audit charge · ground-truth ledger · integrity record | 548 · 589 · 619 · 629 |
+
+**Relevance to this package — high for the risk/failure-code goal.** The five floors plus NO_FLOOR are a ready-made **root-cause taxonomy for a failure code** ("this failure bottoms out at an Axiomatic / Historical / Mandate / Cognitive / Incentive cause, or has no floor"). The **Split** (does the *mechanism* match the *purpose*) is a test-oracle idea for code: does what the function does agree with what its docstring/spec says it is for — and CROSS-TYPE / INDETERMINATE are honest "can't compare" outcomes. `NO_FLOOR` as a hard gate that must propagate to the caller under automated invocation matches the package's `HUMAN_REVIEW`/bypass handling.
+
+**Standalone status.** ✗ S1 (CORE v3.3 declared; integrates AA v0.1, ITF v0.1, PDE v0.6, EPE v0.4, OCTOPUS v1.3, PROPORTION v1.2.2, none supplied), ✔ S2 for the descent method itself (all floors, records and tests are defined in-document), ✔ S4, ✔ S7 (Descent Record formats), ✗ S8 (D49–D51; the header/integrity labels disagree).
+
+## 8. Discrepancies and gaps found while reading batch 6
+
+| # | Finding | Where |
+|---|---|---|
+| D43 | **"SB-fixed" is claimed for values SB never registers.** SB §0.5 defines *SB-fixed* as "declared by SB" and registered in its §15 Default Registry; §15 lists ten defaults (valid-until 1 year, class-4 threshold, …) and **none** of: ≥2-of-3 axes, 3–15 claims, 20/10/5 penalties, 15-claim bound, the 40/35/25/15-word Harvest ceilings. RESEARCH and LUDIC label them "SB-fixed" with their own rationale — under SB's own rule they are *declared-design-choice* values. (RESEARCH also quietly overrides SB's 1-year valid-until default with 7 days.) | RESEARCH 136, 181–187, 230, 334–347; LUDIC 431–437 vs SB 59–72, 769–783 |
+| D44 | **RESEARCH's "complete projection of SB §5.1" is not.** SB's `Verification-level` is `practitioner / specialist / specialist-plus-attestation / specialist-plus-authority` per consequence class; RESEARCH uses `self-verified / independent-verified`. SB check fields allow `pass / fail / contested / self-assessed`; RESEARCH's allow only `pass / fail`. | RESEARCH 264, 358; §6.4 vs SB 395–403, 483–498 |
+| D45 | **Cited module versions don't match the module's own spec.** RESEARCH calls **CIG v2.0**; BP defines **CIG v1.0**. WHY PROTOCOL cites **EMT v2.0**; BP defines **EMT v2.1**. | RESEARCH 503, 540 vs BP 265; WHY 8, 599 vs BP 317 |
+| D46 | **RESEARCH still feeds a shelved framework.** §8.5: "divide by 100 for FSVE ratio" — SB §0.4 shelves FSVE (see D15). | RESEARCH 433 vs SB 55 |
+| D47 | **LUDIC's migration table disagrees with its own body.** It says §18 STATUS is "MERGED into §17" but §18 is present; it says v4.0's red-team records were "MOVED to Appendix A" but Appendix A holds only a one-line summary and points to "the v4.0 document" (not supplied) — while §17 claims "Silent omissions: ZERO". | LUDIC 543–544, 598, 646–653, 596 |
+| D48 | **Six tag vocabularies and a module-name collision.** Library now has: flat `[D][R][S][?][M]` (CAL/PRAXIS "ECF"), TEF's ten, BP's EMT, RESEARCH's registry (adds `[?R]`, `[SPEC]`, with penalties), LUDIC's IMA (`Anchor/Leap/Warp/Dream`), and SG tags + rungs (cited by SB). LUDIC also names its session-state module **EMT-SESSION v2.0** while BP's **EMT** is the tagging module. (Extends D31, D38.) | RESEARCH 200–216; LUDIC 216, 334; BP 317 |
+| D49 | **WHY PROTOCOL's standalone label and dependency name conflict.** Header: `STANDALONE-WITH-DECLARED-DEPENDENCY`; integrity record: `Standalone: NO`. It depends on **CORE v3.3**, whereas BP says it supersedes **PROTOCOL v3.3 (October 2026)** — the WHY versions are dated September 2026, i.e. before the document they depend on. Either CORE ≠ PROTOCOL or the dates are wrong. | WHY 5, 8, 638 vs BP 4 |
+| D50 | **WHY PROTOCOL's version history is not monotonic.** v0.1 is dated 2026-09-**12**, v0.2–v0.4 all 2026-09-**11**. | WHY 519–522 |
+| D51 | **NO_FLOOR threshold stated three ways.** "three or more levels down" (§6.6 definition), "descent exceeded 3 levels" (record template stopping reason), "No NO_FLOOR before depth 3" (paste block). 3 vs >3. | WHY 384, 397, 583 |
+| D52 | **PDE version drift.** RMF v0.6 depends on **PDE v0.5**; WHY PROTOCOL (and ASRF per PKPF) cite **PDE v0.6**; the package's `pde_types.py` was written from descriptions of an unsupplied PDE. | RMF 11; WHY 8, 429; PKPF 1309 |
+
+**D32 root cause.** The author-reachable τ doctrine that contradicts BP originates in **RESEARCH v3.1** (§P.2 "reachable within a single cycle"; §0 "reachable by the protocol's author"; §13 "τ — reachable by protocol author"), which the Red-Team Protocol, CRP and LUDIC then inherit as a "fix" (RT §0, CRP §0.3, LUDIC §P.2). BP §B.1 asks the opposite.
