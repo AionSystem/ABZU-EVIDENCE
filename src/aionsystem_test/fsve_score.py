@@ -108,6 +108,15 @@ def build_score_tensor(
             f"total_packages ({total_packages}) must be >= fragile_packages ({fragile_packages})")
     require(0.0 < volatility_cap <= 1.0, f"volatility_cap must be in (0, 1], got {volatility_cap}")
 
+    # Red-team R-F1: previous_ev normally comes from a manifest file on disk, i.e. attacker-writable
+    # input. NaN / inf / out-of-range values would otherwise steer the volatility cap and could
+    # INFLATE EV (previous_ev=99 pulled a computed 0.8 up to 1.0). Invalid history is ignored.
+    if previous_ev is not None and not (
+        isinstance(previous_ev, (int, float)) and not isinstance(previous_ev, bool)
+        and 0.0 <= previous_ev <= 1.0
+    ):
+        previous_ev = None
+
     # EV: equal-weight average — design choice declared
     ev_weight_rationale = (
         "EV = (coverage_fraction + pass_rate) / 2.0. "
@@ -203,7 +212,7 @@ def load_previous_ev(manifest_path: Path) -> Optional[float]:
         fsve = data.get("fsve_score")
         if isinstance(fsve, dict):
             ev = fsve.get("ev")
-            if isinstance(ev, (int, float)) and not isinstance(ev, bool):
+            if isinstance(ev, (int, float)) and not isinstance(ev, bool) and 0.0 <= ev <= 1.0:
                 return float(ev)
     except Exception:
         pass

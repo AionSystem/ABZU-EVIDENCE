@@ -287,3 +287,13 @@ def amplify_env(tmp_path, monkeypatch):
     return ctl
 
 
+
+
+# ── real vs mocked classification ───────────────────────────────────────────
+# Every test is tagged `real` or `mocked` automatically; rules live in helpers.py (see tests/README.md).
+from helpers import classify_item
+
+
+def pytest_collection_modifyitems(config, items):
+    for item in items:
+        item.add_marker(getattr(pytest.mark, classify_item(item)))

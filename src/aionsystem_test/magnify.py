@@ -13,7 +13,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
@@ -23,7 +23,7 @@ from .config import Config
 from .forge_audit import merge_gate_registers
 from .llm import call_llm
 from .manifest import write_manifest
-from .pypi_checker import FreshnessResult, get_freshness
+from .pypi_checker import FreshnessResult, get_freshness, is_valid_package_name
 from .scanner import ScanResult, scan_test_dir
 
 
@@ -47,6 +47,7 @@ class MagnifyResult:
     parse_error: Optional[str]
     dry_run: bool
     manifest: Optional[dict] = None
+    rejected: list = field(default_factory=list)   # candidate names refused as not plain PEP 508 names
 
 
 def magnify(
@@ -116,12 +117,16 @@ def magnify(
         parse_error = f"JSONDecodeError: {e}"
         candidates = [ln.strip("-* '\"").strip() for ln in raw.splitlines() if ln.strip()]
 
-    candidates = candidates[:max_packages]
+    # Red-team R-M1: never let an LLM-supplied string reach a URL or a pip argv unless it is a plain name.
+    rejected = [c for c in candidates if not is_valid_package_name(c)]
+    candidates = [c for c in candidates if is_valid_package_name(c)]
+    candidates = list(dict.fromkeys(candidates))[:max_packages]   # de-duplicate, keep order
     if not candidates:
         return MagnifyResult(
             recommended=[], fresh=[], fragile=[], stale=[],
             installed=[], install_failures=[], skipped_fragile=[],
             llm_error=None, parse_error=parse_error or "No candidates", dry_run=dry_run,
+            rejected=rejected,
         )
 
     # PACKAGE_PROCESSING_INVARIANT holds: fresh=[], fragile=[], stale=[]
@@ -169,6 +174,7 @@ def magnify(
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=dry_run,
+            rejected=rejected,
         )
 
     if dry_run:
@@ -178,6 +184,7 @@ def magnify(
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=True,
+            rejected=rejected,
         )
 
     answer = input(f"Install {[r.package_name for r in to_install]}? [y/N]: ").strip().lower()
@@ -188,13 +195,14 @@ def magnify(
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=False,
+            rejected=rejected,
         )
 
     installed: list = []
     install_failures: list = []
     for r in to_install:
         try:
-            subprocess.check_call([sys.executable, "-m", "pip", "install", r.package_name], timeout=120)
+            subprocess.check_call([sys.executable, "-m", "pip", "install", "--", r.package_name], timeout=120)
             installed.append(r.package_name)
         except Exception as e:
             install_failures.append(f"{r.package_name}: {e}")
@@ -222,5 +230,5 @@ def magnify(
         recommended=candidates, fresh=fresh_results, fragile=fragile_results,
         stale=stale_results, installed=installed, install_failures=install_failures,
         skipped_fragile=skipped_fragile, llm_error=None,
-        parse_error=parse_error, dry_run=False, manifest=manifest,
+        parse_error=parse_error, dry_run=False, manifest=manifest, rejected=rejected,
     )

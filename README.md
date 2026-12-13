@@ -12,7 +12,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 # aionsystem-test
 
 
-![VERSION 1.4.0](https://img.shields.io/badge/VERSION-1.4.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 891_PASSING](https://img.shields.io/badge/TESTS-891__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 31_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-35__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+![VERSION 1.4.0](https://img.shields.io/badge/VERSION-1.4.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 1123_PASSING](https://img.shields.io/badge/TESTS-891__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 31_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-35__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
 
 ---
 
@@ -143,7 +143,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 | Area | State |
 |---|---|
-| Package tests | 891 pass, 1 skipped (local run) |
+| Package tests | 1123 pass, 2 skipped (974 real, 151 mocked; 228 red-team) |
 | Coverage | about 95% against an 85% gate |
 | GitHub CI | not confirmed from this environment |
 | Mutation testing (`mutmut`) | never run |
