@@ -144,7 +144,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | Area | State |
 |---|---|
 | Package tests | 2118 pass, 3 skipped (1968 real, 153 mocked; 336 red-team) |
-| Mutation check | `tools/mutation_check.py`: 29 injected bugs; first run caught 24, survivors then fixed (re-run to confirm) |
+| Mutation check | `tools/mutation_check.py`: 29 injected bugs; 29 of 29 caught after the 5 first-run survivors got tests |
 | Container sandbox | `--sandbox container`: argv and fail-closed verified; end-to-end run unverified (no Docker daemon here) |
 | Coverage | about 95% against an 85% gate |
 | GitHub CI | not confirmed from this environment |
