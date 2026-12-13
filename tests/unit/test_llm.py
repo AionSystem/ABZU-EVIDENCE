@@ -1,238 +1,125 @@
-# FILE: /workspace/tests/unit/test_llm.py
+"""Unit tests for llm.call_llm — exercises the real module (Machine's Eye paths A-F)."""
+import dataclasses
+
 import pytest
+import requests
 import responses
-import json
 
-# Mock LLMResult class
-class LLMResult:
-    def __init__(self, success, text=None, error=None, status_code=None, attempts=1):
-        self.success = success
-        self.text = text
-        self.error = error
-        self.status_code = status_code
-        self.attempts = attempts
+from aionsystem_test.config import Config
+from aionsystem_test.llm import LLMResult, call_llm
 
-# Mock call_llm function
-def call_llm(system_prompt, user_prompt, endpoint="https://api.example.com/llm", 
-             max_retries=3, timeout=30):
-    """Call LLM endpoint with retry logic."""
-    if system_prompt == '' or user_prompt == '':
-        raise AssertionError("prompts cannot be empty")
-    
-    import requests
-    
-    payload = {
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt}
-        ]
-    }
-    
-    attempts = 0
-    last_error = None
-    
-    for attempt in range(max_retries):
-        attempts += 1
-        try:
-            response = requests.post(endpoint, json=payload, timeout=timeout)
-            
-            if response.status_code >= 400 and response.status_code < 500:
-                # 4xx errors - don't retry
-                return LLMResult(
-                    success=False,
-                    error=f"HTTP Error {response.status_code}",
-                    status_code=response.status_code,
-                    attempts=attempts
-                )
-            
-            if response.status_code != 200:
-                # 5xx errors - retry
-                last_error = f"HTTP Error {response.status_code}"
-                continue
-            
-            # Parse response
-            try:
-                data = response.json()
-            except json.JSONDecodeError as e:
-                return LLMResult(
-                    success=False,
-                    error=f"JSONDecodeError: {str(e)}",
-                    status_code=response.status_code,
-                    attempts=attempts
-                )
-            
-            # Extract content
-            try:
-                choices = data.get('choices', [])
-                if not choices:
-                    return LLMResult(
-                        success=False,
-                        error="KeyError: missing 'choices' in response",
-                        status_code=response.status_code,
-                        attempts=attempts
-                    )
-                
-                content = choices[0].get('message', {}).get('content', '')
-                
-                if not content:
-                    return LLMResult(
-                        success=False,
-                        error="Empty content in response",
-                        status_code=response.status_code,
-                        attempts=attempts
-                    )
-                
-                return LLMResult(
-                    success=True,
-                    text=content,
-                    status_code=response.status_code,
-                    attempts=attempts
-                )
-                
-            except KeyError as e:
-                return LLMResult(
-                    success=False,
-                    error=f"KeyError: {str(e)}",
-                    status_code=response.status_code,
-                    attempts=attempts
-                )
-                
-        except requests.exceptions.ConnectionError as e:
-            last_error = f"ConnectionError: {str(e)}"
-            continue
-        except requests.exceptions.Timeout as e:
-            last_error = f"Timeout: {str(e)}"
-            continue
-        except Exception as e:
-            last_error = str(e)
-            continue
-    
-    # All retries exhausted
-    return LLMResult(
-        success=False,
-        error=last_error,
-        attempts=attempts
-    )
+URL = "http://localhost:11434/v1/chat/completions"
+
+
+@pytest.fixture
+def cfg():
+    return Config(llm_url=URL, llm_model="test-model", llm_api_key=None)
+
+
+def _ok_body(text="hello"):
+    return {"choices": [{"message": {"content": text}}]}
 
 
 @responses.activate
-def test_call_llm_returns_llm_result():
-    mock_response = {
-        "choices": [{"message": {"content": "Hello, world!"}}]
-    }
-    responses.add(responses.POST, "https://api.example.com/llm", json=mock_response, status=200)
-    
-    result = call_llm("system", "user")
-    assert isinstance(result, LLMResult)
+def test_returns_llm_result(cfg):
+    responses.add(responses.POST, URL, json=_ok_body())
+    assert isinstance(call_llm("sys", "usr", cfg), LLMResult)
+
 
 @responses.activate
-def test_call_llm_success_path_a():
-    mock_response = {
-        "choices": [{"message": {"content": "Success response"}}]
-    }
-    responses.add(responses.POST, "https://api.example.com/llm", json=mock_response, status=200)
-    
-    result = call_llm("system", "user")
-    assert result.success == True
-    assert result.text is not None
+def test_path_a_success(cfg):
+    responses.add(responses.POST, URL, json=_ok_body("generated text"))
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is True and r.text == "generated text" and r.error is None
+
 
 @responses.activate
-def test_call_llm_path_b_http_error():
-    responses.add(responses.POST, "https://api.example.com/llm", status=500)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
-    assert result.status_code == 500
+def test_path_b_http_error_sets_status_code(cfg):
+    responses.add(responses.POST, URL, status=500, body="boom")
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is False and r.status_code == 500
+    assert "HTTP 500" in r.error
+
 
 @responses.activate
-def test_call_llm_path_c_connection_error():
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  body=responses.ConnectionError("Connection refused"))
-    
-    result = call_llm("system", "user")
-    assert result.success == False
-    assert 'ConnectionError' in result.error
+def test_path_c_connection_error(cfg):
+    responses.add(responses.POST, URL, body=requests.exceptions.ConnectionError("refused"))
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is False and "ConnectionError" in r.error
+
 
 @responses.activate
-def test_call_llm_path_c_timeout():
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  body=responses.Timeout("Request timed out"))
-    
-    result = call_llm("system", "user")
-    assert 'Timeout' in result.error
+def test_path_c_timeout(cfg):
+    responses.add(responses.POST, URL, body=requests.exceptions.Timeout("slow"))
+    r = call_llm("sys", "usr", cfg, timeout=5)
+    assert r.success is False and "Timeout" in r.error
+
 
 @responses.activate
-def test_call_llm_path_d_json_decode_error():
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  body='not json', status=200)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
-    assert 'JSONDecodeError' in result.error or 'parse' in result.error.lower()
+def test_path_d_json_decode_error(cfg):
+    responses.add(responses.POST, URL, body="not json", status=200)
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is False and r.text is None and r.error
+
 
 @responses.activate
-def test_call_llm_path_e_missing_keys():
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  json={}, status=200)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
-    assert 'KeyError' in result.error
+def test_path_e_missing_keys(cfg):
+    responses.add(responses.POST, URL, json={"unexpected": 1})
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is False and "KeyError" in r.error
+
 
 @responses.activate
-def test_call_llm_empty_content_returns_error():
-    mock_response = {
-        "choices": [{"message": {"content": ""}}]
-    }
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  json=mock_response, status=200)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
+def test_empty_content_is_failure(cfg):
+    responses.add(responses.POST, URL, json=_ok_body(""))
+    r = call_llm("sys", "usr", cfg)
+    assert r.success is False and "empty" in r.error.lower()
 
-def test_call_llm_empty_system_prompt_raises():
-    with pytest.raises(AssertionError):
-        call_llm('', 'user')
 
-def test_call_llm_empty_user_prompt_raises():
-    with pytest.raises(AssertionError):
-        call_llm('system', '')
+def test_empty_system_prompt_raises(cfg):
+    with pytest.raises(AssertionError, match="system_prompt"):
+        call_llm("", "usr", cfg)
+
+
+def test_empty_user_prompt_raises(cfg):
+    with pytest.raises(AssertionError, match="user_prompt"):
+        call_llm("sys", "", cfg)
+
 
 @responses.activate
-def test_call_llm_retries_on_transient_failure():
-    # First call returns 503, second returns 200
-    responses.add(responses.POST, "https://api.example.com/llm", status=503)
-    mock_response = {"choices": [{"message": {"content": "Success on retry"}}]}
-    responses.add(responses.POST, "https://api.example.com/llm", json=mock_response, status=200)
-    
-    result = call_llm("system", "user", max_retries=3)
-    assert result.success == True
-    assert len(responses.calls) == 2
+def test_api_key_sent_as_bearer_header():
+    cfg = Config(llm_url=URL, llm_model="m", llm_api_key="secret")
+    responses.add(responses.POST, URL, json=_ok_body())
+    call_llm("sys", "usr", cfg)
+    assert responses.calls[0].request.headers["Authorization"] == "Bearer secret"
+
 
 @responses.activate
-def test_call_llm_exhausts_retries_returns_failure():
-    # All calls return 503
-    responses.add(responses.POST, "https://api.example.com/llm", status=503)
-    responses.add(responses.POST, "https://api.example.com/llm", status=503)
-    responses.add(responses.POST, "https://api.example.com/llm", status=503)
-    
-    result = call_llm("system", "user", max_retries=3)
-    assert result.success == False
-    assert result.attempts == 3
+def test_no_auth_header_without_key(cfg):
+    responses.add(responses.POST, URL, json=_ok_body())
+    call_llm("sys", "usr", cfg)
+    assert "Authorization" not in responses.calls[0].request.headers
+
 
 @responses.activate
-def test_call_llm_no_retry_on_4xx():
-    responses.add(responses.POST, "https://api.example.com/llm", status=404)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
+def test_payload_contains_model_and_messages(cfg):
+    import json
+    responses.add(responses.POST, URL, json=_ok_body())
+    call_llm("SYS", "USR", cfg)
+    body = json.loads(responses.calls[0].request.body)
+    assert body["model"] == "test-model"
+    assert [m["role"] for m in body["messages"]] == ["system", "user"]
+
+
+@responses.activate
+def test_does_not_retry_on_failure(cfg):
+    """call_llm makes exactly one HTTP call; retry policy belongs to callers (amplify)."""
+    responses.add(responses.POST, URL, status=503, body="down")
+    call_llm("sys", "usr", cfg)
     assert len(responses.calls) == 1
 
-@responses.activate
-def test_call_llm_partial_json_stream_returns_error():
-    # Truncated JSON
-    responses.add(responses.POST, "https://api.example.com/llm", 
-                  body='{"choices": [{"message": {"content":', status=200)
-    
-    result = call_llm("system", "user")
-    assert result.success == False
+
+def test_llm_result_is_frozen():
+    r = LLMResult(success=True, text="x")
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        r.success = False
