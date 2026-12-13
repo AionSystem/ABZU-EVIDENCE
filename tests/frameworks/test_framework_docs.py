@@ -215,6 +215,31 @@ ANCHORS = [
     ("WHY-PROTOCOL-v0.4.md", 324, "# §6 — The Stopping Rule"),
     ("WHY-PROTOCOL-v0.4.md", 548, "# §14 — PASTE-READY"),
     ("WHY-PROTOCOL-v0.4.md", 629, "# PROTOCOL INTEGRITY RECORD"),
+    # batch 7
+    ("PDE-v0.6.md", 84, "## §S — EXECUTION SUBSTRATE"),
+    ("PDE-v0.6.md", 247, "## §4 — Scoring Architecture"),
+    ("PDE-v0.6.md", 302, "## §5 — Scan Execution"),
+    ("PDE-v0.6.md", 1019, "## §13 — ScoreTensor"),
+    ("PDE-v0.6.md", 1093, "## §20 — Diff-Scan"),
+    ("PDE-v0.6.md", 1502, "## §M — MIGRATION TABLE"),
+    ("MPTE-v1.2.md", 258, "## §2 — META-DOMAIN TAXONOMY"),
+    ("MPTE-v1.2.md", 695, "## §5 — BRANCHING ENGINE"),
+    ("MPTE-v1.2.md", 988, "## §7 — META-SEVERITY MODEL"),
+    ("MPTE-v1.2.md", 1315, "## §10 — SELF-APPLICATION"),
+    ("MPTE-v1.2.md", 1654, "## §M — RECONCILIATION"),
+    ("PCE-v0.1.md", 22, "WHAT PCE IS"),
+    ("PCE-v0.1.md", 188, "PRE-ENGAGEMENT GATE"),
+    ("PCE-v0.1.md", 259, "INSTRUMENTS"),
+    ("PCE-v0.1.md", 578, "PROTOCOL INTEGRITY RECORD"),
+    ("OCTOPUS-v1.3.md", 39, "2. Framework DNA"),
+    ("OCTOPUS-v1.3.md", 144, "3. The Five Stages"),
+    ("OCTOPUS-v1.3.md", 311, "5. OCTOPUS Verdict"),
+    ("OCTOPUS-v1.3.md", 504, "10. Handoff Block"),
+    ("PLIMSOLL-v1.1.0.md", 26, "## 0. The Failures"),
+    ("PLIMSOLL-v1.1.0.md", 144, "## 2. The Cardinal Rule"),
+    ("PLIMSOLL-v1.1.0.md", 397, "## 5. The Verifier"),
+    ("PLIMSOLL-v1.1.0.md", 651, "## 8. Self-Application"),
+    ("PLIMSOLL-v1.1.0.md", 847, "## 12. Glossary"),
 ]
 
 
@@ -235,7 +260,9 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
                 "BUILD-PROTOCOL-v1.0.md": "BUILD PROTOCOL v1.0", "BEDROCK-PROMPTING-PROTOCOL-v1.0.md": "Bedrock Prompting Protocol",
                 "CURRENT-RIDER-PROTOCOL-v3.1.md": "CURRENT RIDER PROTOCOL v3.1", "BEDROCK-RED-TEAM-PROTOCOL-v3.1.md": "BEDROCK RED-TEAM PROTOCOL v3.1",
                 "ADVOCATUS-DIABOLI-PROTOCOL-v0.9.md": "Advocatus Diaboli Protocol",
-                "LUDIC-v5.1.md": "LUDIC v5.1", "RESEARCH-v3.1.md": "RESEARCH v3.1", "WHY-PROTOCOL-v0.4.md": "WHY PROTOCOL v0.4"}
+                "LUDIC-v5.1.md": "LUDIC v5.1", "RESEARCH-v3.1.md": "RESEARCH v3.1", "WHY-PROTOCOL-v0.4.md": "WHY PROTOCOL v0.4",
+                "PDE-v0.6.md": "PELLUCID DIAGNOSTIC ENGINE v0.6", "MPTE-v1.2.md": "(MPTE) v1.2", "PCE-v0.1.md": "PCE v0.1",
+                "OCTOPUS-v1.3.md": "OCTOPUS v1.3", "PLIMSOLL-v1.1.0.md": "PLIMSOLL v1.1.0"}
     for name, header in expected.items():
         text = next(FW.glob(f"*/{name}")).read_text(encoding="utf-8")
         assert len(text) > 4_000 and header in "\n".join(text.splitlines()[:3]), name
@@ -272,7 +299,7 @@ def test_discrepancy_ids_are_unique_and_referenced_ids_exist():
     rows = []
     for d in domain_dirs():
         rows += re.findall(r"^\| (D\d+) \|", (d / "README.md").read_text(), re.M)
-    assert len(rows) == len(set(rows)) and len(rows) >= 52
+    assert len(rows) == len(set(rows)) and len(rows) >= 66
     tasks = (FW / "FRAMEWORK-TASKS.md").read_text()
     for ref in set(re.findall(r"\bD(\d+)\b", tasks)):
         assert f"D{ref}" in rows, f"FRAMEWORK-TASKS.md cites D{ref} which is not in coding/README.md"

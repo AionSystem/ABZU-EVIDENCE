@@ -180,6 +180,21 @@ S1 ✗ (CORE v3.3; AA, ITF, PDE, EPE, OCTOPUS, PROPORTION), S2 ✔ for the metho
 ### SCORING BEDROCK v0.6 (re-supplied)
 Byte-identical to `scoring/SCORING-BEDROCK-v0.6.md` — nothing new filed, audit above stands.
 
+### PDE v0.6 — `diagnostics/PDE-v0.6.md`
+S1 ✔ (Dependencies: None; annexes), S2 ~, S3 ✔, S4 ✔, S7 ✔ (best schema set), S8 ~ (D53 vs package, D65 lineage). Self-scan still owed (UNAUDITED). **Highest-priority framework to align the package with (Q31).**
+
+### MPTE v1.2 — `diagnostics/MPTE-v1.2.md`
+S1 ✗ (PDE v0.5, Protocol v3.2), S2 ✗, S3 ✗, S4 ✔, S7 ✔, S8 ✗ (D54, D55, D62, D63). Independent validation pending by its own §10.9.
+
+### PCE v0.1 — `diagnostics/PCE-v0.1.md`
+S1 ✗ (SAR v0.2, ITF v0.1, PDE v0.6, SBUP), S2 ✗, S3 ✗, S4 ~, S7 ✗, S8 ✗ (D60, D61). First spec, no red team.
+
+### OCTOPUS v1.3 — `diagnostics/OCTOPUS-v1.3.md`
+S1 ✔, S2 ✔, S3 ✔, S4 ✔, S7 ~, S8 ~ (D56, D64). Best standalone of the diagnostics set.
+
+### PLIMSOLL v1.1.0 — `diagnostics/PLIMSOLL-v1.1.0.md`
+S1–S4 ✔, S7 ✔ (verifier and certification report schemas), S8 ~ (D56–D59, D66). Declares itself OPEN QUESTION rung 1 / S1 — cannot self-certify.
+
 ### RMF v0.6 — `math/RMF-v0.6.md`
 | Rule | Result | Evidence |
 |---|---|---|
@@ -263,14 +278,14 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | **4LRR (Risk in the Risk in the Risk)**, **LUDIC**, **Ember reservoir**, **PROPORTION**, **OCTOPUS**, **AA** | ?, ?, ?, v1.2.2, v1.3, v0.1 | PKPF, ASRF | Named by PKPF (**D29**); owner to say which are separate frameworks and which are sections of others. |
 | **STRUCTURAL GRAMMAR (SG)** — second reference | v0.3.1 (BP/RT/CRP) vs revised_v2 (SB) | BP, RT, CRP, SB | Version drift **D36**; owner to say which is current. |
 | **RESEARCH** | v3.1 | RT §0/§P.4, CRP §P.4, LUDIC | **Supplied (batch 6)** — `review/RESEARCH-v3.1.md`. |
-| **AA, ITF, EPE, OCTOPUS, PROPORTION** | v0.1, v0.1, v0.4, v1.3, v1.2.2 | WHY PROTOCOL, ASRF | Instruments the WHY PROTOCOL integrates with (**D49**); owner to say which exist as separate frameworks. |
+| **AA, ITF, EPE, ITS, EAE, SAR, ANTI-FORGE, PROPORTION, LEGAL, MCP/CCF modules** | v0.1, v0.1, v0.4, v0.2, v0.5, v0.2, v1.3, v1.2.2, v3.1, — | WHY, ASRF, PCE, MPTE, OCTOPUS | Instruments named by the diagnostics set (**D49, D54, D57, D60, D64**); **OCTOPUS** is now supplied (`diagnostics/`). Owner to say which exist as separate frameworks and which are sections of others. |
 | **CORE v3.3** | v3.3 | WHY PROTOCOL | Same framework as **PROTOCOL v3.3** (retired by BP v1.0)? Dates conflict (**D49**). |
 | **PROTOCOL v3.3** | v3.3 (Oct 2026) | BUILD PROTOCOL | Retired by BP v1.0; owner to say archive-only. |
 | **FSVE** | v4.4 (now supplied) | POLY, SBUP, RMF, `src/` | **Supplied and shelved** — replaced by Scoring Bedrock (see 3.1). |
 | **FORGE** | v2.1 | POLY, SBUP, `src/` (`forge_audit.py`) | Implemented from changelog descriptions (DCG, CGP, Cq). Needs its real spec and a standalone pass. |
 | **STRUCTURAL GRAMMAR (SG)** | revised_v2 | SCORING BEDROCK | Grounding of SB (primitives, rungs, purpose metric, Collapse Test). **Needed to make SB standalone or to audit it.** |
 | **EAE**, **STP / sovereign-trace**, **SAR**, **House Constitution**, **PSA v3.2**, **TRIAGE**, **Fusion Workshop** | v0.3, v2.0, v0.2, v1.3, v3.2, v0.9, — | RMF, FSVE, USR | Engines/instruments/sources named by the math and scoring specs. |
-| **PDE** | v0.5 | `src/` (`pde_types.py`) | Finding/register schema, PDES score, 12 domains — implemented from descriptions. Needs its real spec. |
+| **PDE** | v0.6 | `src/` (`pde_types.py`) | **Supplied (batch 7)** — `diagnostics/PDE-v0.6.md`. Package implements v0.5 from descriptions and diverges (D53). |
 | **SECH** | v0.1 | CAL, FA | Structured error codes, syndrome completeness. Directly relevant to the planned **risk and failure-code catalogue**. |
 | **EVC** | v1.0 | CAL | Epistemic verification of claims (`[D][R][S][?]`). |
 | **ADA** | v2.0 | SBUP | Refinement-loop framework; SBUP uses it for change management across rounds. |
@@ -332,3 +347,8 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q28 | **Replace `fsve_score.py` with RESEARCH's countable confidence formula?** RESEARCH v3.1 is the only supplied score that is fully computable from counts with its arithmetic displayed (and it is SB-shaped). Adopt it (adapted to test evidence) as the basis for the package score, or keep the placeholder until SB v0.7? | D14, scoring plan |
 | Q29 | **Use WHY PROTOCOL's five floors + NO_FLOOR as the root-cause part of failure codes?** (Axiomatic / Historical / Mandate / Cognitive / Incentive / NO_FLOOR.) | risk catalogue |
 | Q30 | **CORE v3.3 vs PROTOCOL v3.3**: same framework under two names? And which is canonical for the `EMT`, `CIG`, `EVC` module versions (D45)? | audits |
+| Q31 | **PDE v0.6 vs `pde_types.py`.** The package implements PDE "v0.5" and diverges from v0.6 (D53: score formula, certification path, missing substrate/GAUNTLET/MIGRATION_OMISSION). Bring the package to v0.6 (declare `substrate`, adopt the compounding formula and Phase-2 certification) or keep the package's own simplified model and document it as a deliberate deviation? | `pde_types.py`, `fsve_score.py` |
+| Q32 | **Canonical severity for risk codes.** PLIMSOLL's bright-line S1–S4 (S1 worst) vs OCTOPUS/ADP's S4-worst vs PDE's CRITICAL…LOW (D56, extends Q25). Recommendation: PDE words for findings, PLIMSOLL S1–S4 for *consequence* class. Confirm or choose. | risk catalogue |
+| Q33 | **Independence standard for the plugin's verifier/council** (D58): fresh context (BP), new session/operator (PDE), or PLIMSOLL's three-axis (different model family *and* organization, builder-independent selection, frame probe)? | plugin design, D2 |
+| Q34 | **Supply or retire:** SAR, ITF, AA, EAE, EPE, ITS, ANTI-FORGE, LEGAL v3.1, PROPORTION v1.2.2 (D57), MCP/CCF. Also: is PCE v0.1 to get its red team (v0.2) before use? | audit queue |
+| Q35 | **Use MPTE/PCE ideas in the package?** (a) MPTE-style collision/fracture detection over the package's own check-id tables (cures D6-type faults); (b) PCE's fight-or-flight node taxonomy (hallucinate / collapse / default / refuse) as LLM failure codes. | roadmap |

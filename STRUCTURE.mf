@@ -43,6 +43,13 @@ tree:
     math/
       README.md
       RMF-v0.6.md               # Ramanujan-McCulloch Framework (continued-fraction identity discovery)
+    diagnostics/                # risk, failure and review-gate frameworks (PDE = schema behind pde_types.py)
+      README.md                 # guides, mapping to src/, discrepancies D53-D66
+      PDE-v0.6.md               # Pellucid Diagnostic Engine: 12 domains x 5 variants x 2 channels, substrate-honest scoring
+      MPTE-v1.2.md              # Meta-PDE Taxonomy Extension: faults in PDE's own output
+      PCE-v0.1.md               # Pellucid Cascade Engine: low-frequency failure paths, fight-or-flight nodes
+      OCTOPUS-v1.3.md           # seam-finding red team: five stages, six shapes
+      PLIMSOLL-v1.1.0.md        # disposition ceiling/floor, severity bright lines, R-codes, three-role gate
     review/                     # document-review frameworks (not code)
       README.md                 # TEF + PKPF guides, mapping to src/, discrepancies D20-D31
       TEF-v0.3.md               # Evidential Framework: claim source-tagging, fracture detector
