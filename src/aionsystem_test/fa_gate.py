@@ -159,7 +159,7 @@ def run_fa_gate(
 
     try:
         tree = ast.parse(source_code)
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
         return build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
 
     required_ftts = _TIER_REQUIRED_FA.get(tier, set())

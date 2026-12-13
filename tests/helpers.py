@@ -25,3 +25,20 @@ def build_finding(finding=None, region=None, finding_text=None, artifact_region=
 
 def build_register(findings=(), artifact_id="test", artifact_version="1.0", scan_profile="FULL", **kw):
     return _p.build_register(list(findings), artifact_id, artifact_version, scan_profile, **kw)
+
+
+def run_fuzz_corpus(harness, n=300, seed=1234, max_len=512):
+    """Drive an atheris harness with a deterministic pseudo-random corpus (no libFuzzer needed).
+
+    The harnesses are also runnable under real atheris:  python tests/security/test_atheris_<x>.py
+    """
+    import random
+
+    import atheris
+
+    rng = random.Random(seed)
+    inputs = [b"", b"\x00", b"\xff" * 64, "💥é‮﻿\x00".encode()]
+    inputs += [bytes(rng.getrandbits(8) for _ in range(rng.randint(0, max_len))) for _ in range(n)]
+    for blob in inputs:
+        harness(atheris.FuzzedDataProvider(blob))
+    return len(inputs)

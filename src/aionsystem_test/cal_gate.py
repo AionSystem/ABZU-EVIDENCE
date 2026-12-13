@@ -341,7 +341,9 @@ def run_cal_gate(
 
     try:
         tree = ast.parse(source_code)
-    except SyntaxError as e:
+    except (SyntaxError, ValueError, RecursionError, MemoryError) as e:
+        # ValueError covers null bytes / lone surrogates (UnicodeEncodeError); the others are
+        # raised by pathologically nested sources. All mean: not analysable Python.
         syntax_finding = build_finding(
             domain="FLAWS",
             channel="PRESENCE",
@@ -351,7 +353,7 @@ def run_cal_gate(
                 f"Generated code has a SyntaxError: {e}. The code cannot be executed or "
                 "further analysed until this defect is corrected."
             ),
-            evidence=f"ast.parse() raised SyntaxError: {e}",
+            evidence=f"ast.parse() raised {type(e).__name__}: {e}",
             falsification_test="Fix the syntax error and re-run gate.",
             falsification_difficulty=1,
             finding_confidence=0.99,

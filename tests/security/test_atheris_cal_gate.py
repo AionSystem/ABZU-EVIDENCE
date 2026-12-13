@@ -1,121 +1,70 @@
-# FILE: /workspace/tests/security/test_atheris_cal_gate.py
-import pytest
+"""Fuzz harnesses for the real CAL + FA gates.
+
+Run under real atheris:  python tests/security/test_atheris_cal_gate.py
+Under pytest, a deterministic corpus drives the same harnesses.
+"""
+import os
+import sys
+
 import atheris
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-def fuzz_cal_gate_arbitrary_python_source(data: atheris.FuzzedDataProvider):
-    """Atheris: random valid-looking Python strings → never crashes."""
-    try:
-        source = data.ConsumeRemainingBytes().decode('utf-8', errors='ignore')
-        
-        # Mock run_cal_gate behavior - should return FindingsRegister-like object
-        class MockFindingsRegister:
-            def __init__(self):
-                self.findings = ()
-                self.total_findings = 0
-                self.certification = 'CLEAN'
-        
-        # Simulate parsing attempt
-        try:
-            compile(source, '<fuzz>', 'exec')
-        except SyntaxError:
-            pass  # Expected for random input
-        
-        return MockFindingsRegister()
-    except Exception:
-        # Should never crash
-        raise AssertionError("Fuzz test crashed")
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.fa_gate import run_fa_gate
+from aionsystem_test.pde_types import FindingsRegister
+from helpers import run_fuzz_corpus
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_cal_gate_arbitrary_python_source():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_cal_gate_arbitrary_python_source)
-    atheris.Fuzz()
+def fuzz_arbitrary_source(data: atheris.FuzzedDataProvider):
+    """Arbitrary text → both gates return a FindingsRegister; never raise."""
+    src = data.ConsumeUnicode(data.remaining_bytes()) or "pass"
+    if not src.strip():
+        src = "pass"
+    for gate in (run_cal_gate, run_fa_gate):
+        reg = gate(src)
+        assert isinstance(reg, FindingsRegister)
+        assert 0.0 <= reg.pdes <= 1.0 and reg.total_findings == len(reg.findings)
 
 
-def fuzz_cal_gate_deeply_nested_ast(data: atheris.FuzzedDataProvider):
-    """Highly nested function/class/loop structures → no RecursionError."""
-    try:
-        # Generate potentially deep nesting
-        depth = data.ConsumeIntInRange(1, 100)
-        source = "def f():\n" + "    " * depth + "pass\n"
-        
-        class MockFindingsRegister:
-            total_findings = 0
-            certification = 'CLEAN'
-        
-        try:
-            compile(source, '<fuzz>', 'exec')
-        except (SyntaxError, RecursionError):
-            pass  # Acceptable outcomes
-        
-        return MockFindingsRegister()
-    except RecursionError:
-        raise AssertionError("RecursionError not handled")
-    except Exception:
-        return None
+def fuzz_deeply_nested(data: atheris.FuzzedDataProvider):
+    """Deep nesting must not crash the gate with an unhandled RecursionError."""
+    depth = data.ConsumeIntInRange(1, 60)
+    kind = data.ConsumeIntInRange(0, 2)
+    if kind == 0:
+        src = "".join("    " * i + "if True:\n" for i in range(depth)) + "    " * depth + "pass\n"
+    elif kind == 1:
+        src = "x = " + "(" * depth + "1" + ")" * depth + "\n"
+    else:
+        src = "".join("    " * i + f"def f{i}():\n" for i in range(depth)) + "    " * depth + "pass\n"
+    assert isinstance(run_cal_gate(src), FindingsRegister)
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_cal_gate_deeply_nested_ast():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_cal_gate_deeply_nested_ast)
-    atheris.Fuzz()
+def fuzz_mutated_valid_code(data: atheris.FuzzedDataProvider):
+    """Take valid code and splice fuzz bytes into it."""
+    base = "def f(x):\n    for i in range(x):\n        pass\n    try:\n        return x\n    except ValueError:\n        raise\n"
+    pos = data.ConsumeIntInRange(0, len(base))
+    junk = data.ConsumeUnicode(32)
+    assert isinstance(run_cal_gate(base[:pos] + junk + base[pos:] or "pass"), FindingsRegister)
 
 
-def fuzz_cal_gate_binary_input_not_valid_python(data: atheris.FuzzedDataProvider):
-    """Non-UTF8 bytes → CRITICAL SyntaxError finding returned cleanly."""
-    try:
-        binary_data = data.ConsumeRemainingBytes()
-        
-        class MockFindingsRegister:
-            def __init__(self, has_critical):
-                self.findings = ()
-                self.total_findings = 1 if has_critical else 0
-                self.certification = 'CRITICAL_PRESENT' if has_critical else 'CLEAN'
-        
-        try:
-            source = binary_data.decode('utf-8')
-            compile(source, '<fuzz>', 'exec')
-            return MockFindingsRegister(has_critical=False)
-        except (SyntaxError, UnicodeDecodeError):
-            return MockFindingsRegister(has_critical=True)
-    except Exception:
-        raise AssertionError("Unexpected crash on binary input")
+def test_fuzz_arbitrary_source():
+    assert run_fuzz_corpus(fuzz_arbitrary_source) > 100
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-def test_fuzz_cal_gate_binary_input_not_valid_python():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_cal_gate_binary_input_not_valid_python)
-    atheris.Fuzz()
+def test_fuzz_deeply_nested():
+    assert run_fuzz_corpus(fuzz_deeply_nested, n=200) > 100
 
 
-def fuzz_cal_gate_extremely_long_source(data: atheris.FuzzedDataProvider):
-    """Source file > 500KB → gate returns within timeout."""
-    try:
-        # Generate long source
-        size = data.ConsumeIntInRange(1000, 600000)  # Up to 600KB
-        source = "x = 1\n" * (size // 6)
-        
-        class MockFindingsRegister:
-            total_findings = 0
-            certification = 'CLEAN'
-        
-        try:
-            compile(source, '<fuzz>', 'exec')
-        except (SyntaxError, MemoryError):
-            pass
-        
-        return MockFindingsRegister()
-    except Exception:
-        raise AssertionError("Crash on long source")
+def test_fuzz_mutated_valid_code():
+    assert run_fuzz_corpus(fuzz_mutated_valid_code) > 100
 
 
-@pytest.mark.skip(reason="run manually under atheris")
-@pytest.mark.timeout(10)
-def test_fuzz_cal_gate_extremely_long_source():
-    """Fuzz test wrapper - run with atheris directly."""
-    atheris.Setup([], fuzz_cal_gate_extremely_long_source)
+def test_known_pathological_inputs():
+    for src in ("\x00", "def f(:\n", "(" * 2000, "if True:\n" * 300, "x=1\r\n\r\n", "﻿pass"):
+        assert isinstance(run_cal_gate(src), FindingsRegister)
+
+
+if __name__ == "__main__":
+    atheris.Setup(sys.argv, fuzz_arbitrary_source)
     atheris.Fuzz()
