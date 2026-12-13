@@ -9,6 +9,7 @@
 - **Part C (partial):** fixed test_cal_gate / test_config / test_fa_gate expectations (no src changes). Discovered 45/50 test files test local mock copies, not the package — new Parts F1–F6 in TASKS.md.
 - **Part F1:** rewrote unit tests for fsve_score, llm, pypi_checker, scanner, stages, manifest to import the real modules (they previously tested local copies). tests/unit is now 100% real: 199 pass, 2 xfail. Overall 395 pass / 47 fail.
 - **Part F2:** contract tests rewired to real code. Source changes: `Config` validates Literal fields in `__post_init__`; `schema_version` field added to PDEFinding/FindingsRegister/ScoreTensor/ForgeAuditResult and manifest (seal now covers it). conftest fixtures are factories. Real tamper tests added for manifest seal.
+- **Part F3:** property tests (cal, forge, fsve, negative-space, pde, stages) rewired to real code with real invariants. Overall 423 pass / 40 fail.
 - Test baseline (initial): 450 collected, 326 pass, 110 fail, 13 skip. Failures triaged in TASKS.md.
 - Convention: every change to the repo adds an entry here and updates STRUCTURE.mf / SUMMARIES.md / TASKS.md as needed.
 

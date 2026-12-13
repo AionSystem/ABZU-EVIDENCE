@@ -67,7 +67,7 @@ import_graph:                   # intra-package, from source
   fa_gate: [config, pde_types]
 
 known_issues:                   # details + fixes tracked in TASKS.md
-  - 47 of 450 tests fail (after Part F1; was 110); tests/unit is fully real — see TASKS.md Parts A-E
+  - 40 of 450 tests fail (after Part F3; was 110); unit/contract/property are fully real — see TASKS.md Parts A-E
   - version drift: code/pyproject 1.3.0 vs CHANGELOG 1.4.0
   - no direct tests for cli.py, magnify.py, amplify.py
   - config files in tests/ carry stray "# FILE: /workspace/..." header comments
