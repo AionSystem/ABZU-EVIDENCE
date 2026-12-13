@@ -97,6 +97,7 @@ def test_records_carry_module_and_monotonic_timestamps(caplog, tmp_path):
     assert all(r.module == "manifest" for r in recs) and recs[1].created >= recs[0].created
 
 
-def test_package_does_not_configure_logging_handlers():
-    """Library etiquette: no handlers attached by the package itself."""
-    assert logging.getLogger("aionsystem_test").handlers == []
+def test_package_only_attaches_a_null_handler():
+    """Library etiquette: the package must not print unless the host app configures logging."""
+    handlers = logging.getLogger("aionsystem_test").handlers
+    assert handlers and all(isinstance(h, logging.NullHandler) for h in handlers)

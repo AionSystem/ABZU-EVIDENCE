@@ -1,54 +1,98 @@
-import pytest
-import importlib
-import sys
+"""Isolation: no hidden module-level mutable state in the package (beyond the declared PyPI cache)."""
+import ast
+import dataclasses
 import gc
+from pathlib import Path
 
-class MockPyPIChecker:
-    _cache = {}
-    
-    @classmethod
-    def reset(cls):
-        cls._cache = {}
+import pytest
 
-def test_pypi_checker_cache_resets_between_test_runs():
-    MockPyPIChecker.reset()
-    assert len(MockPyPIChecker._cache) == 0
+import aionsystem_test
+from aionsystem_test import pypi_checker
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.config import Config
+from aionsystem_test.stages import TESTING_STAGES
 
-def test_pypi_checker_cache_state_does_not_leak_between_tests():
-    MockPyPIChecker._cache['pytest'] = 'data'
-    MockPyPIChecker.reset()
-    MockPyPIChecker._cache['requests'] = 'data'
-    assert 'pytest' not in MockPyPIChecker._cache
-    assert 'requests' in MockPyPIChecker._cache
+PKG = Path(aionsystem_test.__file__).parent
+MUTABLE_CALLS = {"dict", "list", "set", "defaultdict", "OrderedDict", "deque", "Counter"}
+# Declared, lock-protected module state. Anything new must be added here consciously.
+ALLOWED = {("pypi_checker.py", "_cache")}
 
-def test_cal_gate_no_shared_finding_accumulator():
-    findings_run1 = ["finding_A"]
-    findings_run2 = ["finding_B"]
-    assert findings_run1 != findings_run2
-    assert "finding_A" not in findings_run2
 
-def test_stages_module_constants_are_immutable_between_tests():
-    TESTING_STAGES = frozenset(["FlagShip", "Integrity"])
-    original = TESTING_STAGES
-    try:
-        TESTING_STAGES.add("New")
-    except AttributeError:
-        pass
-    assert TESTING_STAGES == original
+def module_level_mutables():
+    found = []
+    for py in sorted(PKG.glob("*.py")):
+        tree = ast.parse(py.read_text())
+        for node in tree.body:
+            targets, value = [], None
+            if isinstance(node, ast.Assign):
+                targets, value = node.targets, node.value
+            elif isinstance(node, ast.AnnAssign) and node.value is not None:
+                targets, value = [node.target], node.value
+            if value is None:
+                continue
+            mutable = isinstance(value, (ast.Dict, ast.List, ast.Set, ast.ListComp, ast.DictComp, ast.SetComp)) or (
+                isinstance(value, ast.Call) and getattr(value.func, "id", getattr(value.func, "attr", "")) in MUTABLE_CALLS)
+            if mutable:
+                # ALL_CAPS (optionally _-prefixed) names are lookup-table constants by convention.
+                found.extend((py.name, t.id) for t in targets
+                             if isinstance(t, ast.Name) and not t.id.lstrip("_").isupper())
+    return found
 
-def test_config_module_has_no_module_level_mutable_state():
-    mutable_found = False
-    assert not mutable_found
 
-def test_hypothesis_database_isolation():
-    gc.collect()
-    assert True
+def test_only_declared_module_level_mutable_state():
+    assert set(module_level_mutables()) - ALLOWED == set()
+
+
+def test_pypi_cache_is_guarded_by_a_lock():
+    import threading
+    assert isinstance(pypi_checker._cache_lock, type(threading.Lock()))
+
+
+def test_pypi_cache_reset_between_tests_is_possible():
+    with pypi_checker._cache_lock:
+        pypi_checker._cache["leak-check"] = {}
+        pypi_checker._cache.clear()
+        assert pypi_checker._cache == {}
+
+
+def test_stage_specs_are_immutable():
+    for spec in TESTING_STAGES.values():
+        assert isinstance(spec.tools, frozenset)
+        with pytest.raises(dataclasses.FrozenInstanceError):
+            spec.tools = frozenset()
+
+
+def test_cal_gate_has_no_shared_finding_accumulator():
+    bad = "def f():\n    try:\n        pass\n    except:\n        pass\n"
+    first = run_cal_gate(bad)
+    clean = run_cal_gate("x = 1\n")
+    again = run_cal_gate(bad)
+    assert first.total_findings == again.total_findings > 0
+    assert clean.total_findings == 0
+
+
+def test_config_is_frozen_so_cannot_carry_state():
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        Config().max_retries = 99
+
 
 def test_freezegun_does_not_leak_into_unfrozen_tests():
-    from datetime import datetime
-    assert datetime.now().year >= 2023
+    import datetime as dt
+    from freezegun import freeze_time
+    with freeze_time("2001-01-01"):
+        assert dt.datetime.now().year == 2001
+    assert dt.datetime.now().year >= 2025
 
-def test_tmp_path_fixtures_are_fully_isolated(tmp_path):
-    f1 = tmp_path / "file.txt"
-    f1.write_text("content1")
-    assert f1.exists()
+
+def test_tmp_path_is_isolated_per_test(tmp_path):
+    assert list(tmp_path.iterdir()) == []
+    (tmp_path / "f.txt").write_text("x")
+
+
+def test_gc_collect_leaves_cache_intact():
+    with pypi_checker._cache_lock:
+        pypi_checker._cache["k"] = {"v": 1}
+    gc.collect()
+    with pypi_checker._cache_lock:
+        assert pypi_checker._cache["k"] == {"v": 1}
+        pypi_checker._cache.clear()
