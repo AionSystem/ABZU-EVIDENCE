@@ -11,6 +11,52 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/prompts — prompt and prose-transformation frameworks
 
+[![DOMAIN PROMPTS](https://img.shields.io/badge/DOMAIN-PROMPTS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES see review D32–D52](https://img.shields.io/badge/DISCREPANCIES-see_review_D32–D52-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Directive blocks and prompt frameworks, with their evidence and their open tests.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+Prompt and directive frameworks: DUAL-HELIX, the Bedrock Prompting Protocol (candidate LLM-plugin system prompt), Current Rider (identity-framed delivery, A/B test not yet run) and LUDIC (divergent-idea pipeline).
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `BEDROCK-PROMPTING-PROTOCOL-v1.0.md` | [![SPEC BEDROCK-PROMPTING-PROTOCOL-v1.0](https://img.shields.io/badge/SPEC-BEDROCK--PROMPTING--PROTOCOL--v1.0-16213e?style=flat-square&labelColor=0d1117)](BEDROCK-PROMPTING-PROTOCOL-v1.0.md) |
+| `CURRENT-RIDER-PROTOCOL-v3.1.md` | [![SPEC CURRENT-RIDER-PROTOCOL-v3.1](https://img.shields.io/badge/SPEC-CURRENT--RIDER--PROTOCOL--v3.1-16213e?style=flat-square&labelColor=0d1117)](CURRENT-RIDER-PROTOCOL-v3.1.md) |
+| `DUAL-HELIX-v2.0.md` | [![SPEC DUAL-HELIX-v2.0](https://img.shields.io/badge/SPEC-DUAL--HELIX--v2.0-16213e?style=flat-square&labelColor=0d1117)](DUAL-HELIX-v2.0.md) |
+| `LUDIC-v5.1.md` | [![SPEC LUDIC-v5.1](https://img.shields.io/badge/SPEC-LUDIC--v5.1-16213e?style=flat-square&labelColor=0d1117)](LUDIC-v5.1.md) |
+
+---
+
 | File | Framework | Version | Lines |
 |---|---|---|---|
 | [`DUAL-HELIX-v2.0.md`](DUAL-HELIX-v2.0.md) | DUAL-HELIX ("upgraded prompt wrapper — VELA · TOPOS · VELA-C") | v2.0 (March 2026) | 92 |
@@ -100,3 +146,13 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 **Relevance to this package — moderate.** It is the library's **idea-generation** framework. The generate → prune → record-the-graveyard shape maps onto the LLM-plugin's **test generation** (`amplify`): produce several divergent test strategies, kill ones that fail a feasibility test, keep a log of killed candidates and why. Its **Harvest Block** and `LUDIC_EVIDENCE_ROW` are further per-run record shapes (D42). Nothing in `src/` implements it.
 
 **Standalone status** (`../FRAMEWORK-TASKS.md`): ✔ S1 in solo mode (handshake declares `standalone: true`; PRU kernel "self-contained"), ~ S2 (RES, REF and the floor lean on SG/SB/CRP concepts named but not defined), ✔ S3 (annexes optional), ✔ S4, ✔ S7 (Harvest Block and evidence row are explicit YAML), ✗ S8 (D43, D47, D48; "Standalone: YES" overstated, D35).
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/prompts*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Nothing here is shipped by the package yet; Q23 asks whether it should be.*

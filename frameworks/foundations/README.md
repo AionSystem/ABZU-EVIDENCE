@@ -11,6 +11,49 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/foundations — grammars and ground frameworks other specs are built on
 
+[![DOMAIN FOUNDATIONS](https://img.shields.io/badge/DOMAIN-FOUNDATIONS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 1_VERBATIM](https://img.shields.io/badge/SPECS-1__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D67–D70](https://img.shields.io/badge/DISCREPANCIES-D67–D70-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *The grammar the other specs cite, and the parts of it they cite wrongly.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+The Structural Grammar v1.0: tag system with evidence rungs, six plan primitives, 26 read markers, Collapse Test and Invariant-Testing. It stages the purpose metric that Scoring Bedrock builds on (D67).
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `STRUCTURAL-GRAMMAR-v1.0.md` | [![SPEC STRUCTURAL-GRAMMAR-v1.0](https://img.shields.io/badge/SPEC-STRUCTURAL--GRAMMAR--v1.0-16213e?style=flat-square&labelColor=0d1117)](STRUCTURAL-GRAMMAR-v1.0.md) |
+
+---
+
 | File | Framework | Version | Date | Status (own header) | Lines |
 |---|---|---|---|---|---|
 | [`STRUCTURAL-GRAMMAR-v1.0.md`](STRUCTURAL-GRAMMAR-v1.0.md) | THE STRUCTURAL GRAMMAR ("SG") | v1.0 (frozen baseline) | created 2026-10-05, revised 2026-10-10 | "declared finite project", **UNAUDITED** (fresh-context audit not met) | 3,906 |
@@ -52,3 +95,13 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 | D68 | **Three labels for one framework, and the counts don't match.** BP/RT/CRP/LUDIC/RESEARCH cite **SG v0.3.1** ("twenty-seven read markers, three read kinds" — BP §F.1); SB cites **"revised_v2, post-purpose-metric"**; the supplied file is **v1.0** with **26 markers, 2 read kinds, 18 primitives, 6 plan primitives** (incl. Synchronization). UAIRF v1.1 cites "SG v1.0". (Sharpens D36.) | SG 5, 14–17; BP 175; SB 5 |
 | D69 | **Scoring Bedrock's SG cross-references don't resolve in SG v1.0.** SB cites "§XIII.5" for the purpose tuple and termination modes (SG §XIII.5 is the **Justification Chain**); "Container-Describe (§XIII, CS-12)" (SG v1.0 *queues* Container sub-modes Categorize/Describe for v1.1 — not admitted); a "Named Composition: Aggregate" (SG §XIII has five compositions, none called Aggregate); "Collapse Test procedure (§XII)" (SG: the Collapse Test is §XXII Part A Test 3; §XII is composition rules); "tag discipline (SG §T3.1)" (SG's is the Preamble; §T3.1 is BP's numbering). | SB 542, 551–552, 572, 592–602 vs SG 1556–1616, 2554, 3332, 165 |
 | D70 | **The SG's own tag rule and its citation practice disagree.** Preamble: "all external literature or facts recalled from model memory" is `[S]`, and an unchecked citation is `[S]`; yet the file keeps `[D] Rung 5/4` on citation-grounded entries ("citation-grounded [D]: the author's attribution … not yet verified here"). BP §T3.1 and PDE §1 take the strict reading ("model memory is never [D]"). About 45 citations are still unverified (L-7). | SG 175, 183, 3439 vs BP 321–323 |
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/foundations*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Frozen baseline, unaudited by its own definition.*

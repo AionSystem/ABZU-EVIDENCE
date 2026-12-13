@@ -11,6 +11,50 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 
 # frameworks/governance — how artifacts are built, updated and signed off
 
+[![DOMAIN GOVERNANCE](https://img.shields.io/badge/DOMAIN-GOVERNANCE-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 2_VERBATIM](https://img.shields.io/badge/SPECS-2__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES see review D32–D42](https://img.shields.io/badge/DISCREPANCIES-see_review_D32–D42-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *How artifacts and AI sessions are built, versioned, stopped and signed off.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+SBUP v1.1.0 (build and update process) and Build Protocol v1.0 (purpose and termination per document, a three-round cap, verifier separation). Their honesty rules mirror the package's bypass and HUMAN_REVIEW handling.
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `BUILD-PROTOCOL-v1.0.md` | [![SPEC BUILD-PROTOCOL-v1.0](https://img.shields.io/badge/SPEC-BUILD--PROTOCOL--v1.0-16213e?style=flat-square&labelColor=0d1117)](BUILD-PROTOCOL-v1.0.md) |
+| `SBUP-v1.1.0.md` | [![SPEC SBUP-v1.1.0](https://img.shields.io/badge/SPEC-SBUP--v1.1.0-16213e?style=flat-square&labelColor=0d1117)](SBUP-v1.1.0.md) |
+
+---
+
 | File | Framework | Version | Lines |
 |---|---|---|---|
 | [`SBUP-v1.1.0.md`](SBUP-v1.1.0.md) | SOVEREIGN BUILD & UPDATE PROTOCOL ("SBUP") | v1.1.0 (2026-05-02) | 263 |
@@ -67,3 +111,13 @@ related: [../README.md, ../FRAMEWORK-TASKS.md]
 **Relevance to this package.** (1) Its **exit rule** ("every artifact leaves a build session marked `EXIT: UNAUDITED` until a fresh-context audit issues a verdict") is the same honesty the package applies to `--skip-compliance` bypass and `HUMAN_REVIEW`. (2) **CAR Law 6 / P1 (never display an unmeasured value)** matches the package's `fsve_score` placeholder problem (D14): a number with no instrument should be a band or absent. (3) **Build State + 3-round cap + purpose/τ** are directly usable as the lifecycle rule for this repository's own framework work (`../FRAMEWORK-TASKS.md` §4). (4) The **AUDIT CHARGE** is a ready-made prompt for an LLM-plugin "audit" mode.
 
 **Standalone status** (`../FRAMEWORK-TASKS.md`): the integrity record says "Standalone: YES — SG and SB are referenced standing frameworks, not dependencies" — largely true for the session machinery (S1 ~), but ✗ S2 for SG (needed by the READ set and the purpose tuple CS-88…101) and for the retired v3.3 it dispositions. ✔ S4 (full migration table, integrity record), ✔ S3 (SG/SB optional), ~ S7 (state and handoff blocks are fixed text formats, not a schema), ✗ S8 (D37 undefined `CTG`, "40+" vs 39 rows; D32, D34, D35 against the review protocols). Discrepancies D32–D42 are listed in `../review/README.md` §6.
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/governance*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Process specs: they govern how work is done, not what the code checks.*

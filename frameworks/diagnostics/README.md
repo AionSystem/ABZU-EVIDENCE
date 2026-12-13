@@ -11,6 +11,53 @@ related: [../README.md, ../FRAMEWORK-TASKS.md, ../../src/aionsystem_test/pde_typ
 
 # frameworks/diagnostics — risk, failure and review-gate frameworks
 
+[![DOMAIN DIAGNOSTICS](https://img.shields.io/badge/DOMAIN-DIAGNOSTICS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D53–D66](https://img.shields.io/badge/DISCREPANCIES-D53–D66-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+
+---
+
+> *Risk, failure and review-gate frameworks. PDE is the schema behind pde_types.py.*
+
+---
+
+## WHAT THIS FOLDER IS
+
+PDE (12 domains × 5 variants × 2 channels), MPTE (faults in PDE's own output), PCE (low-frequency failure paths), OCTOPUS (seam-finding red team) and PLIMSOLL (evidence ceiling and floor, severity bright lines, R-codes).
+
+---
+
+## AI NAVIGATION INSTRUCTIONS
+
+**If you are an AI reading this README:**
+
+1. **Start at the library index**: [`../README.md`](../README.md), then return here for this folder.
+2. **Specs are verbatim.** Never edit or "correct" a spec file; discrepancies are logged in this README and in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md).
+3. **Navigate by line anchor.** Section tables below give line numbers into each spec; load only the part you need.
+4. **Tags are active.** Every claim you produce from these specs needs an epistemic tag (`[D] [R] [S] [?] [M]`); a spec's own status (UNAUDITED, M-NASCENT, shelved) bounds how far you may rely on it.
+5. **Check the standalone audit** (S1–S8 in `FRAMEWORK-TASKS.md`) and the discrepancy table before using a framework's checks in code.
+
+---
+
+## CHOOSE YOUR PATH
+
+| Who you are | Go here |
+|---|---|
+| New to this folder | Read **WHAT THIS FOLDER IS** above, then the first section below |
+| Engineer mapping specs to `src/` | The "maps onto the code" section below, then [`../../STRUCTURE.md`](../../STRUCTURE.md) |
+| Owner / reviewer | [![OPEN QUESTIONS_&_AUDITS](https://img.shields.io/badge/OPEN-QUESTIONS__&__AUDITS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) |
+| Whole library | [![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) |
+
+**The specifications in this folder (verbatim):**
+
+| File | Open |
+|---|---|
+| `MPTE-v1.2.md` | [![SPEC MPTE-v1.2](https://img.shields.io/badge/SPEC-MPTE--v1.2-16213e?style=flat-square&labelColor=0d1117)](MPTE-v1.2.md) |
+| `OCTOPUS-v1.3.md` | [![SPEC OCTOPUS-v1.3](https://img.shields.io/badge/SPEC-OCTOPUS--v1.3-16213e?style=flat-square&labelColor=0d1117)](OCTOPUS-v1.3.md) |
+| `PCE-v0.1.md` | [![SPEC PCE-v0.1](https://img.shields.io/badge/SPEC-PCE--v0.1-16213e?style=flat-square&labelColor=0d1117)](PCE-v0.1.md) |
+| `PDE-v0.6.md` | [![SPEC PDE-v0.6](https://img.shields.io/badge/SPEC-PDE--v0.6-16213e?style=flat-square&labelColor=0d1117)](PDE-v0.6.md) |
+| `PLIMSOLL-v1.1.0.md` | [![SPEC PLIMSOLL-v1.1.0](https://img.shields.io/badge/SPEC-PLIMSOLL--v1.1.0-16213e?style=flat-square&labelColor=0d1117)](PLIMSOLL-v1.1.0.md) |
+
+---
+
 Frameworks that **find, classify and gate defects** in artifacts and in the review process itself. This is the closest domain in the library to the package's north star ("risk and failure codes"): PDE is the schema the package's `pde_types.py` was written from, and the other four are adversarial/diagnostic instruments that sit around it.
 
 | File | Framework | Version | Date | Status (own header) | Lines |
@@ -164,3 +211,13 @@ Per the owner's direction **no code changes follow from this** until the specs a
 | D64 | **OCTOPUS carries stale cross-check targets and a residual defect.** v1.3 cross-checks against "Bedrock Red-Team Protocol v0.2" and "CRP v2.0" (supplied: v3.1/v3.1) and **LEGAL v3.1** (unsupplied); its Handoff Block still says "all sealed" after v1.3 retired per-seam SEALED (S-016). | OCTOPUS 371, 454, 511–513 vs 136, 330 |
 | D65 | **PDE v0.6's lineage is superseded.** It was built "under PROTOCOL v3.3 with LUDIC v4.0 and RESEARCH v2.0"; supplied are LUDIC v5.1, RESEARCH v3.1 and BP v1.0 (which supersedes PROTOCOL v3.3, D49). Annexes A–B bind the old versions (CORE v3.3, LUDIC v4.0). | PDE 8, 1276–1296 |
 | D66 | **PLIMSOLL contradicts its own F-31.** F-31 ("drafting residue: stated counts … drift") is "defended" by "No counts stated", yet the text states counts throughout (nine review-failure classes, sixteen checks, four formation domains, three roles). | PLIMSOLL 931 vs 22, 421, 783, 399 |
+
+---
+
+[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+
+---
+
+*AIONSYSTEM-TEST — frameworks/diagnostics*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*The package diverges from PDE v0.6 in its score and certification path (D53).*
