@@ -4,7 +4,7 @@ import os
 import dataclasses
 import pytest
 
-from src.config import Config
+from aionsystem_test.config import Config
 
 
 class TestConfigDefaultConstruction:

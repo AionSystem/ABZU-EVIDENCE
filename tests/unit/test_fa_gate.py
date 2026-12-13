@@ -2,8 +2,8 @@
 """Unit tests for fa_gate module."""
 import pytest
 
-from src.fa_gate import run_fa_gate
-from src.pde_types import FindingsRegister
+from aionsystem_test.fa_gate import run_fa_gate
+from aionsystem_test.pde_types import FindingsRegister
 
 
 class TestFaGateBasic:
@@ -39,7 +39,7 @@ def public_func(y):
     speech_act: ASSERTIVE
     computability_class: FINITE
     abstraction_bargain: Doubles input
-    """
+    \"\"\"
     return y + 1
 """
         result = run_fa_gate(code, tier='SOVEREIGN')

@@ -1,17 +1,19 @@
 # FILE: /workspace/tests/conftest.py
 import pytest
-from hypothesis import settings, register_profile
+from hypothesis import settings
 
-from src.pde_types import PDEFinding, FindingsRegister, ForgeAuditResult, LLMResult
-from src.cal_gate import run_cal_gate
-from src.fa_gate import run_fa_gate
-from src.forge_audit import merge_gate_registers
+from aionsystem_test.pde_types import PDEFinding, FindingsRegister
+from aionsystem_test.forge_audit import ForgeAuditResult
+from aionsystem_test.llm import LLMResult
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.fa_gate import run_fa_gate
+from aionsystem_test.forge_audit import merge_gate_registers
 
 
 @pytest.fixture
 def mock_finding(severity='HIGH'):
     """Fixture factory for creating a PDEFinding with optional severity."""
-    from src.pde_types import build_finding
+    from aionsystem_test.pde_types import build_finding
     return build_finding(
         finding="Test finding for unit tests",
         severity=severity,
@@ -24,7 +26,7 @@ def mock_finding(severity='HIGH'):
 @pytest.fixture
 def mock_register(findings=None):
     """Fixture factory for creating a FindingsRegister with optional findings list."""
-    from src.pde_types import build_register
+    from aionsystem_test.pde_types import build_register
     if findings is None:
         findings = []
     return build_register(findings=tuple(findings))
@@ -33,7 +35,7 @@ def mock_register(findings=None):
 @pytest.fixture
 def mock_forge_result():
     """Fixture factory for creating a ForgeAuditResult with two clean registers."""
-    from src.pde_types import build_register
+    from aionsystem_test.pde_types import build_register
     cal_register = build_register(findings=())
     fa_register = build_register(findings=())
     return merge_gate_registers(cal_register, fa_register, skip_compliance=False)
@@ -59,8 +61,8 @@ def mock_llm_result(success=True):
 
 
 # Register hypothesis profiles
-register_profile('ci', max_examples=200)
-register_profile('dev', max_examples=50)
+settings.register_profile('ci', max_examples=200)
+settings.register_profile('dev', max_examples=50)
 
 
 @pytest.fixture

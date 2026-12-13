@@ -4,7 +4,7 @@ import pytest
 import dataclasses
 from hypothesis import given, strategies as st
 
-from src.pde_types import (
+from aionsystem_test.pde_types import (
     PDEFinding,
     FindingsRegister,
     build_finding,

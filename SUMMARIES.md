@@ -28,7 +28,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `cal_gate.py` | `run_cal_gate()`: AST checks (loop invariants, assertion contracts, global state, error detection, complexity annotations, machine's-eye) → `FindingsRegister` of `PDEFinding`, capped/deduped. |
 | `fa_gate.py` | `run_fa_gate()`: checks public functions for speech-act (FTT-11), computability (FTT-13), abstraction-bargain (FTT-14) praxis metadata; computes FQI. |
 | `pde_types.py` | `PDEFinding`, `FindingsRegister`, `build_finding`, `build_register`, `compute_pdes`; SHA hash of findings; confidence floor 0.65 → LOW_CONFIDENCE. |
-| `forge_audits.py` | `merge_gate_registers()` + `_synthesize_inter_domain()`: dedupe CAL/FA findings by region bucket, add INTER_DOMAIN findings, Dual Convergence Gate verdict, bypass audit trail for `--skip-compliance`. `ForgeAuditResult`. |
+| `forge_audit.py` | `merge_gate_registers()` + `_synthesize_inter_domain()`: dedupe CAL/FA findings by region bucket, add INTER_DOMAIN findings, Dual Convergence Gate verdict, bypass audit trail for `--skip-compliance`. `ForgeAuditResult`. |
 | `fsve_score.py` | Frozen `ScoreTensor` (EV from coverage + pass rate, declared weight rationale, SHA seal); `build_score_tensor`, `load_previous_ev(manifest_path)`, `compute_score_tensor`. |
 | `manifest.py` | `write_manifest()`: writes sealed `compliance_manifest.json`, rotates prior to `.prev`, includes forge audit + `compliance_bypass_record`. |
 
@@ -50,4 +50,4 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | `regression/` | Syrupy snapshot tests for EV rationale and FORGE verdict. |
 
 ## Current health (2026-12-13)
-Package fails to import (`forge_audit` vs `forge_audits.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.
+Package fails to import (`forge_audit` vs `forge_audit.py`); tests import `src.*` paths that don't match the package layout; several tests look self-contained/mock-based rather than exercising real code. See TASKS.md.

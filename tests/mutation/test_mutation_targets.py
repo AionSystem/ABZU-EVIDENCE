@@ -84,7 +84,7 @@ def test_deal_contract_cq_threshold_minimum():
     assert result.cq_threshold >= 0.70
 
 
-@deal.inv(lambda result: result.r_s == round(1.0 - result.f_x, 4))
+@deal.post(lambda result: result.r_s == round(1.0 - result.f_x, 4))
 def compute_rs_mock(f_x):
     """Mock r_s computation with invariant contract."""
     r_s = round(1.0 - f_x, 4)

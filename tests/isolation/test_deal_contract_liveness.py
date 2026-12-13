@@ -9,11 +9,11 @@ def positive_func(x):
 def returns_positive(x):
     return x + 1
 
+@deal.inv(lambda self: self.x >= 0)
 class Counter:
     def __init__(self):
         self.x = 0
-    
-    @deal.inv(lambda self: self.x >= 0)
+
     def increment(self):
         self.x += 1
 

@@ -16,6 +16,7 @@ tree:
   README.md                     # user-facing docs: features, install, env config, CLI usage
   CHANGELOG.md                  # release history (v1.4.0 / v1.3.0 / v1.2.0) + repo work log
   pyproject.toml                # build + metadata + console script
+  pytest.ini                    # root copy so pytest picks up markers/timeouts
   requirements.txt              # test/dev tool stack (pytest, hypothesis, mutmut, atheris, bandit...)
   STRUCTURE.mf                  # this file
   SUMMARIES.md                  # per-file summaries
@@ -34,13 +35,13 @@ tree:
     cal_gate.py                 # CAL v0.3 compliance gate (AST checks)
     fa_gate.py                  # FA v4.0 compliance gate (praxis metadata checks)
     pde_types.py                # PDE v0.5 finding / register types + PDES score
-    forge_audits.py             # FORGE v2.1 cross-gate merge, dedupe, verdict   [NOTE: plural filename]
+    forge_audit.py              # FORGE v2.1 cross-gate merge, dedupe, verdict
     fsve_score.py               # FSVE v4.3 sealed ScoreTensor
     manifest.py                 # sealed compliance_manifest.json writer
 
   tests/                        # 55 test files, 15 categories
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
-    pytest.ini                  # markers, asyncio auto, timeout 30, --strict-markers
+    pytest.ini                  # (copy also at repo root) markers, asyncio auto, timeout 30, --strict-markers
     .coveragerc                 # branch cov, source=src, fail_under=85
     unit/                       # one file per module (11)
     integration/                # gate pipeline, amplify/magnify/manifest flows (5)
@@ -57,17 +58,15 @@ tree:
 
 import_graph:                   # intra-package, from source
   cli: [amplify, config, magnify]
-  amplify: [forge_audit(!), fsve_score, manifest, llm, scanner, cal_gate, fa_gate, config]
-  magnify: [config, forge_audit(!), llm, manifest, pypi_checker, scanner, stages]
-  manifest: [forge_audit(!), fsve_score]
-  forge_audits: [pde_types]
+  amplify: [forge_audit, fsve_score, manifest, llm, scanner, cal_gate, fa_gate, config]
+  magnify: [config, forge_audit, llm, manifest, pypi_checker, scanner, stages]
+  manifest: [forge_audit, fsve_score]
+  forge_audit: [pde_types]
   cal_gate: [config, pde_types]
   fa_gate: [config, pde_types]
-  # (!) imported as `.forge_audit` but file is `forge_audits.py` -> ImportError today
 
 known_issues:                   # details + fixes tracked in TASKS.md
-  - package does not import (forge_audit vs forge_audits)
-  - tests import `src.<module>` but package lives at src/aionsystem_test (tests cannot collect)
+  - 110 of 450 tests fail (baseline 2026-12-13) — see TASKS.md Parts A-E
   - version drift: code/pyproject 1.3.0 vs CHANGELOG 1.4.0
   - no direct tests for cli.py, magnify.py, amplify.py
   - config files in tests/ carry stray "# FILE: /workspace/..." header comments

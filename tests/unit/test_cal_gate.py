@@ -2,8 +2,8 @@
 """Unit tests for cal_gate module."""
 import pytest
 
-from src.cal_gate import run_cal_gate
-from src.pde_types import FindingsRegister
+from aionsystem_test.cal_gate import run_cal_gate
+from aionsystem_test.pde_types import FindingsRegister
 
 
 class TestCalGateBasic:

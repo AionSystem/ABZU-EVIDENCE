@@ -3,8 +3,9 @@
 import pytest
 import dataclasses
 
-from src.forge_audit import merge_gate_registers
-from src.pde_types import build_finding, build_register, ForgeAuditResult
+from aionsystem_test.forge_audit import merge_gate_registers
+from aionsystem_test.pde_types import build_finding, build_register
+from aionsystem_test.forge_audit import ForgeAuditResult
 
 
 class TestForgeAuditBasic:
