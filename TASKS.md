@@ -14,6 +14,16 @@ Design rules that guide every decision:
 
 ## NEXT (open work)
 ### Framework platform (start here once frameworks are supplied)
+**Supplied so far (2026-12-13):** CAL v0.3, FUNCTIONAL-ARCHITECTURE v4.0, POLY-ENGINEER v2.2 → `frameworks/coding/`. Next uploads go into new domain subfolders; update `frameworks/README.md` index + the folder README (a test enforces this).
+**Rulings needed from the owner on discrepancies** (details in `frameworks/coding/README.md` §5):
+- [ ] D1: CAL v0.3 only references FTT-1..14, CAL-01..10, ECI-01..10 and §4–§8 from CAL v0.2 / PRAXIS v0.7 — please supply those documents (or confirm FA §14's function-level blocks are enough for FTT-1..14).
+- [ ] D2/D3: which tier table is authoritative — CAL §10 or POLY-ENGINEER §3.2 (they differ for HIGH and MEDIUM; CAL §10 also contradicts itself on "all 20 CAL checks")?
+- [ ] D4: FA's Pre-Check has 13 FTT blocks (no FTT-5) but POLY-ENGINEER counts 14 — is FTT-5 (Turing Check) intentionally excluded at function level?
+- [ ] D6: **re-map `cal_gate.py` check ids to the spec** (e.g. loop-invariant → FTT-4, precondition → FTT-6, bare-except → FTT-2/SECH, complexity annotation → FTT-CAL-07) so findings cite real spec checks; update tests/snapshots accordingly.
+- [ ] D7: decide scope of POLY-ENGINEER roles/personas (`--role`, registry, 11 personas) for this package.
+- [ ] Implement FA: FQI scoring, metadata-schema validation, anti-pattern scan (currently only FTT-11/13/14 keyword checks).
+- [ ] Implement the tier→BLOCK/WARN/LOG_ONLY mapping from the specs (currently decided by FORGE DCG).
+- [ ] Provide the Pre-Check v1.2 as a deployable prompt block for `amplify`/LLM-plugin use.
 - [ ] For each framework the owner supplies: write a short spec (what it checks, findings, risk/failure codes), implement as a plugin with tests, update STRUCTURE.mf/SUMMARIES.md.
 - [ ] Define the `Framework` interface + registry; port CAL, FA, FSVE, PDE, FORGE onto it (behaviour-preserving, covered by the existing suite).
 - [ ] Artifact abstraction (code / directory / spec / document) and a `scan` command that runs registered frameworks over an artifact without LLM generation.

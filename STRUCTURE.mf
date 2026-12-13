@@ -24,6 +24,14 @@ tree:
   SUMMARIES.md                  # per-file summaries
   TASKS.md                      # living task list / roadmap
 
+  frameworks/                   # SOURCE SPECIFICATIONS (verbatim, never edited) + READMEs for people/AI
+    README.md                   # index of all frameworks, vocabulary, conventions, not-yet-supplied list
+    coding/                     # frameworks that govern code/function design
+      README.md                 # what each coding framework does, checks catalogue, tiers, discrepancies D1-D9, mapping to src/
+      CAL-v0.3.md               # CODE-AS-LANGUAGE v0.3 (59 FTT checks)
+      FUNCTIONAL-ARCHITECTURE-v4.0.md   # FA v4.0 (function taxonomy, FQI, anti-patterns, Pre-Check)
+      POLY-ENGINEER-v2.2.md     # orchestrator applying CAL+FA as compliance gates
+
   src/aionsystem_test/          # the package (13 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
     _validation.py              # require() -> ValueError (no asserts in the package)
@@ -48,6 +56,7 @@ tree:
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
     regression/__snapshots__/   # syrupy snapshots
+    frameworks/                 # guards: every spec indexed in READMEs, links resolve, README line anchors accurate
     unit/                       # per-module tests + cli, policy, pypi robustness, text helpers (15 files)
     integration/                # gate pipeline, amplify, magnify, manifest pipeline (4)
     contract/                   # config literals, fixtures, error msgs, schema versions, seal tamper (5)
