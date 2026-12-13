@@ -11,6 +11,7 @@ This README is the entry point for people **and AI agents**: read it first to fi
 ```
 frameworks/
 ├── README.md                  ← you are here (index of all frameworks)
+├── FRAMEWORK-TASKS.md         ← work list for the specs themselves: standalone rule, audit, what to build/update (CAL v0.4, FSVE rebuild, …)
 └── coding/                    ← frameworks that govern how code and functions are designed, written and checked
     ├── README.md              ← detailed guide to the coding frameworks (what each checks, tiers, how they connect, mapping to this repo)
     ├── CAL-v0.3.md            ← Code-As-Language: 59-check code governance
@@ -43,13 +44,18 @@ POLY-ENGINEER v2.2 sits on top: it asks an LLM persona to produce an artifact, t
 
 Where each lives in this repository's code is documented in [`coding/README.md`](coding/README.md#6-how-this-maps-onto-the-code-in-src).
 
+## The standalone rule
+
+Every framework must work **on its own** — no required dependency on another framework, everything it uses defined inside the document, integrations optional. The acceptance checklist (S1–S8), the audit of the three supplied specs against it, and the list of frameworks to build or update (CAL v0.4, FSVE rebuild, FA, POLY-ENGINEER, and the not-yet-supplied ones) are in [`FRAMEWORK-TASKS.md`](FRAMEWORK-TASKS.md). *Today none of the three supplied specs passes it* — they are the **starting material**, not the finished standard.
+
 ## Conventions for adding a framework
 
 1. Put the file in the right domain subfolder (create one if needed, e.g. `frameworks/risk/`). Name it `NAME-vX.Y.md` (use the framework's own short name and version).
-2. **Do not edit the specification.** Fixes, summaries and commentary go in the README of that folder, never in the spec file.
+2. **Do not edit the specification.** Fixes, summaries and commentary go in the README of that folder, never in the spec file. A corrected framework is a **new file/version** (`NAME-vX.Y.md`); the old one stays.
 3. Add a row to the **Index** table above and a section to the folder's `README.md` covering: identity (version/date/status/dependencies), what it is, how it is structured, what it checks or defines, how it connects to the other frameworks, and what in `src/` implements it.
 4. Record any inconsistencies you notice (between frameworks, or between a framework and the code) in the folder README's **Discrepancies** section and in `TASKS.md`.
-5. A test (`tests/frameworks/test_framework_docs.py`) fails if a framework file is not listed in its README, so the index cannot silently drift.
+5. Audit it against the standalone rule and add it to `FRAMEWORK-TASKS.md`.
+6. A test (`tests/frameworks/test_framework_docs.py`) fails if a framework file is not listed in its README, so the index cannot silently drift.
 
 ## Common vocabulary (used across the frameworks)
 

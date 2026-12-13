@@ -26,6 +26,7 @@ tree:
 
   frameworks/                   # SOURCE SPECIFICATIONS (verbatim, never edited) + READMEs for people/AI
     README.md                   # index of all frameworks, vocabulary, conventions, not-yet-supplied list
+    FRAMEWORK-TASKS.md          # SPEC work list: standalone rule S1-S8, audit, CAL v0.4, FSVE rebuild, FA/POLY updates, owner questions Q1-Q9
     coding/                     # frameworks that govern code/function design
       README.md                 # what each coding framework does, checks catalogue, tiers, discrepancies D1-D9, mapping to src/
       CAL-v0.3.md               # CODE-AS-LANGUAGE v0.3 (59 FTT checks)

@@ -85,3 +85,19 @@ def test_spec_files_are_not_empty_and_keep_their_version_headers():
     for name, header in expected.items():
         text = (FW / "coding" / name).read_text(encoding="utf-8")
         assert len(text) > 10_000 and header in text.splitlines()[0] + text.splitlines()[1]
+
+
+def test_framework_task_file_exists_and_is_linked():
+    tasks = FW / "FRAMEWORK-TASKS.md"
+    assert tasks.exists()
+    assert "FRAMEWORK-TASKS.md" in (FW / "README.md").read_text()
+    text = tasks.read_text()
+    for needle in ("CAL v0.4", "FSVE", "standalone", "S1", "S8", "Q1", "Q9"):
+        assert needle in text, needle
+
+
+def test_framework_task_file_audits_every_supplied_spec():
+    text = (FW / "FRAMEWORK-TASKS.md").read_text()
+    for spec in (p for d in domain_dirs() for p in spec_files(d)):
+        stem = re.sub(r"-v[\d.]+\.md$", "", spec.name)
+        assert stem.split("-")[0] in text, f"{spec.name} not covered in FRAMEWORK-TASKS.md"

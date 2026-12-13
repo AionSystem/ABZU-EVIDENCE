@@ -14,6 +14,7 @@ Design rules that guide every decision:
 
 ## NEXT (open work)
 ### Framework platform (start here once frameworks are supplied)
+**Owner direction (2026-12-13): do NOT turn frameworks into code yet.** First update/straighten the specs; every framework must be **standalone** (no required dependency on other frameworks). CAL needs a **v0.4**; FSVE must be **rebuilt from scratch** (the current `fsve_score.py` is a placeholder built from changelog text). The spec work list, the standalone acceptance checklist (S1–S8), the audit of the supplied specs and the owner-decision list (Q1–Q9) live in [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md). Code items below wait for signed-off specs.
 **Supplied so far (2026-12-13):** CAL v0.3, FUNCTIONAL-ARCHITECTURE v4.0, POLY-ENGINEER v2.2 → `frameworks/coding/`. Next uploads go into new domain subfolders; update `frameworks/README.md` index + the folder README (a test enforces this).
 **Rulings needed from the owner on discrepancies** (details in `frameworks/coding/README.md` §5):
 - [ ] D1: CAL v0.3 only references FTT-1..14, CAL-01..10, ECI-01..10 and §4–§8 from CAL v0.2 / PRAXIS v0.7 — please supply those documents (or confirm FA §14's function-level blocks are enough for FTT-1..14).

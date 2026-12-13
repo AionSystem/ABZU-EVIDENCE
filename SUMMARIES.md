@@ -17,6 +17,7 @@ Read STRUCTURE.mf first for the layout, then this file for meaning. Update both 
 | File | Summary |
 |---|---|
 | `frameworks/README.md` | Index of all frameworks, how they relate, shared vocabulary, how to add one, and the list of referenced-but-not-yet-supplied frameworks. |
+| `frameworks/FRAMEWORK-TASKS.md` | Work list for the *specifications*: the standalone rule (S1–S8), an audit of CAL/FA/POLY against it (all currently fail), what to build or update (**CAL v0.4**, **FSVE rebuild from scratch**, FA, POLY-ENGINEER, the not-yet-supplied frameworks), cross-cutting items (risk/failure-code catalogue, check catalogue, standalone linter), the per-framework workflow, and the owner decisions Q1–Q9. Frameworks are not turned into code until their specs are signed off. |
 | `frameworks/coding/README.md` | Detailed guide to the coding frameworks: structure, full check catalogues (FTT-1..14, APD-01..25, CAL-01..10, ECI-01..10), tier matrices, FA principles/FQI/anti-patterns, POLY-ENGINEER flags and manifest, **discrepancies D1–D9**, mapping to `src/`, and where-to-look-for-what with line numbers. |
 | `frameworks/coding/CAL-v0.3.md` | CODE-AS-LANGUAGE v0.3 — 59-check, three-layer (PRAXIS → APD → CAL/ECI) code governance. Verbatim. |
 | `frameworks/coding/FUNCTIONAL-ARCHITECTURE-v4.0.md` | FA v4.0 — function taxonomy, 20 principles, FQI scoring, metadata schema, 19 anti-patterns, 15 testing patterns, Pre-Check v1.2. Verbatim. |

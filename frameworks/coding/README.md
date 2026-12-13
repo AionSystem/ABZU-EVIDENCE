@@ -258,7 +258,7 @@ Built-ins: --list-roles [--format json|markdown]   --register
 
 ## 5. Discrepancies and gaps found while reading
 
-These are recorded, **not** fixed, because the specs are the owner's. Each is mirrored in `TASKS.md` for a ruling.
+These are recorded, **not** fixed in the spec files, because the specs are the owner's. D1–D4 and D7–D9 will be resolved by the new versions planned in [`../FRAMEWORK-TASKS.md`](../FRAMEWORK-TASKS.md) (CAL v0.4, FA update, POLY-ENGINEER v2.3), which must also satisfy the **standalone rule** (no required dependency on other frameworks) — that rule is the root cause of D1 and the reason CAL v0.4 must restate everything it currently takes "by reference". D6 is a code issue and waits for those new specs.
 
 | # | Finding | Where |
 |---|---|---|
