@@ -60,6 +60,12 @@ class LLMResult:
     status_code: Optional[int] = None
 
 
+def _redact(message: str, config: Config) -> str:
+    """Remove the API key from text that may be logged or written to a manifest (red-team R-L1)."""
+    key = config.llm_api_key
+    return message.replace(key, "[REDACTED]") if key else message
+
+
 def _log_failures(fn):
     """Log (never raise) when a call_llm result is a failure. No traceback is emitted."""
     @functools.wraps(fn)
@@ -123,21 +129,24 @@ def call_llm(
     except requests.exceptions.Timeout:
         return LLMResult(success=False, text=None, error=f"Timeout after {timeout}s calling {config.llm_url}")
     except requests.exceptions.ConnectionError as e:
-        return LLMResult(success=False, text=None, error=f"ConnectionError: {e}")
+        return LLMResult(success=False, text=None, error=_redact(f"ConnectionError: {e}", config))
     except Exception as e:
-        return LLMResult(success=False, text=None, error=f"Unexpected error during HTTP call: {e}")
+        return LLMResult(success=False, text=None, error=_redact(f"Unexpected error during HTTP call: {e}", config))
 
     if not response.ok:
         # Path B
         return LLMResult(
             success=False, text=None,
-            error=f"HTTP {response.status_code}: {response.text[:200]}",
+            error=_redact(f"HTTP {response.status_code}: {response.text[:200]}", config),
             status_code=response.status_code,
         )
 
     try:
         data = response.json()
         text: str = data["choices"][0]["message"]["content"]
+        if not isinstance(text, str):   # red-team R-L2: a non-string content must not reach callers as "text"
+            return LLMResult(success=False, text=None,
+                             error=f"LLM content is {type(text).__name__}, expected str")
         if not text:
             return LLMResult(success=False, text=None, error="LLM returned empty content")
         return LLMResult(success=True, text=text)

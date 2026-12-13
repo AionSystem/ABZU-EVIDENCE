@@ -22,6 +22,7 @@ import json
 import shutil
 import subprocess
 import sys
+import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,6 +32,7 @@ import dataclasses
 
 from ._text import strip_code_fence
 from ._validation import require
+from . import container
 from .cal_gate import run_cal_gate
 from .config import Config
 from .fa_gate import run_fa_gate
@@ -39,6 +41,7 @@ from .fsve_score import build_score_tensor, load_previous_ev
 from .llm import call_llm
 from .manifest import write_manifest
 from .pde_types import FindingsRegister
+from .safety_screen import screen_generated_code
 from .scanner import ScanResult, scan_test_dir
 
 
@@ -71,6 +74,57 @@ class AmplifyResult:
     smoke_issues: list
     dry_run: bool
     manifest: Optional[dict] = None
+
+
+_PASSTHROUGH_ENV = ("HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+                    "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "PIP_INDEX_URL", "PIP_EXTRA_INDEX_URL",
+                    "PIP_CERT", "PIP_PROXY")
+
+
+def _sandbox_env(sandbox: Path, venv: Path, for_install: bool = False) -> dict:
+    """
+    Minimal environment for sandbox subprocesses (red-team R-A2).
+
+    The host environment routinely holds secrets (LLM API keys, cloud tokens, ``AION_*``
+    settings). Generated tests run with none of them: only PATH to the venv, a throw-away HOME,
+    and (for ``pip install`` only) the proxy / CA / index variables needed to reach a package index.
+    """
+    env = {
+        "PATH": f"{venv / 'bin'}:/usr/bin:/bin",
+        "HOME": str(sandbox),
+        "TMPDIR": str(sandbox),
+        "VIRTUAL_ENV": str(venv),
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "LANG": "C.UTF-8",
+    }
+    if for_install:
+        env.update({k: os.environ[k] for k in _PASSTHROUGH_ENV if k in os.environ})
+    return env
+
+
+def _sandbox_rel(name: str, fallback: str) -> str:
+    """
+    A directory name that is safe to join under the sandbox (red-team R-A3).
+
+    ``sandbox / "/abs/path"`` evaluates to ``/abs/path`` and ``sandbox / "../x"`` escapes, so an
+    absolute or parent-relative ``target_dir`` / ``test_dir`` would make amplify write OUTSIDE the
+    sandbox. Such names collapse to their final component (or *fallback*).
+    """
+    p = Path(name)
+    if p.is_absolute() or ".." in p.parts:
+        return p.name if p.name not in ("", "..", ".") else fallback
+    return str(p) if str(p) not in ("", ".") else fallback
+
+
+def _copy_source(src: Path, dest: Path) -> None:
+    """
+    Copy the code under test into the sandbox (red-team R-A3).
+
+    ``symlinks=True`` copies links AS links; the default follows them and would copy whatever they
+    point at (a link to ~/.ssh, say) into the sandbox, where generated code can read it.
+    """
+    shutil.copytree(src, dest, dirs_exist_ok=True, symlinks=True)
 
 
 def _clean_code(raw: str) -> str:
@@ -108,6 +162,7 @@ def _parse_pytest_json(report_path: Path) -> dict:
 
 
 def _run_pytest_in_sandbox(test_dir: Path, venv: Path, report_path: Path) -> dict:
+    sandbox = venv.parent
     python = venv / "bin" / "python"
     if not python.exists():
         return {"passed": 0, "failed": 0, "pass_rate": 0.0,
@@ -118,6 +173,7 @@ def _run_pytest_in_sandbox(test_dir: Path, venv: Path, report_path: Path) -> dic
              "--tb=short", "-q", "--no-header",
              "--json-report", f"--json-report-file={report_path}"],
             capture_output=True, text=True, timeout=120,
+            env=_sandbox_env(sandbox, venv), cwd=str(sandbox),
         )
         parsed = _parse_pytest_json(report_path)
         parsed["output"] = result.stdout[-4000:] + result.stderr[-1000:]
@@ -189,6 +245,10 @@ def amplify(
         config = Config.from_env()
     if threshold is None:
         threshold = config.pass_threshold
+    # Tool-totality findings T-2/T-3: these used to be accepted silently (threshold 5 can never be
+    # reached; num_tests <= 0 asks the LLM for nothing) and surface later as a confusing failure.
+    require(0.0 < threshold <= 1.0, f"threshold must be in (0.0, 1.0], got {threshold}")
+    require(num_tests >= 1, f"num_tests must be >= 1, got {num_tests}")
 
     src_files = sorted(Path(target_dir).rglob("*.py"))[:20]
     src_text = "\n".join(
@@ -230,6 +290,17 @@ def amplify(
 
     raw_tests = _clean_code(llm_result.text or "")
 
+    # R-A1: generated code is screened BEFORE it can be executed. Refusal is not a pass.
+    screen = screen_generated_code(raw_tests)
+    if screen.parsed and not screen.safe and not dry_run:
+        issues = [f"generated tests refused (not executed): {f.rule} line {f.line}: {f.detail}"
+                  for f in screen.findings]
+        return AmplifyResult(
+            attempts=0, best_pass_rate=0.0, threshold_reached=False,
+            committed=False, forge_result=None, fsve_tensor=None,
+            llm_errors=[], smoke_issues=issues, dry_run=False,
+        )
+
     if dry_run:
         print("🔍 DRY RUN — first 500 chars of generated tests:")
         print(raw_tests[:500] + ("..." if len(raw_tests) > 500 else ""))
@@ -258,28 +329,45 @@ def amplify(
         venv = sandbox / "venv"
         report_path = sandbox / "pytest_report.json"
 
-        try:
-            subprocess.run([sys.executable, "-m", "venv", str(venv)],
-                           check=True, capture_output=True, timeout=60)
-        except Exception as e:
-            smoke_issues.append(f"venv creation failed: {e}")
-            return AmplifyResult(
-                attempts=0, best_pass_rate=0.0, threshold_reached=False,
-                committed=False, forge_result=None, fsve_tensor=None,
-                llm_errors=[], smoke_issues=smoke_issues, dry_run=False,
-            )
-
-        pip = venv / "bin" / "pip"
-        for tool in test_tools:
+        runtime = None
+        if config.sandbox_mode == "container":
+            # Fail CLOSED (AION_SANDBOX design, Part 7): a requested container is never silently
+            # replaced by the weaker venv.
+            runtime = container.detect_runtime()
+            if runtime is None or not container.ensure_image(runtime):
+                smoke_issues.append(
+                    "container sandbox requested but no usable runtime/image (docker or podman with a running "
+                    "daemon); generated code was NOT executed (fail closed, no fallback to venv)")
+                return AmplifyResult(
+                    attempts=0, best_pass_rate=0.0, threshold_reached=False,
+                    committed=False, forge_result=None, fsve_tensor=None,
+                    llm_errors=[], smoke_issues=smoke_issues, dry_run=False,
+                )
+            test_tools = []     # tools come from the image, not from pip in the sandbox
+        else:
             try:
-                subprocess.run([str(pip), "install", tool, "--quiet"],
+                subprocess.run([sys.executable, "-m", "venv", str(venv)],
                                check=True, capture_output=True, timeout=60)
             except Exception as e:
-                smoke_issues.append(f"sandbox install {tool}: {e}")
-                sandbox_install_failures += 1
+                smoke_issues.append(f"venv creation failed: {e}")
+                return AmplifyResult(
+                    attempts=0, best_pass_rate=0.0, threshold_reached=False,
+                    committed=False, forge_result=None, fsve_tensor=None,
+                    llm_errors=[], smoke_issues=smoke_issues, dry_run=False,
+                )
 
-        shutil.copytree(Path(target_dir), sandbox / target_dir, dirs_exist_ok=True)
-        sandbox_test_dir = sandbox / test_dir
+            pip = venv / "bin" / "pip"
+            for tool in test_tools:
+                try:
+                    subprocess.run([str(pip), "install", "--quiet", "--", tool],
+                                   check=True, capture_output=True, timeout=60,
+                                   env=_sandbox_env(sandbox, venv, for_install=True))
+                except Exception as e:
+                    smoke_issues.append(f"sandbox install {tool}: {e}")
+                    sandbox_install_failures += 1
+
+        _copy_source(Path(target_dir), sandbox / _sandbox_rel(target_dir, "src"))
+        sandbox_test_dir = sandbox / _sandbox_rel(test_dir, "tests")
         sandbox_test_dir.mkdir(parents=True, exist_ok=True)
         sandbox_test_file = sandbox_test_dir / "test_amplified.py"
         sandbox_test_file.write_text(raw_tests, encoding="utf-8")
@@ -288,7 +376,13 @@ def amplify(
         # CALIBRATION_LOOP_INVARIANT holds: attempt=0, best_pass_rate=0.0
         while attempt < config.max_retries:
             print(f"\n🧪 Sandbox pytest run ({attempt + 1}/{config.max_retries})...")
-            result = _run_pytest_in_sandbox(sandbox_test_dir, venv, report_path)
+            if runtime is not None:
+                report_dir = sandbox / "report"
+                report_dir.mkdir(exist_ok=True)
+                report_dir.chmod(0o777)       # the container runs as an unprivileged uid
+                result = container.run_pytest_in_container(runtime, sandbox_test_dir, report_dir)
+            else:
+                result = _run_pytest_in_sandbox(sandbox_test_dir, venv, report_path)
             pass_rate = result["pass_rate"]
             if pass_rate > best_pass_rate:
                 best_pass_rate = pass_rate
@@ -302,6 +396,12 @@ def amplify(
                 llm_errors.append(f"Fix attempt {attempt+1}: {fix_result.error}")
                 break
             raw_tests = _clean_code(fix_result.text or "")
+            fix_screen = screen_generated_code(raw_tests)
+            if fix_screen.parsed and not fix_screen.safe:
+                smoke_issues.extend(
+                    f"fix attempt {attempt+1} refused (not executed): {f.rule} line {f.line}: {f.detail}"
+                    for f in fix_screen.findings)
+                break
             sandbox_test_file.write_text(raw_tests, encoding="utf-8")
             attempt += 1
         # CALIBRATION_LOOP_INVARIANT holds at exit

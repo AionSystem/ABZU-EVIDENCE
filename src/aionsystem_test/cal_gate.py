@@ -72,16 +72,15 @@ def _check_loop_invariant(
 ) -> list[PDEFinding]:
     findings: list[PDEFinding] = []
     lines = source.splitlines()
-    seen_buckets: set = set()
 
     for node in ast.walk(tree):
         if len(findings) >= max_findings:
             break
         if isinstance(node, (ast.For, ast.While)):
-            bucket = _lineno_bucket(node.lineno)
-            if bucket in seen_buckets:
-                continue
-            seen_buckets.add(bucket)
+            # Invariant-test finding I-1: this used to skip every loop that fell in the same
+            # 20-line absolute bucket as an earlier loop, so a documented loop could hide an
+            # undocumented one next to it, and moving code down a few lines changed the verdict.
+            # Each loop is now judged on its own (ast.walk yields each node once).
             loop_line = node.lineno - 1
             context = "\n".join(lines[max(0, loop_line - 3): loop_line + 1])
             if "invariant" not in context.lower():

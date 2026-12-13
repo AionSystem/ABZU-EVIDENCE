@@ -42,3 +42,40 @@ def run_fuzz_corpus(harness, n=300, seed=1234, max_len=512):
     for blob in inputs:
         harness(atheris.FuzzedDataProvider(blob))
     return len(inputs)
+
+
+# ── real vs mocked classification (used by conftest.pytest_collection_modifyitems) ──────────
+# mocked = the test, its class, or any fixture it uses replaces behaviour of the code under test
+#          or of the outside world (monkeypatch.setattr, unittest.mock, `responses`, freezegun).
+# real   = everything else: real code, real files, real subprocesses, real loopback sockets.
+# Setting environment variables or the working directory is NOT mocking.
+import inspect
+import re
+
+MOCK_RE = re.compile(
+    r"monkeypatch\.(setattr|setitem|delattr|delitem)\b|unittest\.mock|\bMagicMock\b|\bAsyncMock\b"
+    r"|\bmock\.patch\b|\bpatch\(|\bpatch\.object\b|\bmocker\b|\bresponses\.(activate|add|start)\b"
+    r"|\bfreeze_time\b|\bMock\("
+)
+
+
+def _source_of(obj) -> str:
+    try:
+        return inspect.getsource(obj)
+    except (OSError, TypeError):
+        return ""
+
+
+def classify_item(item) -> str:
+    """Return 'mocked' or 'real' for a collected test item."""
+    chunks = [_source_of(getattr(item, "function", None) or getattr(item, "obj", None))]
+    cls = getattr(item, "cls", None)
+    if cls is not None:
+        chunks.append(_source_of(cls))
+    info = getattr(item, "_fixtureinfo", None)
+    if info is not None:
+        for defs in info.name2fixturedefs.values():
+            for d in defs:
+                if not (getattr(d.func, "__module__", "") or "").startswith(("_pytest", "pytest")):
+                    chunks.append(_source_of(d.func))   # skip pytest's own fixtures (their docstrings mention patching)
+    return "mocked" if MOCK_RE.search("\n".join(chunks)) else "real"

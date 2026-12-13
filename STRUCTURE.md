@@ -106,7 +106,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       BEDROCK-PROMPTING-PROTOCOL-v1.0.md  # six LLM failure modes + 7-line directive block
       CURRENT-RIDER-PROTOCOL-v3.1.md      # identity-framed delivery of the Bedrock directives
 
-  src/aionsystem_test/          # the package (13 modules)
+  src/aionsystem_test/          # the package (15 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
     _validation.py              # require() -> ValueError (no asserts in the package)
     _text.py                    # strip_code_fence()
@@ -124,8 +124,10 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
     forge_audit.py              # FORGE v2.1 cross-gate merge, dedupe, verdict
     fsve_score.py               # FSVE v4.3 sealed ScoreTensor
     manifest.py                 # sealed compliance_manifest.json writer
+    safety_screen.py            # static AST screen for LLM-generated code, run before execution
+    container.py                # optional Docker/Podman sandbox: hardened argv, fail-closed, no network
 
-  tests/                        # 55 test files in 13 categories
+  tests/                        # 68 test files in 17 categories
     helpers.py                  # build_finding/build_register wrappers with test defaults
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
@@ -138,6 +140,10 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
     mutation/                   # mutmut.ini + mutation target tests (1)
     security/                   # atheris fuzz, bandit, unicode edge cases (5)
     survivability/              # chaos tests: llm, manifest, pypi; async resilience (4)
+    redteam/                    # adversarial tests: hostile LLM/PyPI/files/state/CLI/container, always real
+    invariants/                 # law-based tests: symmetry, irrelevance, monotonicity, determinism (UVM method)
+    oracle/                     # differential tests against an independently structured reference (oracle.py)
+    loopback.py                 # programmable REAL http server on 127.0.0.1 used by redteam/ and invariants/
     cleanliness/                # coverage gate, safety scan, benchmark baseline, tox.ini (3)
     isolation/                  # deal contracts, memory ceiling, module-state audit (3)
     observability/              # idempotency, log structure, cross-version compat (3)
@@ -162,7 +168,7 @@ Intra-package imports only, from source.
 ```mermaid
 flowchart LR
   cli --> amplify & magnify & config
-  amplify --> cal_gate & fa_gate & forge_audit & fsve_score & manifest & llm & scanner
+  amplify --> container & safety_screen & cal_gate & fa_gate & forge_audit & fsve_score & manifest & llm & scanner
   magnify --> forge_audit & llm & manifest & pypi_checker & scanner & stages
   manifest --> forge_audit & fsve_score
   cal_gate & fa_gate & forge_audit --> pde_types
@@ -170,7 +176,7 @@ flowchart LR
 
 ## 4. Tests by category
 
-55 test files in 13 categories; 891 tests pass (1 skipped) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
+68 test files in 17 categories; 2118 tests pass (3 skipped; 1968 real, 153 mocked; 336 red-team, 861 invariant, 9 oracle) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
 
 | Category | What it proves |
 |---|---|
@@ -181,6 +187,9 @@ flowchart LR
 | `mutation/` | `mutmut` config + mutation-target tests |
 | `security/` | atheris fuzz harnesses (deterministic corpus), bandit, unicode edge cases |
 | `survivability/` | chaos / failure injection (llm, manifest, pypi), async resilience |
+| `invariants/` | laws that must hold for every program (renaming, relocation, padding, comments, monotonicity) over seeded cases |
+| `oracle/` | package vs an independently structured second implementation (names, fences, excerpts, screen, seal) |
+| `redteam/` | adversarial attacks on the package over real sockets, files and subprocesses (see `tests/README.md`) |
 | `cleanliness/` | coverage gate, dependency audit, benchmark baseline, `tox.ini` |
 | `isolation/` | `deal` contracts, memory ceiling, module-state audit |
 | `observability/` | idempotency, log structure, cross-version manifest compatibility |

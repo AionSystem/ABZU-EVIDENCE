@@ -31,6 +31,8 @@ Frameworks applied:
 """
 
 import logging
+import os
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -44,6 +46,16 @@ from ._validation import require
 logger = logging.getLogger(__name__)
 
 PYPI_JSON_URL = "https://pypi.org/pypi/{}/json"
+
+# PEP 508 distribution-name grammar, bounded. Red-team R-M1: package names arrive from an LLM and
+# end up in a URL and in a ``pip install`` argv, so anything that is not a plain name
+# (options like ``--index-url``, paths, URLs, ``name==1``, whitespace, control chars) is refused.
+_PACKAGE_NAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?")
+
+
+def is_valid_package_name(name: object) -> bool:
+    """True iff *name* is a plain PEP 508 distribution name of at most 100 characters."""
+    return isinstance(name, str) and _PACKAGE_NAME_RE.fullmatch(name) is not None
 
 # ── CACHE_ISOLATION_INVARIANT: _cache is only mutated while _cache_lock is held ──
 _cache: dict[str, dict] = {}
@@ -93,7 +105,7 @@ def _fetch_release(package_name: str, timeout: int = 5) -> tuple:
 
     CAL FTT-2 (Machine's Eye): every path is handled; nothing raises.
     """
-    url = PYPI_JSON_URL.format(package_name)
+    url = os.environ.get("AION_PYPI_JSON_URL", PYPI_JSON_URL).format(package_name)
     try:
         resp = requests.get(url, timeout=timeout)
     except requests.exceptions.Timeout:
@@ -143,6 +155,7 @@ def get_freshness(
       computability_class: IO-BOUND, terminates in O(1) network calls, bounded by timeout
     """
     require(package_name, "package_name must be non-empty")
+    require(is_valid_package_name(package_name), f"invalid package name: {package_name!r}")
     require(max_package_age_days > 0, "max_package_age_days must be positive")
     require(cache_ttl > 0, "cache_ttl must be positive")
 
