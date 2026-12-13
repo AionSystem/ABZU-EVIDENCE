@@ -1,7 +1,7 @@
 """
 llm.py — LLM call abstraction.
 
-Version: 1.3.0
+Version: 1.4.0
 CAL v0.3:
   FTT-2 (Machine's Eye): every path through call_llm() is handled — HTTP error,
     JSON decode error, missing keys, and unexpected exception all produce

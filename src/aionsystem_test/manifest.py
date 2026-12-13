@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
+from . import __version__
 from ._validation import require
 from .fsve_score import ScoreTensor
 from .forge_audit import ForgeAuditResult
@@ -113,7 +114,7 @@ def write_manifest(
 
     manifest: dict = {
         "schema_version": "1.4",
-        "engine_version": "1.4.0",
+        "engine_version": __version__,
         "frameworks_applied": {
             "CAL": "v0.3", "FA": "v4.0", "FSVE": "v4.3",
             "POLY_ENGINEER": "v2.2", "FORGE": "v2.1", "PDE": "v0.5",

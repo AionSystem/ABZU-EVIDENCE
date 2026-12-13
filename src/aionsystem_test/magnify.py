@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from ._text import strip_code_fence
 from ._validation import require
 from .config import Config
 from .forge_audit import merge_gate_registers
@@ -108,7 +109,7 @@ def magnify(
     parse_error: Optional[str] = None
     candidates: list = []
     try:
-        cleaned = raw.strip().lstrip("```json").lstrip("```").rstrip("```").strip()
+        cleaned = strip_code_fence(raw)
         parsed = json.loads(cleaned)
         candidates = [p for p in (parsed if isinstance(parsed, list) else []) if isinstance(p, str) and p and len(p) < 100]
     except json.JSONDecodeError as e:

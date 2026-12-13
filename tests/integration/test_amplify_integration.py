@@ -39,20 +39,21 @@ def test_dry_run_commits_nothing_and_never_runs_sandbox(env):
 def test_threshold_reached_commits_generated_tests(env):
     r = run(env)
     assert r.threshold_reached and r.committed
-    assert (env.tmp / "tests" / "test_amplified.py").read_text() == GOOD_TESTS.strip()
+    assert (env.tmp / "tests" / "test_amplified.py").read_text() == GOOD_TESTS
 
 
 def test_markdown_fences_are_stripped_before_commit(env):
     env.llm_text = "```python\n" + GOOD_TESTS + "```"
     run(env)
-    assert (env.tmp / "tests" / "test_amplified.py").read_text() == GOOD_TESTS.strip()
+    assert (env.tmp / "tests" / "test_amplified.py").read_text() == GOOD_TESTS
 
 
 def test_threshold_not_reached_saves_fallback_not_commit(env):
     env.pass_rates = [0.2]
     r = run(env)
     assert not r.threshold_reached and not r.committed
-    assert (env.tmp / "last_amplified_attempt.py").exists()
+    assert (env.tmp / "out" / "last_amplified_attempt.py").exists()
+    assert not (env.tmp / "last_amplified_attempt.py").exists()  # nothing written to the cwd
     assert not (env.tmp / "tests" / "test_amplified.py").exists()
     assert env.pytest_calls == 3  # max_retries
     assert r.manifest is not None  # the manifest is still written for failed runs
@@ -128,3 +129,31 @@ def test_sandbox_venv_failure_returns_smoke_issue(env, monkeypatch):
     monkeypatch.setattr(amp.subprocess, "run", bad_run)
     r = run(env)
     assert r.attempts == 0 and any("venv creation failed" in s for s in r.smoke_issues) and not r.committed
+
+
+def test_fragility_axis_counts_failed_sandbox_installs(env, monkeypatch):
+    calls = {"n": 0}
+
+    def run(cmd, *a, **k):
+        calls["n"] += 1
+        if "install" in [str(c) for c in cmd]:
+            raise OSError("pip failed")
+        return types_ns(stdout="", stderr="", returncode=0)
+
+    from types import SimpleNamespace as types_ns
+    monkeypatch.setattr(amp.subprocess, "run", run)
+    r = run_amp(env)
+    assert r.fsve_tensor.f_x == 1.0 and any("sandbox install" in s for s in r.smoke_issues)
+
+
+def run_amp(env):
+    return amp.amplify(target_dir="src", test_dir="tests", config=env.cfg())
+
+
+def test_committed_file_ends_with_newline(env):
+    run_amp(env)
+    assert (env.tmp / "tests" / "test_amplified.py").read_text().endswith("\n")
+
+
+def test_fragility_zero_when_all_sandbox_installs_succeed(env):
+    assert run_amp(env).fsve_tensor.f_x == 0.0

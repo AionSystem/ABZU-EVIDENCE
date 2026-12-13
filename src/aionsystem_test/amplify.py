@@ -29,6 +29,7 @@ from typing import Optional
 
 import dataclasses
 
+from ._text import strip_code_fence
 from ._validation import require
 from .cal_gate import run_cal_gate
 from .config import Config
@@ -86,16 +87,8 @@ def _clean_code(raw: str) -> str:
       abstraction_bargain: callers receive clean Python source;
         markdown fence artefacts are removed. Inner fences preserved.
     """
-    s = raw.strip()
-    # Remove leading fence (```python or ```)
-    if s.startswith("```"):
-        first_newline = s.find("\n")
-        if first_newline != -1:
-            s = s[first_newline + 1:]
-    # Remove trailing fence
-    if s.endswith("```"):
-        s = s[:-3].rstrip()
-    return s.strip()
+    s = strip_code_fence(raw)
+    return s + "\n" if s else s  # POSIX: files end with a newline
 
 
 def _parse_pytest_json(report_path: Path) -> dict:
@@ -255,6 +248,7 @@ def amplify(
         )
 
     best_pass_rate = 0.0
+    sandbox_install_failures = 0  # feeds the FSVE fragility axis (F_x)
     threshold_reached = False
     final_raw_tests = raw_tests
     smoke_issues: list = []
@@ -282,6 +276,7 @@ def amplify(
                                check=True, capture_output=True, timeout=60)
             except Exception as e:
                 smoke_issues.append(f"sandbox install {tool}: {e}")
+                sandbox_install_failures += 1
 
         shutil.copytree(Path(target_dir), sandbox / target_dir, dirs_exist_ok=True)
         sandbox_test_dir = sandbox / test_dir
@@ -332,8 +327,8 @@ def amplify(
     fsve_tensor = build_score_tensor(
         coverage_fraction=scan.coverage_report.composite_testable_fraction,
         pass_rate=best_pass_rate,
-        fragile_packages=0,
-        total_packages=0,
+        fragile_packages=sandbox_install_failures,
+        total_packages=len(test_tools),
         previous_ev=previous_ev,
         volatility_cap=config.fsve_tm_volatility_cap,
     )
@@ -350,7 +345,8 @@ def amplify(
         committed = True
         print(f"✅ Committed to {dest}")
     elif not threshold_reached:
-        fallback = Path("last_amplified_attempt.py")
+        fallback = Path(config.manifest_dir) / "last_amplified_attempt.py"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
         fallback.write_text(final_raw_tests, encoding="utf-8")
         print(f"⚠️  Best pass rate: {best_pass_rate:.1%}. Saved to {fallback}")
     else:
