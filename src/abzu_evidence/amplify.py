@@ -39,7 +39,7 @@ from .fa_gate import run_fa_gate
 from .forge_audit import ForgeAuditResult, merge_gate_registers
 from .fsve_score import build_score_tensor, load_previous_ev
 from .llm import call_llm
-from .manifest import write_manifest
+from .manifest import gate_status_for, write_manifest
 from .pde_types import FindingsRegister
 from .safety_screen import screen_generated_code
 from .scanner import ScanResult, scan_test_dir
@@ -474,6 +474,8 @@ def amplify(
         smoke_test_issues=smoke_issues + llm_errors,
         manifest_dir=config.manifest_dir,
         dry_run=False,
+        gate_status=gate_status_for("amplify", config.cal_compliance, config.fa_compliance,
+                                    config.skip_compliance, forge_result, fsve_tensor),
     )
 
     return AmplifyResult(

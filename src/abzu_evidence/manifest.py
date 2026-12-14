@@ -50,6 +50,63 @@ def _serialise(obj: Any) -> Any:
     return str(obj)
 
 
+# What each cited framework is actually implemented as (threat model gap K5): the version numbers in
+# `frameworks_applied` name the SPECIFICATIONS the gates are modelled on, not full implementations.
+IMPLEMENTED_SCOPE = {
+    "CAL": "6 heuristic AST checks of the 59 in CAL v0.3",
+    "FA": "3 docstring/keyword checks of Functional Architecture v4.0",
+    "FSVE": "PLACEHOLDER: EV from coverage and pass rate; not FSVE v4.4",
+    "POLY_ENGINEER": "tier handling only",
+    "FORGE": "merge of the CAL and FA registers into one verdict",
+    "PDE": "finding types and score from the v0.5 description; diverges from PDE v0.6 (D53)",
+}
+
+# Per-gate states. A gate that was not requested or not applicable must never read as a pass.
+GATE_STATES = ("ENFORCED", "NOT_REQUESTED", "BYPASSED", "NOT_APPLICABLE", "NOT_RUN", "PLACEHOLDER")
+
+
+def gate_status_for(role: str, cal_requested: bool, fa_requested: bool, skip_compliance: bool,
+                    forge_result=None, fsve_tensor=None) -> dict:
+    """
+    The honest state of every gate for this run:
+      ENFORCED       the gate ran and its findings are in the manifest
+      NOT_REQUESTED  the operator did not ask for it (default); nothing was checked
+      BYPASSED       the operator asked to skip compliance; nothing was checked, and says so
+      NOT_APPLICABLE the run has no code to gate (magnify)
+      NOT_RUN        it was requested but did not produce a result
+      PLACEHOLDER    code stands in for the specified component (FSVE)
+    """
+    if role == "magnify":
+        return {"CAL": "NOT_APPLICABLE", "FA": "NOT_APPLICABLE", "FORGE": "NOT_APPLICABLE",
+                "FSVE": "NOT_APPLICABLE"}
+
+    def one(requested, register_present):
+        if skip_compliance:
+            return "BYPASSED"
+        if register_present:
+            return "ENFORCED"
+        return "NOT_RUN" if requested else "NOT_REQUESTED"
+
+    cal = getattr(forge_result, "cal_register", None) is not None
+    fa = getattr(forge_result, "fa_register", None) is not None
+    if forge_result is None:
+        forge = "BYPASSED" if skip_compliance else "NOT_RUN"
+    elif forge_result.dcg_status == "BYPASSED":
+        forge = "BYPASSED"
+    elif forge_result.dcg_status in ("NOT_ASSESSED", "NOT_APPLICABLE"):
+        forge = "NOT_REQUESTED" if forge_result.dcg_status == "NOT_ASSESSED" else "NOT_APPLICABLE"
+    else:
+        forge = "ENFORCED"
+    return {"CAL": one(cal_requested, cal), "FA": one(fa_requested, fa), "FORGE": forge,
+            "FSVE": "PLACEHOLDER" if fsve_tensor is not None else "NOT_RUN"}
+
+
+def needs_human_review(forge_result) -> bool:
+    """True when the verdict is not a clean pass: a bypassed gate or an escalation to a human (exit code 3)."""
+    return forge_result is not None and (forge_result.dcg_status == "BYPASSED"
+                                         or forge_result.cgp_action == "HUMAN_REVIEW")
+
+
 def write_manifest(
     role: str,
     input_task_hash: str,
@@ -58,6 +115,7 @@ def write_manifest(
     smoke_test_issues: Optional[list] = None,
     manifest_dir: str = ".",
     dry_run: bool = False,
+    gate_status: Optional[dict] = None,
 ) -> dict:
     """
     Build and write the compliance manifest.
@@ -113,12 +171,15 @@ def write_manifest(
         }
 
     manifest: dict = {
-        "schema_version": "1.4",
+        "schema_version": "1.5",
         "engine_version": __version__,
         "frameworks_applied": {
             "CAL": "v0.3", "FA": "v4.0", "FSVE": "v4.3",
             "POLY_ENGINEER": "v2.2", "FORGE": "v2.1", "PDE": "v0.5",
         },
+        "implemented_scope": IMPLEMENTED_SCOPE,
+        "gate_status": gate_status if gate_status is not None else {"UNSPECIFIED": "NOT_RUN"},
+        "needs_human_review": needs_human_review(forge_result),
         "role": role,
         "input_task_hash": input_task_hash,
         "timestamp": timestamp,
