@@ -1,18 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-labelledby="t d">
   <title id="t">ABZU-EVIDENCE</title>
-  <desc id="d">Concentric rings over a wave, around a sealed diamond: waters of origin, evidence sealed.</desc>
+  <desc id="d">A notary-style seal: a ring of impression ticks around layered waters, with a sealed diamond holding three cuneiform-style wedges. Waters of origin, evidence sealed.</desc>
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1a6b9a"/>
-      <stop offset="1" stop-color="#6b3fa0"/>
+      <stop offset="0" stop-color="#2aa4d6"/>
+      <stop offset="1" stop-color="#8a5cd0"/>
     </linearGradient>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12456b"/>
+      <stop offset="1" stop-color="#0a1626"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="40%">
+      <stop offset="0" stop-color="#8fe3ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#8fe3ff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="well"><circle cx="200" cy="190" r="128"/></clipPath>
+    <path id="wedge" d="M0 0 L8 0 L4 22 Z"/>
   </defs>
-  <circle cx="120" cy="120" r="108" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.35"/>
-  <circle cx="120" cy="120" r="92" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.55"/>
-  <circle cx="120" cy="120" r="76" fill="none" stroke="url(#g)" stroke-width="4"/>
-  <path d="M44 128 q19 -22 38 0 t38 0 t38 0 t38 0" fill="none" stroke="#1a6b9a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M44 146 q19 -22 38 0 t38 0 t38 0 t38 0" fill="none" stroke="#6b3fa0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-  <path d="M120 62 L150 100 L120 138 L90 100 Z" fill="url(#g)"/>
-  <path d="M120 78 L136 100 L120 122 L104 100 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
-  <text x="120" y="196" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="6" fill="#1a6b9a">ABZU</text>
+
+  <rect width="400" height="400" rx="40" fill="#08121f"/>
+
+  <!-- outer custody rings -->
+  <circle cx="200" cy="190" r="176" fill="none" stroke="url(#g)" stroke-width="2" opacity="0.35"/>
+  <circle cx="200" cy="190" r="168" fill="none" stroke="url(#g)" stroke-width="7" stroke-dasharray="3 6.4" opacity="0.8"/>
+  <circle cx="200" cy="190" r="152" fill="none" stroke="url(#g)" stroke-width="2.5" opacity="0.6"/>
+  <circle cx="200" cy="190" r="140" fill="none" stroke="url(#g)" stroke-width="4"/>
+
+  <!-- the waters -->
+  <g clip-path="url(#well)">
+    <rect x="60" y="50" width="280" height="280" fill="url(#deep)"/>
+    <rect x="60" y="50" width="280" height="280" fill="url(#glow)"/>
+    <path d="M60 170 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0 V340 H60 Z" fill="#1a6b9a" opacity="0.55"/>
+    <path d="M60 200 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0 V340 H60 Z" fill="#3b4fa8" opacity="0.6"/>
+    <path d="M60 232 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0 V340 H60 Z" fill="#6b3fa0" opacity="0.75"/>
+    <path d="M60 170 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0" fill="none" stroke="#bfefff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+    <path d="M60 200 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0" fill="none" stroke="#9fb4ff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    <path d="M60 232 q23 -26 46 0 t46 0 t46 0 t46 0 t46 0 t46 0" fill="none" stroke="#c9a7f2" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+    <!-- rising origin droplets -->
+    <circle cx="124" cy="262" r="3" fill="#bfefff" opacity="0.7"/>
+    <circle cx="276" cy="270" r="2.5" fill="#bfefff" opacity="0.6"/>
+    <circle cx="150" cy="288" r="2" fill="#c9a7f2" opacity="0.7"/>
+    <circle cx="252" cy="296" r="3.5" fill="#c9a7f2" opacity="0.5"/>
+  </g>
+
+  <!-- sealed diamond -->
+  <path d="M200 92 L252 150 L200 208 L148 150 Z" fill="#08121f" opacity="0.55"/>
+  <path d="M200 98 L246 150 L200 202 L154 150 Z" fill="url(#g)" stroke="#e8f8ff" stroke-width="2.5"/>
+  <path d="M200 116 L228 150 L200 184 L172 150 Z" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.95"/>
+  <!-- three wedges: the mark pressed into the seal -->
+  <g fill="#ffffff" opacity="0.95">
+    <use href="#wedge" transform="translate(184 138) scale(0.9)"/>
+    <use href="#wedge" transform="translate(196 138) scale(0.9)"/>
+    <use href="#wedge" transform="translate(208 138) scale(0.9)"/>
+  </g>
+  <rect x="180" y="164" width="40" height="3" rx="1.5" fill="#ffffff" opacity="0.8"/>
+
+  <!-- wordmark -->
+  <text x="200" y="362" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="34" font-weight="700" letter-spacing="12" fill="#e8f8ff">ABZU</text>
+  <text x="200" y="384" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="5" fill="#2aa4d6">EVIDENCE SEALED</text>
 </svg>
