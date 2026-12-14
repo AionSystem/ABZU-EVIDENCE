@@ -208,7 +208,7 @@ S1–S4 ✔ (SG optional; revision log arithmetic reconciles), S7 ✔ (§7, §22
 S1–S3 ✔, S4 ~ (no changelog in the public edition), S7 ✔ (record template), S8 ✔. Declares its own failure modes; CC BY 4.0 (only licensed spec in the library).
 
 ### AION_SANDBOX Parts 1-7 and tree — `sandbox/`
-S1 ✔, S2 ~ (cites SG, Protocol v3.3 and the Reader Pipeline spec; the last two **not supplied**), S3 ✔, S4 ✔ (§7.8 integrity record), S7 ✔ (profile/event/seal as text), S8 ✗ (**D79–D92**). Status UNAUDITED, design only. **Ported** into `src/aionsystem_test/sandbox/` (profiles, audit chain, lifecycle, concurrency, handshake; container and process backends). Open: Q41–Q43.
+S1 ✔, S2 ~ (cites SG, Protocol v3.3 and the Reader Pipeline spec; the last two **not supplied**), S3 ✔, S4 ✔ (§7.8 integrity record), S7 ✔ (profile/event/seal as text), S8 ✗ (**D79–D92**). Status UNAUDITED, design only. **Ported** into `src/abzu_evidence/sandbox/` (profiles, audit chain, lifecycle, concurrency, handshake; container and process backends). Open: Q41–Q43.
 
 ### THE CONSTITUTION v3.0 (three volumes) and Constitutional Engine v2.2 — `constitution/`
 S1 ~ (cites instruments not supplied), S2 ✔, S3 ~ (Laws 7/8 reserved; ecosystem parts unexercisable), S4 ~ (hash chain has six placeholder links, **D99**; canonical hash unverifiable from a PDF), S7 ✗ (PDF; the engine encodes v2.2 only), S8 ~ (**D98-D106**). Prepared from text extraction and targeted checks, **not read in full**. The engine was run in a scrubbed environment: 4 PASS / 4 FAIL printed, exit 0. Open: Q45, Q46.
@@ -254,7 +254,7 @@ Open questions for the owner: new checks or sources to add in v0.4? Keep "59" as
 FSVE v4.4 and FSVE-EXTENSIONS v2.0 are **shelved**; they stay in `scoring/` as reference only. The scoring framework going forward is Scoring Bedrock. Work list:
 - [ ] **SCORING BEDROCK → v0.7:** resolve its 10 open items (O-1…O-10: class extension rules, tolerance verification, minimum report format, default contest resolution, qualified-person definition, regressive-mode measurement, earliest-expiry rule, cross-language scoring, versioning whitelist); make it **standalone** by defining the Structural Grammar primitives it uses inline (S1/S2) — or supply SG and treat it as an explicit dependency (`?`); add an exit gate (S4); run the independent audit its status says is missing.
 - [ ] **Re-point every framework that cites FSVE (D15):** SBUP (T4 "FSVE ScoreTensor"), CAL v0.3, POLY-ENGINEER v2.2, RMF v0.6 §8.5/§9.3 → Scoring Bedrock's `Score` object or nothing.
-- [ ] **Decide the fate of `src/aionsystem_test/fsve_score.py`** (a placeholder that is *not* an FSVE v4.4 implementation — D14), the manifest `fsve_score` block, and the 15 test files that use it: replace with an SB `Score` projection (design first, **no code until SB is signed off**).
+- [ ] **Decide the fate of `src/abzu_evidence/fsve_score.py`** (a placeholder that is *not* an FSVE v4.4 implementation — D14), the manifest `fsve_score` block, and the 15 test files that use it: replace with an SB `Score` projection (design first, **no code until SB is signed off**).
 - [ ] Map the package's outputs onto SB §5.1 fields (Applicable-classes, Valid-until, Verified-by/level, Contest-status, Threshold-sources, Supersedes) — see `scoring/README.md` §6.
 - [ ] Owner to confirm FSVE v4.4 / EXTENSIONS are archive-only (Q14).
 

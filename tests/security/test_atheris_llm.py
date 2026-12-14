@@ -10,8 +10,8 @@ import responses
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from aionsystem_test.config import Config
-from aionsystem_test.llm import LLMResult, call_llm
+from abzu_evidence.config import Config
+from abzu_evidence.llm import LLMResult, call_llm
 from helpers import run_fuzz_corpus
 
 URL = "http://fuzz.test/v1"

@@ -1,7 +1,7 @@
 """
 pypi_checker.py — PyPI freshness gate with temporal decay and counterfactual resilience.
 
-Version: 1.4.0
+Version: 0.1.0
 Frameworks applied:
   CAL v0.3:
     FTT-CAL-07 — Global State Invariant: module-level mutable cache now protected by
@@ -105,7 +105,7 @@ def _fetch_release(package_name: str, timeout: int = 5) -> tuple:
 
     CAL FTT-2 (Machine's Eye): every path is handled; nothing raises.
     """
-    url = os.environ.get("AION_PYPI_JSON_URL", PYPI_JSON_URL).format(package_name)
+    url = os.environ.get("ABZU_PYPI_JSON_URL", PYPI_JSON_URL).format(package_name)
     try:
         resp = requests.get(url, timeout=timeout)
     except requests.exceptions.Timeout:

@@ -8,11 +8,11 @@ import time
 
 import pytest
 
-from aionsystem_test.sandbox import Ceilings, ConcurrencyManager, Priority, Runtime, State
-from aionsystem_test.sandbox import errors as E
-from aionsystem_test.sandbox.backends import ContainerBackend, ProcessBackend, select_backend, Availability
-from aionsystem_test.sandbox.profile import validate
-from aionsystem_test.sandbox.version import require_api
+from abzu_evidence.sandbox import Ceilings, ConcurrencyManager, Priority, Runtime, State
+from abzu_evidence.sandbox import errors as E
+from abzu_evidence.sandbox.backends import ContainerBackend, ProcessBackend, select_backend, Availability
+from abzu_evidence.sandbox.profile import validate
+from abzu_evidence.sandbox.version import require_api
 from helpers_sbx import prof, runtime
 
 PY = [sys.executable] if False else ["python"]
@@ -185,7 +185,7 @@ def test_a_profile_no_backend_supports_is_rejected_at_load_not_run(tmp_path):
 
 def test_container_profile_with_no_daemon_fails_closed_and_runs_nothing(tmp_path):
     canary = tmp_path / "CANARY"
-    from aionsystem_test.sandbox.errors import SandboxError
+    from abzu_evidence.sandbox.errors import SandboxError
     rt = Runtime(tmp_path / "rt", backends=[ContainerBackend(), ProcessBackend()]).start()
     try:
         if rt.availability["container"].available:
@@ -360,7 +360,7 @@ def test_many_threads_never_exceed_the_ceiling():
 
 
 def test_runtime_serializes_real_invocations_under_a_ceiling(tmp_path):
-    from aionsystem_test.sandbox import Ceilings as C
+    from abzu_evidence.sandbox import Ceilings as C
     with runtime(tmp_path, [prof()], ceilings=C(max_concurrent_sandboxes=2, batch_wait_ms=30000)) as rt:
         results = []
 

@@ -76,7 +76,7 @@ related: [../README.md, ../FRAMEWORK-TASKS.md, ../review/README.md, ../governanc
 | Constitution | Repo | State |
 |---|---|---|
 | Norm layer (what must hold) | this folder, hash-pinned once the canonical text is supplied | filed, **not enforced** |
-| §13.2 semantic vs cryptographic log completeness | the audit chain in `src/aionsystem_test/sandbox/audit.py` is cryptographic only; semantic completeness (what should have been logged but was not) is not implemented | gap, declared |
+| §13.2 semantic vs cryptographic log completeness | the audit chain in `src/abzu_evidence/sandbox/audit.py` is cryptographic only; semantic completeness (what should have been logged but was not) is not implemented | gap, declared |
 | §12.1 / §32 falsification registry (~50 tests) | a seed for a calibration suite (see `../../TASKS.md` T17) | not started |
 | §15.2 version attestation | the manifest does not yet pin spec versions or hashes (T3) | not started |
 | Engine v2.2 | not imported; usable as a behaviour oracle to compare against | filed only |
@@ -118,6 +118,6 @@ Open owner questions: **Q45** supply the canonical UTF-8 source (or its hash-bea
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/constitution*
+*ABZU-EVIDENCE — frameworks/constitution*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Filed verbatim. Pinned by hash only once the canonical text exists.*

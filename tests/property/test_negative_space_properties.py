@@ -1,8 +1,8 @@
 """Negative-space property tests — impossible state combinations, checked on the real package."""
 from hypothesis import given, assume, strategies as st
 
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
 from helpers import build_finding, build_register
 
 SEV = st.sampled_from(["LOW", "MEDIUM", "HIGH", "CRITICAL"])

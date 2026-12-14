@@ -4,7 +4,7 @@ import dataclasses
 from hypothesis import given, strategies as st
 
 from helpers import build_finding, build_register
-from aionsystem_test.pde_types import (
+from abzu_evidence.pde_types import (
     PDEFinding,
     FindingsRegister,
     compute_pdes,

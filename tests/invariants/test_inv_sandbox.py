@@ -7,11 +7,11 @@ import sys
 
 import pytest
 
-from aionsystem_test.sandbox.audit import EVENT_TYPES
-from aionsystem_test.sandbox.canonical import canonical_serialize
-from aionsystem_test.sandbox.profile import validate
-from aionsystem_test.sandbox.registry import ProfileRegistry
-from aionsystem_test.sandbox.backends import ProcessBackend
+from abzu_evidence.sandbox.audit import EVENT_TYPES
+from abzu_evidence.sandbox.canonical import canonical_serialize
+from abzu_evidence.sandbox.profile import validate
+from abzu_evidence.sandbox.registry import ProfileRegistry
+from abzu_evidence.sandbox.backends import ProcessBackend
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sandbox"))
 from helpers_sbx import ACTOR, CTX, Clock, chain, fill, prof, write_profile  # noqa: E402

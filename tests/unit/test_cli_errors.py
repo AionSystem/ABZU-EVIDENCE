@@ -1,9 +1,9 @@
 """cli.main(): every failure class maps to a typed error and a documented exit code (never a traceback)."""
 import pytest
 
-from aionsystem_test import cli
-from aionsystem_test.magnify import MagnifyResult
-from aionsystem_test.amplify import AmplifyResult
+from abzu_evidence import cli
+from abzu_evidence.magnify import MagnifyResult
+from abzu_evidence.amplify import AmplifyResult
 
 
 def run_main(monkeypatch, exc, capsys):
@@ -41,7 +41,7 @@ def test_error_text_is_escaped_and_single_line(monkeypatch, capsys):
 
 
 def test_debug_env_re_raises_internal_errors(monkeypatch):
-    monkeypatch.setenv("AIONSYSTEM_DEBUG", "1")
+    monkeypatch.setenv("ABZU_DEBUG", "1")
     monkeypatch.setattr(cli, "_main", lambda: (_ for _ in ()).throw(RuntimeError("bug")))
     with pytest.raises(RuntimeError):
         cli.main()
@@ -68,7 +68,7 @@ def amp(**kw):
 
 def dispatch(monkeypatch, command, result):
     from types import SimpleNamespace
-    from aionsystem_test.config import Config
+    from abzu_evidence.config import Config
     monkeypatch.setattr(cli, "magnify", lambda **k: result)
     monkeypatch.setattr(cli, "amplify", lambda **k: result)
     args = SimpleNamespace(command=command, test_dir="t", max_packages=1, dry_run=True, target_dir="s",

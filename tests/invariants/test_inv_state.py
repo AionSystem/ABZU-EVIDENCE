@@ -7,11 +7,11 @@ import random
 
 import pytest
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.safety_screen import screen_generated_code
-from aionsystem_test.scanner import scan_test_dir
+from abzu_evidence import pypi_checker
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.safety_screen import screen_generated_code
+from abzu_evidence.scanner import scan_test_dir
 
 pytestmark = pytest.mark.invariant
 
@@ -87,7 +87,7 @@ def score_for(age_days, max_age, monkeypatch_env, hostile):
 
 
 def test_freshness_is_monotone_in_age_and_scale_free(hostile, monkeypatch):
-    monkeypatch.setenv("AION_PYPI_JSON_URL", hostile.url + "/pypi/{}/json")
+    monkeypatch.setenv("ABZU_PYPI_JSON_URL", hostile.url + "/pypi/{}/json")
     ages = [0, 10, 100, 200, 364, 365, 400, 2000]
     scores = [score_for(a, 365, monkeypatch, hostile) for a in ages]
     assert scores == sorted(scores, reverse=True)

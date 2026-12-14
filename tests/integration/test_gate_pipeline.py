@@ -1,7 +1,7 @@
 """Integration: real CAL gate + real FA gate + real FORGE merge."""
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.forge_audit import merge_gate_registers
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.forge_audit import merge_gate_registers
 from helpers import build_finding, build_register
 
 CLEAN = '''

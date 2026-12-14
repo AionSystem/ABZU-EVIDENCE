@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 import responses
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.pde_types import FindingsRegister
-from aionsystem_test.pypi_checker import FreshnessResult, get_freshness
+from abzu_evidence import pypi_checker
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.pde_types import FindingsRegister
+from abzu_evidence.pypi_checker import FreshnessResult, get_freshness
 from helpers import build_finding, build_register
 
 PYPI = "https://pypi.org/pypi/{}/json"

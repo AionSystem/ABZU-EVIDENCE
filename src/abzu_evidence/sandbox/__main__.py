@@ -1,4 +1,4 @@
-"""python -m aionsystem_test.sandbox <command>   (operator tools; exit codes: 0 ok, 1 negative result, 2 typed error)
+"""python -m abzu_evidence.sandbox <command>   (operator tools; exit codes: 0 ok, 1 negative result, 2 typed error)
 
   audit verify DATE        verify a sealed day (VALID / INVALID / INCOMPLETE)
   audit verify-open DATE   verify a day without needing a seal
@@ -22,7 +22,7 @@ from .sandbox import BUILTIN_PROFILES, Runtime
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="python -m aionsystem_test.sandbox")
+    ap = argparse.ArgumentParser(prog="python -m abzu_evidence.sandbox")
     ap.add_argument("--root", default=".aionsandbox")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("audit")

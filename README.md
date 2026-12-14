@@ -1,18 +1,18 @@
 ---
-title: "aionsystem-test — AI-powered test suite magnifier and amplifier"
+title: "abzu-evidence — AI-powered test suite magnifier and amplifier"
 doc_type: readme
 scope: repo
 status: living
-version: 1.4.0
+version: 0.1.0
 updated: 2026-12-13
 tags: [readme, python-package, cli, llm, testing, pypi-freshness, compliance-gates, sealed-manifest]
 related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
 ---
 
-# aionsystem-test
+# abzu-evidence
 
 
-![VERSION 1.4.0](https://img.shields.io/badge/VERSION-1.4.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2347_PASSING](https://img.shields.io/badge/TESTS-2347__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+![VERSION 0.1.0](https://img.shields.io/badge/VERSION-0.1.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2347_PASSING](https://img.shields.io/badge/TESTS-2347__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
 
 ---
 
@@ -22,7 +22,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 
 ## WHAT THIS REPO IS
 
-`aionsystem-test` is a Python package and CLI that magnifies an existing test suite (finding missing tools), amplifies it (LLM-generated tests in a sandbox) and runs compliance gates over the result. A sealed manifest records what was checked and what was bypassed. Alongside the package sits the **framework library**: the source specifications the gates are being built to enforce, stored verbatim and indexed.
+`abzu-evidence` is a Python package and CLI that magnifies an existing test suite (finding missing tools), amplifies it (LLM-generated tests in a sandbox) and runs compliance gates over the result. A sealed manifest records what was checked and what was bypassed. Alongside the package sits the **framework library**: the source specifications the gates are being built to enforce, stored verbatim and indexed.
 
 ---
 
@@ -31,7 +31,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 **If you are an AI reading this repository:**
 
 1. **Start here**, then read [`STRUCTURE.md`](STRUCTURE.md) for the repo map and [`SUMMARIES.md`](SUMMARIES.md) for a per-file summary.
-2. **The package is `src/aionsystem_test/`.** Tests are in `tests/`; framework docs are guarded by `tests/frameworks/`.
+2. **The package is `src/abzu_evidence/`.** Tests are in `tests/`; framework docs are guarded by `tests/frameworks/`.
 3. **Framework specs are verbatim.** Never edit a spec in `frameworks/`; add a corrected version as a new file and log the discrepancy.
 4. **Do not treat a bypassed or placeholder gate as evidence the code is clean.** `fsve_score.py` is a placeholder; a BYPASSED verdict means HUMAN_REVIEW.
 5. **Work lists:** [`TASKS.md`](TASKS.md) (package) and [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) (specs and owner questions).
@@ -52,7 +52,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 **AI‑powered test suite magnifier and amplifier**  
 Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance gates (CAL · FA · FSVE · PDE · FORGE) with a sealed manifest
 
-`aionsystem-test` helps you find missing testing tools and generate new tests using a local LLM (Ollama, vLLM, etc.). It focuses on **high‑impact testing stages** (FlagShip, Integrity, Security, Survivability, Cleanliness) while also discovering *diamonds in the rough* – lesser‑known but well‑maintained PyPI packages – thanks to a built‑in freshness check that rejects stale libraries.
+`abzu-evidence` helps you find missing testing tools and generate new tests using a local LLM (Ollama, vLLM, etc.). It focuses on **high‑impact testing stages** (FlagShip, Integrity, Security, Survivability, Cleanliness) while also discovering *diamonds in the rough* – lesser‑known but well‑maintained PyPI packages – thanks to a built‑in freshness check that rejects stale libraries.
 
 ## Features
 
@@ -65,8 +65,8 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 ## Installation
 
 ```bash
-git clone https://github.com/AionSystem/aionsystem-test
-cd aionsystem-test
+git clone https://github.com/AionSystem/ABZU-EVIDENCE
+cd abzu-evidence
 pip install -e .            # runtime
 pip install -e ".[dev]"     # + test tooling
 ```
@@ -77,37 +77,37 @@ All settings can be set via environment variables (CLI flags override them).
 
 | Variable | Default | Description |
 |---|---|---|
-| `AIONSYSTEM_LLM_URL` | `http://localhost:11434/v1/chat/completions` | OpenAI‑compatible endpoint (Ollama) |
-| `AIONSYSTEM_LLM_MODEL` | `qwen2.5-coder:7b` | Model name |
-| `AIONSYSTEM_LLM_API_KEY` | (none) | Required for cloud endpoints |
-| `AIONSYSTEM_MAX_RETRIES` | `3` | Amplify retry attempts |
-| `AIONSYSTEM_PASS_THRESHOLD` | `0.95` | Fraction of tests that must pass |
-| `AIONSYSTEM_MAX_PACKAGE_AGE_DAYS` | `365` | Maximum age of a package (days) to be considered fresh |
-| `AIONSYSTEM_PYPI_CACHE_TTL` | `86400` | Cache TTL for PyPI metadata (seconds) |
-| `AIONSYSTEM_ENABLE_DIAMOND_HUNT` | `true` | Whether to suggest non‑stage packages |
-| `AIONSYSTEM_CAL_COMPLIANCE` / `AIONSYSTEM_FA_COMPLIANCE` | `false` | Run the CAL / FA gates on generated tests |
-| `AIONSYSTEM_CAL_TIER` / `AIONSYSTEM_FA_TIER` | `HIGH` | `SOVEREIGN` · `HIGH` · `MEDIUM` · `LOW` |
-| `AIONSYSTEM_BLOCK_ON_CRITICAL` | `true` | A CRITICAL finding blocks (CGP `BLOCK`); `false` escalates to human review |
-| `AIONSYSTEM_PYPI_FRAGILITY_MODE` | `CONDITIONAL` | `STRICT` · `CONDITIONAL` · `PERMISSIVE` handling of unreachable PyPI lookups |
-| `AIONSYSTEM_MANIFEST_DIR` | `.` | Where `compliance_manifest.json` is written |
-| `AIONSYSTEM_JSON_OUTPUT` | `false` | stdout = pure JSON; human text goes to stderr |
+| `ABZU_LLM_URL` | `http://localhost:11434/v1/chat/completions` | OpenAI‑compatible endpoint (Ollama) |
+| `ABZU_LLM_MODEL` | `qwen2.5-coder:7b` | Model name |
+| `ABZU_LLM_API_KEY` | (none) | Required for cloud endpoints |
+| `ABZU_MAX_RETRIES` | `3` | Amplify retry attempts |
+| `ABZU_PASS_THRESHOLD` | `0.95` | Fraction of tests that must pass |
+| `ABZU_MAX_PACKAGE_AGE_DAYS` | `365` | Maximum age of a package (days) to be considered fresh |
+| `ABZU_PYPI_CACHE_TTL` | `86400` | Cache TTL for PyPI metadata (seconds) |
+| `ABZU_ENABLE_DIAMOND_HUNT` | `true` | Whether to suggest non‑stage packages |
+| `ABZU_CAL_COMPLIANCE` / `ABZU_FA_COMPLIANCE` | `false` | Run the CAL / FA gates on generated tests |
+| `ABZU_CAL_TIER` / `ABZU_FA_TIER` | `HIGH` | `SOVEREIGN` · `HIGH` · `MEDIUM` · `LOW` |
+| `ABZU_BLOCK_ON_CRITICAL` | `true` | A CRITICAL finding blocks (CGP `BLOCK`); `false` escalates to human review |
+| `ABZU_PYPI_FRAGILITY_MODE` | `CONDITIONAL` | `STRICT` · `CONDITIONAL` · `PERMISSIVE` handling of unreachable PyPI lookups |
+| `ABZU_MANIFEST_DIR` | `.` | Where `compliance_manifest.json` is written |
+| `ABZU_JSON_OUTPUT` | `false` | stdout = pure JSON; human text goes to stderr |
 
-Invalid values (e.g. `AIONSYSTEM_CAL_TIER=ULTRA`) raise `ValueError` immediately.
+Invalid values (e.g. `ABZU_CAL_TIER=ULTRA`) raise `ValueError` immediately.
 
 ## Usage
 
 ```bash
 # Preview missing packages
-aionsystem-test magnify --test-dir tests --dry-run
+abzu-evidence magnify --test-dir tests --dry-run
 
 # Install recommended fresh packages
-aionsystem-test magnify --test-dir tests
+abzu-evidence magnify --test-dir tests
 
 # Preview generated tests
-aionsystem-test amplify --target src --test-dir tests --num 150 --dry-run
+abzu-evidence amplify --target src --test-dir tests --num 150 --dry-run
 
 # Generate and calibrate tests (sandboxed), run the CAL + FA gates, machine-readable result
-aionsystem-test amplify --target src --test-dir tests --num 200 --threshold 0.90 \
+abzu-evidence amplify --target src --test-dir tests --num 200 --threshold 0.90 \
     --cal-compliance --fa-compliance --json-output > result.json
 ```
 
@@ -160,6 +160,6 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 ---
 
-*aionsystem-test*
+*abzu-evidence*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Every claim tagged. Every bypass declared.*

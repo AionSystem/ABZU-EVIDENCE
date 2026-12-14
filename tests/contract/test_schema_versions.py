@@ -3,11 +3,11 @@ import re
 
 import pytest
 
-from aionsystem_test.forge_audit import ForgeAuditResult, merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.pde_types import FindingsRegister, PDEFinding
-from aionsystem_test.scanner import ScanResult, scan_test_dir
+from abzu_evidence.forge_audit import ForgeAuditResult, merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.pde_types import FindingsRegister, PDEFinding
+from abzu_evidence.scanner import ScanResult, scan_test_dir
 from helpers import build_finding, build_register
 
 SEMVER = re.compile(r"^\d+\.\d+(\.\d+)?$")

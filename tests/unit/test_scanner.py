@@ -3,8 +3,8 @@ from dataclasses import FrozenInstanceError
 from pathlib import Path
 import ast
 
-from aionsystem_test.scanner import scan_test_dir, ScanResult
-from aionsystem_test.stages import CoverageReport
+from abzu_evidence.scanner import scan_test_dir, ScanResult
+from abzu_evidence.stages import CoverageReport
 
 
 def test_scan_nonexistent_dir_returns_zero_files():

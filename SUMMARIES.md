@@ -3,9 +3,9 @@ title: "SUMMARIES — what every file is about"
 doc_type: summaries
 scope: repo
 status: living
-version: 1.4.0
+version: 0.1.0
 updated: 2026-12-13
-tags: [summaries, navigation, file-guide, aionsystem-test, python-package, frameworks-library]
+tags: [summaries, navigation, file-guide, abzu-evidence, python-package, frameworks-library]
 related: [STRUCTURE.md, README.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
 maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change"
 ---
@@ -14,12 +14,12 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 
 > Read [`STRUCTURE.md`](STRUCTURE.md) first for the layout, then this file for meaning. Update both when files change.
 
-**Project in one line:** `aionsystem-test` is a CLI/library that (1) **magnifies** a test suite by finding missing testing packages through a local LLM plus a PyPI freshness gate, and (2) **amplifies** it by generating tests in a sandbox, running them, and sealing the result in a compliance manifest. Its longer-term aim (see [`TASKS.md`](TASKS.md)) is a universal PyPI package and LLM plugin that can also run *risk and failure-code* reviews over code, frameworks and documents.
+**Project in one line:** `abzu-evidence` is a CLI/library that (1) **magnifies** a test suite by finding missing testing packages through a local LLM plus a PyPI freshness gate, and (2) **amplifies** it by generating tests in a sandbox, running them, and sealing the result in a compliance manifest. Its longer-term aim (see [`TASKS.md`](TASKS.md)) is a universal PyPI package and LLM plugin that can also run *risk and failure-code* reviews over code, frameworks and documents.
 
 ## Contents
 
 1. [Root files](#1-root-files)
-2. [Package: `src/aionsystem_test`](#2-package-srcaionsystem_test)
+2. [Package: `src/abzu_evidence`](#2-package-srcabzu_evidence)
 3. [Tests](#3-tests)
 4. [Frameworks library](#4-frameworks-library)
 5. [Current health](#5-current-health)
@@ -32,22 +32,22 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `STRUCTURE.md` | Repo map: facts, tree, import graph, test categories, framework domains. |
 | `SUMMARIES.md` | This file. |
 | `TASKS.md` | Living task list and north star (universal package, LLM plugin, framework platform). |
-| `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0) plus the repo work log, including every framework batch. |
-| `pyproject.toml` | setuptools build; `aionsystem-test` v1.4.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
+| `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0, the pre-publication lineage) plus the repo work log, including every framework batch. |
+| `pyproject.toml` | setuptools build; `abzu-evidence` v0.1.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
 | `pytest.ini` / `tox.ini` | Markers, asyncio auto mode, 30 s timeout, `--strict-markers`; tox matrix py310–312. |
 | `requirements.txt` | Test/dev tool stack (pytest plugins, hypothesis, mutmut, atheris, bandit, syrupy, deal, …). |
 | `.github/workflows/ci.yml` | pytest on Python 3.10–3.13 (not yet confirmed on GitHub). |
 | `.gitignore`, `LICENSE` | Standard ignore; MIT. |
 
-## 2. Package: `src/aionsystem_test`
+## 2. Package: `src/abzu_evidence`
 
 | File | Summary |
 |---|---|
 | `_validation.py` | `require(cond, msg)` → raises `ValueError` (replaces `assert`, which `python -O` strips). |
 | `_text.py` | `strip_code_fence()` — removes one outer markdown fence; shared by magnify and amplify. |
-| `__init__.py` | `__version__` (1.4.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
+| `__init__.py` | `__version__` (0.1.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
-| `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `AIONSYSTEM_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
+| `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `ABZU_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
 | `safety_screen.py` | `screen_generated_code()`: static AST screen of LLM-written Python (denied imports/calls/paths, dynamic access); amplify refuses flagged code before executing it. Not a security boundary. |
 | `container.py` | Optional OS-level sandbox: `build_run_argv` (no network, read-only, cap-drop ALL, non-root, memory/cpu/pids caps, from UVM spec 18.6), `detect_runtime`, `ensure_image`, `run_pytest_in_container`. `sandbox_mode="container"` fails CLOSED if no runtime. End-to-end run unverified here (no daemon). |

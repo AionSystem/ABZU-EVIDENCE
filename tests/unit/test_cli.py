@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from aionsystem_test import cli
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.magnify import MagnifyResult
-from aionsystem_test.amplify import AmplifyResult
+from abzu_evidence import cli
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.magnify import MagnifyResult
+from abzu_evidence.amplify import AmplifyResult
 from helpers import build_finding, build_register
 
 
@@ -30,7 +30,7 @@ def amplify_result(**kw):
 def run(monkeypatch, capsys):
     """run(argv, magnify=..., amplify=...) → (exit_code, stdout, calls)."""
     for k in list(__import__("os").environ):
-        if k.startswith("AIONSYSTEM_"):
+        if k.startswith("ABZU_"):
             monkeypatch.delenv(k)
 
     def _run(*argv, mag=None, amp=None):
@@ -46,7 +46,7 @@ def run(monkeypatch, capsys):
 
         monkeypatch.setattr(cli, "magnify", fake_mag)
         monkeypatch.setattr(cli, "amplify", fake_amp)
-        monkeypatch.setattr(sys, "argv", ["aionsystem-test", *argv])
+        monkeypatch.setattr(sys, "argv", ["abzu-evidence", *argv])
         code = 0
         try:
             cli.main()
@@ -102,9 +102,9 @@ def test_cli_flags_override_config(run):
 
 
 def test_env_config_is_used_when_flag_absent(run, monkeypatch):
-    monkeypatch.setenv("AIONSYSTEM_CAL_TIER", "LOW")
-    monkeypatch.setenv("AIONSYSTEM_FA_TIER", "MEDIUM")
-    monkeypatch.setenv("AIONSYSTEM_PYPI_FRAGILITY_MODE", "STRICT")
+    monkeypatch.setenv("ABZU_CAL_TIER", "LOW")
+    monkeypatch.setenv("ABZU_FA_TIER", "MEDIUM")
+    monkeypatch.setenv("ABZU_PYPI_FRAGILITY_MODE", "STRICT")
     _, _, a = run("amplify")
     assert (a.amplify["config"].cal_tier, a.amplify["config"].fa_tier) == ("LOW", "MEDIUM")
     _, _, m = run("magnify")
@@ -112,7 +112,7 @@ def test_env_config_is_used_when_flag_absent(run, monkeypatch):
 
 
 def test_flag_beats_env(run, monkeypatch):
-    monkeypatch.setenv("AIONSYSTEM_CAL_TIER", "LOW")
+    monkeypatch.setenv("ABZU_CAL_TIER", "LOW")
     _, _, calls = run("amplify", "--cal-tier", "SOVEREIGN")
     assert calls.amplify["config"].cal_tier == "SOVEREIGN"
 

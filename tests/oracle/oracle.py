@@ -1,7 +1,7 @@
 """A second, independently structured reference ("oracle") for differential tests.
 
 Method: UVM spec v0.6 section 17. The oracle is used ONLY by tests. It imports nothing from
-`aionsystem_test` (a test enforces this) and is built differently on purpose:
+`abzu_evidence` (a test enforces this) and is built differently on purpose:
   - package names: a character scanner, not a regular expression
   - code fences: a line-oriented state machine, not slicing
   - error excerpts: a per-character table, not branching on ranges
@@ -150,7 +150,7 @@ def verify_seal(manifest):
     return manifest.get("integrity_seal") == seal_of(manifest)
 
 
-# ── audit chain verifier (independent of aionsystem_test.sandbox) ───────────────────────────
+# ── audit chain verifier (independent of abzu_evidence.sandbox) ───────────────────────────
 def canon(v):
     """Canonical JSON written by hand: sorted keys, no whitespace, minimal escapes, no floats."""
     if v is None:

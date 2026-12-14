@@ -6,8 +6,8 @@ from datetime import datetime
 import pytest
 from freezegun import freeze_time
 
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.manifest import write_manifest
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.manifest import write_manifest
 from helpers import build_register
 
 
@@ -118,7 +118,7 @@ def test_role_in_output(tmp_path):
 
 
 def test_fsve_tensor_serialised(tmp_path):
-    from aionsystem_test.fsve_score import build_score_tensor
+    from abzu_evidence.fsve_score import build_score_tensor
     t = build_score_tensor(0.8, 0.9, 0, 3, None)
     m = write(tmp_path, dry_run=True, fsve_tensor=t)
     assert m["fsve_score"]["seal_sha256"] == t.seal_sha256

@@ -3,7 +3,7 @@ from hypothesis import given, assume, settings, strategies as st
 import pytest
 import hashlib
 
-from aionsystem_test.forge_audit import merge_gate_registers
+from abzu_evidence.forge_audit import merge_gate_registers
 from helpers import build_finding, build_register
 
 SEV = st.sampled_from(["LOW", "MEDIUM", "HIGH", "CRITICAL"])

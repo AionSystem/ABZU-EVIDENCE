@@ -1,7 +1,7 @@
 import pytest
 from hypothesis import given, strategies as st
 
-from aionsystem_test.stages import (
+from abzu_evidence.stages import (
     TESTING_STAGES, STAGE_SCHEMA_VERSION, StageSpec, CoverageReport,
     coverage_by_stage, get_all_stage_tools,
 )

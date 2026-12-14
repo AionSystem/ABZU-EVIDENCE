@@ -4,8 +4,8 @@ import sys
 
 import pytest
 
-from aionsystem_test.config import Config
-from aionsystem_test.forge_audit import merge_gate_registers
+from abzu_evidence.config import Config
+from abzu_evidence.forge_audit import merge_gate_registers
 from helpers import build_finding, build_register
 
 CRIT = lambda: build_register([build_finding(severity="CRITICAL", finding_confidence=0.2)])  # noqa: E731
@@ -38,7 +38,7 @@ def test_non_critical_never_blocked_by_policy():
 
 def test_config_block_on_critical_default_and_env(monkeypatch):
     assert Config().block_on_critical is True
-    monkeypatch.setenv("AIONSYSTEM_BLOCK_ON_CRITICAL", "false")
+    monkeypatch.setenv("ABZU_BLOCK_ON_CRITICAL", "false")
     assert Config.from_env().block_on_critical is False
 
 
@@ -55,7 +55,7 @@ def test_verdict_declares_council_weighting():
 
 def test_validation_survives_python_O():
     """Preconditions must still fire with asserts stripped (python -O)."""
-    code = ("from aionsystem_test.llm import call_llm\n"
+    code = ("from abzu_evidence.llm import call_llm\n"
             "try:\n    call_llm('', 'x')\nexcept ValueError:\n    print('OK')\n")
     out = subprocess.run([sys.executable, "-O", "-c", code], capture_output=True, text=True)
     assert out.stdout.strip() == "OK", out.stderr
@@ -64,6 +64,6 @@ def test_validation_survives_python_O():
 def test_no_assert_statements_left_in_package():
     import ast
     import pathlib
-    import aionsystem_test
-    for py in pathlib.Path(aionsystem_test.__file__).parent.glob("*.py"):
+    import abzu_evidence
+    for py in pathlib.Path(abzu_evidence.__file__).parent.glob("*.py"):
         assert not [n for n in ast.walk(ast.parse(py.read_text())) if isinstance(n, ast.Assert)], py.name

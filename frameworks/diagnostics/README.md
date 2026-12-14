@@ -6,7 +6,7 @@ domain: diagnostics
 status: living
 updated: 2026-12-13
 tags: [diagnostics, risk, failure-codes, pde, mpte, pce, octopus, plimsoll]
-related: [../README.md, ../FRAMEWORK-TASKS.md, ../../src/aionsystem_test/pde_types.py]
+related: [../README.md, ../FRAMEWORK-TASKS.md, ../../src/abzu_evidence/pde_types.py]
 ---
 
 # frameworks/diagnostics — risk, failure and review-gate frameworks
@@ -197,7 +197,7 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 | # | Finding | Where |
 |---|---|---|
-| D53 | **`pde_types.py` implements PDE v0.5 "from descriptions" and diverges from v0.6.** Package `compute_pdes`: severity weights 1.0/0.6/0.3/0.1 and `tanh(raw/divisor)`; spec §4.1: base 0.90/0.75/0.50/0.20 × confidence, iterative compounding `c + (1−c)·b·conf`, PDES = mean of domain scores. Package certification uses PDES < 0.30/0.60; spec certification comes from the Phase-2 adjusted resolution rate (≥ 0.90 CLEAN, ≥ 0.70 CONDITIONAL, …). Package also lacks `substrate`, `scan_mode`, GAUNTLET, `MIGRATION_OMISSION`, `heatmap_schema_version`, `score_tensor_schema_version`, and declares itself "PDE v0.5". | `src/aionsystem_test/pde_types.py` 279–302 vs PDE 247–282, 796–803, 1019–1089 |
+| D53 | **`pde_types.py` implements PDE v0.5 "from descriptions" and diverges from v0.6.** Package `compute_pdes`: severity weights 1.0/0.6/0.3/0.1 and `tanh(raw/divisor)`; spec §4.1: base 0.90/0.75/0.50/0.20 × confidence, iterative compounding `c + (1−c)·b·conf`, PDES = mean of domain scores. Package certification uses PDES < 0.30/0.60; spec certification comes from the Phase-2 adjusted resolution rate (≥ 0.90 CLEAN, ≥ 0.70 CONDITIONAL, …). Package also lacks `substrate`, `scan_mode`, GAUNTLET, `MIGRATION_OMISSION`, `heatmap_schema_version`, `score_tensor_schema_version`, and declares itself "PDE v0.5". | `src/abzu_evidence/pde_types.py` 279–302 vs PDE 247–282, 796–803, 1019–1089 |
 | D54 | **MPTE's mandatory dependency is retired and its input schema no longer matches PDE.** MPTE v1.2 (Aug 2026) requires **PDE v0.5**; PDE v0.6 (July 2026) retires v0.5. MPTE §4.1 expects `finding_summary`, `scan_metadata`, `channel ∈ {Presence, Absence}`, `possible_cause` optional; PDE v0.6 has `finding`, `register_metadata`, `channel` incl. `BOTH`, `possible_cause` an enum with `MIGRATION_OMISSION`. Under PDE's LLM-SESSION substrate every `finding_hash` reads `HASH: UNAVAILABLE`, so MPTE §4.2.1 would raise `MPTE-IV-01 HASH_INTEGRITY_FAILURE (CRITICAL)` on every finding. | MPTE 12, 548–580 vs PDE 107, 408–442 |
 | D55 | **MPTE's module registry and optional dependencies are stale.** It binds "Protocol v3.2" modules (EMT v1.3, EVC v1.2, MCP v1.3 …); PDE v0.6 is under PROTOCOL v3.3 with EMT v2.0; BP v1.0 defines EMT v2.1, EVC v2.0. Optional deps **FSVE v4.3** (shelved by SB §0.4) and **CAL v1.1** (supplied CAL is v0.2/v0.3). | MPTE 14–15, 662–666 vs PDE 8, BP 317, 334 |
 | D56 | **Severity S1–S4 means opposite things.** OCTOPUS: "the standard AION S1–S4 scale — **S4 Catastrophic**, S3 Structural, S2 Operational, S1 Cosmetic"; ADP: S3 Structural / S4 Catastrophic. ASRF (via PKPF) and PLIMSOLL: **S1 Catastrophic** (S1/S2 severe), S2 Critical, S3 Marginal, S4 Negligible. PDE/MPTE use CRITICAL/HIGH/MEDIUM/LOW. A finding labelled "S3" is "structural, exploitable" in two frameworks and "marginal, recoverable" in two others. (Sharpens D40.) | OCTOPUS 54–60; ADP 48 vs PLIMSOLL 77–84; PKPF 488 |
@@ -218,6 +218,6 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/diagnostics*
+*ABZU-EVIDENCE — frameworks/diagnostics*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *The package diverges from PDE v0.6 in its score and certification path (D53).*

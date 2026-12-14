@@ -6,8 +6,8 @@ import pytest
 import requests
 import responses
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.pypi_checker import get_freshness
+from abzu_evidence import pypi_checker
+from abzu_evidence.pypi_checker import get_freshness
 
 URL = "https://pypi.org/pypi/{}/json"
 OK = {"info": {"version": "1"}, "releases": {"1": [{"upload_time": "2025-01-01T00:00:00"}]}}

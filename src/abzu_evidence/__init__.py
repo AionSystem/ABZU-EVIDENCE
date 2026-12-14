@@ -1,4 +1,4 @@
-"""aionsystem-test: AI-powered test suite magnifier & amplifier.
+"""abzu-evidence: AI-powered test suite magnifier & amplifier.
 
 CAL v0.3 compliance: FTT-APD-12 — polynomial-time efficiency declaration.
 This package's core operations are O(n·m) where n = source files, m = test files.
@@ -13,7 +13,7 @@ import logging as _logging
 # Library etiquette: no output unless the host application configures logging.
 _logging.getLogger(__name__).addHandler(_logging.NullHandler())
 
-__version__ = "1.4.0"
+__version__ = "0.1.0"
 __cal_version__ = "0.3"
 __fa_version__ = "4.0"
 __fsve_version__ = "4.3"

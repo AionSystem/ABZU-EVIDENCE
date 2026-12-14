@@ -175,7 +175,7 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 | # | Finding | Where |
 |---|---|---|
-| D14 | The package's `fsve_score.py` does not implement FSVE v4.4 (see §6) — it is a placeholder consistent only in thresholds. | `src/aionsystem_test/fsve_score.py` vs FSVE 1367–1420 |
+| D14 | The package's `fsve_score.py` does not implement FSVE v4.4 (see §6) — it is a placeholder consistent only in thresholds. | `src/abzu_evidence/fsve_score.py` vs FSVE 1367–1420 |
 | D15 | **SB (shelves FSVE) vs the rest of the stack:** SBUP v1.1.0 (depth tier T4 requires an "FSVE ScoreTensor"), CAL v0.3, POLY-ENGINEER v2.2 (FSVE v4.3 as a dependency) and RMF v0.6 (§8.5/§9.3 use FSVE's E-axis) all still depend on FSVE. If SB replaces FSVE, each needs a re-pointing pass. SB's "no middle category" pass rule also differs from the ALLOW/WARN/BLOCK/HUMAN_REVIEW routing in FORGE/POLY. | SB 54 · SBUP 121 · RMF 1761 |
 | D16 | **Circular dependency/version drift:** RMF v0.6 depends on **FSVE v4.0**; FSVE v4.1+ "imported architectural patterns from RMF v0.6" (ERQS, SURVIVOR taxonomy, FMIA); FSVE-EXTENSIONS requires **FSVE v4.2** and says 11 axes; CAL/package say **v4.3**; SB shelves **v1.4–v4.4**. | RMF 11 · FSVE-v4.4 (changelog) · EXT 12 |
 | D17 | SB is grounded in the **Structural Grammar**, which is not supplied; without it SB cannot be audited for "no new grammar" or implemented from its own text alone (S2). | SB 5, 544–609 |
@@ -188,6 +188,6 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/scoring*
+*ABZU-EVIDENCE — frameworks/scoring*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *The package's fsve_score.py is a placeholder, not an FSVE implementation (D14).*

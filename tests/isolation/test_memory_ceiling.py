@@ -6,13 +6,13 @@ import tracemalloc
 import pytest
 import responses
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.config import Config
-from aionsystem_test.llm import call_llm
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.pypi_checker import get_freshness
-from aionsystem_test.scanner import scan_test_dir
+from abzu_evidence import pypi_checker
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.config import Config
+from abzu_evidence.llm import call_llm
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.pypi_checker import get_freshness
+from abzu_evidence.scanner import scan_test_dir
 from helpers import build_finding, build_register
 
 TOLERANCE = 256 * 1024  # bytes; absorbs allocator noise, still catches per-call leaks at these loop sizes

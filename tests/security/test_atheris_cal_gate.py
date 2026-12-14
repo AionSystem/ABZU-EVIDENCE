@@ -10,9 +10,9 @@ import atheris
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.pde_types import FindingsRegister
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.pde_types import FindingsRegister
 from helpers import run_fuzz_corpus
 
 

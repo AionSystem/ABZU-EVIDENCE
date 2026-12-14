@@ -3,11 +3,24 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aionsystem-test"
-version = "1.4.0"
-description = "AI-powered test suite magnifier & amplifier — CAL v0.3 / FA v4.0 / FSVE v4.3 / POLY-ENGINEER v2.2 / FORGE v2.1 / PDE v0.5"
-readme = "README.md"
+name = "abzu-evidence"
+version = "0.1.0"
+description = "Evidence-first AI-assisted testing: LLM test generation, compliance gates and a sealed manifest that declares what was checked and what was bypassed (alpha)."
+readme = {file = "PYPI_README.md", content-type = "text/markdown"}
 license = {text = "MIT"}
+keywords = ["testing", "llm", "ai-safety", "evidence", "audit", "sandbox", "pytest", "compliance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.10"
 authors = [
     {name = "Sheldon K. Salmon", email = "aionsystem@outlook.com"},
@@ -39,22 +52,23 @@ mutation = ["mutmut>=3"]
 sandbox = ["pyyaml>=6"]          # .yml sandbox profiles (JSON profiles need nothing)
 
 [project.scripts]
-aionsystem-test = "aionsystem_test.cli:main"
+abzu-evidence = "abzu_evidence.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/AionSystem/aionsystem-test"
-Issues = "https://github.com/AionSystem/aionsystem-test/issues"
+Homepage = "https://github.com/AionSystem/ABZU-EVIDENCE"
+Issues = "https://github.com/AionSystem/ABZU-EVIDENCE/issues"
+Changelog = "https://github.com/AionSystem/ABZU-EVIDENCE/blob/MASTER/CHANGELOG.md"
 
 [tool.coverage.run]
 branch = true
-source = ["aionsystem_test"]
+source = ["abzu_evidence"]
 
 [tool.coverage.report]
 fail_under = 85
 omit = ["*/tests/*", "*/conftest.py"]
 
 [tool.mutmut]
-paths_to_mutate = "src/aionsystem_test/"
+paths_to_mutate = "src/abzu_evidence/"
 tests_dir = "tests/"
 runner = "python -m pytest -x -q -p no:cacheprovider --ignore=tests/cleanliness --ignore=tests/performance"
 
@@ -62,4 +76,5 @@ runner = "python -m pytest -x -q -p no:cacheprovider --ignore=tests/cleanliness 
 where = ["src"]
 
 [tool.setuptools.package-data]
-"aionsystem_test.sandbox" = ["data/profiles/*.yml"]
+"abzu_evidence" = ["data/Dockerfile.sandbox"]
+"abzu_evidence.sandbox" = ["data/profiles/*.json"]

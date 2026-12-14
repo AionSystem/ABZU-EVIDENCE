@@ -3,7 +3,7 @@ import os
 import dataclasses
 import pytest
 
-from aionsystem_test.config import Config
+from abzu_evidence.config import Config
 
 
 class TestConfigDefaultConstruction:
@@ -36,15 +36,15 @@ class TestConfigFromEnv:
     """Test Config.from_env() method."""
 
     def test_config_from_env_reads_all_vars(self, monkeypatch):
-        """All AIONSYSTEM_* env vars are read correctly."""
-        monkeypatch.setenv('AIONSYSTEM_PASS_THRESHOLD', '0.90')
-        monkeypatch.setenv('AIONSYSTEM_MAX_RETRIES', '5')
-        monkeypatch.setenv('AIONSYSTEM_FORGE_CQ', '0.20')
-        monkeypatch.setenv('AIONSYSTEM_PDE_CONFIDENCE_FLOOR', '0.70')
-        monkeypatch.setenv('AIONSYSTEM_CAL_TIER', 'HIGH')
-        monkeypatch.setenv('AIONSYSTEM_FSVE_TM_VOLATILITY_CAP', '0.50')
-        monkeypatch.setenv('AIONSYSTEM_MANIFEST_DIR', '/tmp')
-        monkeypatch.setenv('AIONSYSTEM_JSON_OUTPUT', 'true')
+        """All ABZU_* env vars are read correctly."""
+        monkeypatch.setenv('ABZU_PASS_THRESHOLD', '0.90')
+        monkeypatch.setenv('ABZU_MAX_RETRIES', '5')
+        monkeypatch.setenv('ABZU_FORGE_CQ', '0.20')
+        monkeypatch.setenv('ABZU_PDE_CONFIDENCE_FLOOR', '0.70')
+        monkeypatch.setenv('ABZU_CAL_TIER', 'HIGH')
+        monkeypatch.setenv('ABZU_FSVE_TM_VOLATILITY_CAP', '0.50')
+        monkeypatch.setenv('ABZU_MANIFEST_DIR', '/tmp')
+        monkeypatch.setenv('ABZU_JSON_OUTPUT', 'true')
 
         cfg = Config.from_env()
         assert cfg.pass_threshold == 0.90
@@ -58,33 +58,33 @@ class TestConfigFromEnv:
 
     def test_config_from_env_postcondition_pass_threshold_bounds(self, monkeypatch):
         """pass_threshold=0.0 raises ValueError; pass_threshold=1.0 passes."""
-        monkeypatch.setenv('AIONSYSTEM_PASS_THRESHOLD', '0.0')
+        monkeypatch.setenv('ABZU_PASS_THRESHOLD', '0.0')
         with pytest.raises(ValueError):
             Config.from_env()
 
-        monkeypatch.setenv('AIONSYSTEM_PASS_THRESHOLD', '1.0')
+        monkeypatch.setenv('ABZU_PASS_THRESHOLD', '1.0')
         cfg = Config.from_env()
         assert cfg.pass_threshold == 1.0
 
     def test_config_from_env_postcondition_volatility_cap_bounds(self, monkeypatch):
         """fsve_tm_volatility_cap=0.0 raises ValueError."""
-        monkeypatch.setenv('AIONSYSTEM_FSVE_TM_VOLATILITY_CAP', '0.0')
+        monkeypatch.setenv('ABZU_FSVE_TM_VOLATILITY_CAP', '0.0')
         with pytest.raises(ValueError):
             Config.from_env()
 
     def test_config_from_env_postcondition_forge_cq_bounds(self, monkeypatch):
         """forge_cq=-0.1 and forge_cq=1.1 both raise AssertionError."""
-        monkeypatch.setenv('AIONSYSTEM_FORGE_CQ', '-0.1')
+        monkeypatch.setenv('ABZU_FORGE_CQ', '-0.1')
         with pytest.raises(ValueError):
             Config.from_env()
 
-        monkeypatch.setenv('AIONSYSTEM_FORGE_CQ', '1.1')
+        monkeypatch.setenv('ABZU_FORGE_CQ', '1.1')
         with pytest.raises(ValueError):
             Config.from_env()
 
     def test_config_from_env_postcondition_confidence_floor_bounds(self, monkeypatch):
         """pde_confidence_floor=1.5 raises ValueError."""
-        monkeypatch.setenv('AIONSYSTEM_PDE_CONFIDENCE_FLOOR', '1.5')
+        monkeypatch.setenv('ABZU_PDE_CONFIDENCE_FLOOR', '1.5')
         with pytest.raises(ValueError):
             Config.from_env()
 
@@ -146,8 +146,8 @@ class TestConfigMaxRetries:
         assert cfg.max_retries == 0
 
     def test_config_env_override_max_retries(self, monkeypatch):
-        """AIONSYSTEM_MAX_RETRIES=5 env var → cfg.max_retries == 5."""
-        monkeypatch.setenv('AIONSYSTEM_MAX_RETRIES', '5')
+        """ABZU_MAX_RETRIES=5 env var → cfg.max_retries == 5."""
+        monkeypatch.setenv('ABZU_MAX_RETRIES', '5')
         cfg = Config.from_env()
         assert cfg.max_retries == 5
 
@@ -156,8 +156,8 @@ class TestConfigEdgeCases:
     """Test edge cases and error handling."""
 
     def test_config_unknown_env_vars_ignored(self, monkeypatch):
-        """Unrecognized AIONSYSTEM_* env vars do not raise; Config still constructs."""
-        monkeypatch.setenv('AIONSYSTEM_UNKNOWN_FIELD', 'bogus')
+        """Unrecognized ABZU_* env vars do not raise; Config still constructs."""
+        monkeypatch.setenv('ABZU_UNKNOWN_FIELD', 'bogus')
         cfg = Config.from_env()
         # Should construct without error; unknown field is ignored
         assert isinstance(cfg, Config)

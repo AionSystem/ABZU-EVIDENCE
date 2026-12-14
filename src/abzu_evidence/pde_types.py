@@ -1,7 +1,7 @@
 """
 pde_types.py — PDE v0.5 Finding schema types.
 
-Version: 1.4.0
+Version: 0.1.0
 
 This module defines the canonical Finding and FindingsRegister types
 used by cal_gate, fa_gate, and forge_audit. All gate outputs are
@@ -312,7 +312,7 @@ def build_register(
     artifact_id: str,
     artifact_version: str,
     scan_profile: Literal["QUICK", "FULL", "DEEP"],
-    operator: str = "aionsystem-test",
+    operator: str = "abzu-evidence",
     forge_cq: float = 0.10,
     block_on_critical: bool = True,
 ) -> "FindingsRegister":

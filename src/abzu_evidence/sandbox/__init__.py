@@ -1,4 +1,4 @@
-"""aionsystem_test.sandbox - a Python port of the AION_SANDBOX design, scoped to this repository.
+"""abzu_evidence.sandbox - a Python port of the AION_SANDBOX design, scoped to this repository.
 
 Declarative profiles (V-1..V-12), a fail-closed lifecycle, two backends (container = kernel-enforced,
 process = software-only), a concurrency manager with priority tiers, and a tamper-evident hash-chained

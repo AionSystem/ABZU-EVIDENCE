@@ -2,11 +2,11 @@
 import json
 from datetime import datetime
 
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor, load_previous_ev
-from aionsystem_test.manifest import write_manifest
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor, load_previous_ev
+from abzu_evidence.manifest import write_manifest
 
 GOOD = 'def f():\n    """speech_act: ASSERTIVE\n    computability_class: FINITE\n    abstraction_bargain: x"""\n    return 1\n'
 BAD = "def f():\n    try:\n        pass\n    except:\n        pass\n"

@@ -153,6 +153,6 @@ Prompt and directive frameworks: DUAL-HELIX, the Bedrock Prompting Protocol (can
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/prompts*
+*ABZU-EVIDENCE — frameworks/prompts*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Nothing here is shipped by the package yet; Q23 asks whether it should be.*

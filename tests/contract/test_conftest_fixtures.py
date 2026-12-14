@@ -1,9 +1,9 @@
 """Contract tests for the shared conftest fixtures (real types, factory style)."""
 from hypothesis import settings
 
-from aionsystem_test.forge_audit import ForgeAuditResult
-from aionsystem_test.llm import LLMResult
-from aionsystem_test.pde_types import FindingsRegister, PDEFinding
+from abzu_evidence.forge_audit import ForgeAuditResult
+from abzu_evidence.llm import LLMResult
+from abzu_evidence.pde_types import FindingsRegister, PDEFinding
 
 
 def test_mock_finding_returns_pde_finding(mock_finding):

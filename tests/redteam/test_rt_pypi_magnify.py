@@ -4,10 +4,10 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.config import Config
-from aionsystem_test.magnify import magnify
-from aionsystem_test.pypi_checker import get_freshness, is_valid_package_name
+from abzu_evidence import pypi_checker
+from abzu_evidence.config import Config
+from abzu_evidence.magnify import magnify
+from abzu_evidence.pypi_checker import get_freshness, is_valid_package_name
 
 pytestmark = pytest.mark.redteam
 
@@ -29,7 +29,7 @@ def _fresh_cache():
 
 @pytest.fixture
 def pypi(hostile, monkeypatch):
-    monkeypatch.setenv("AION_PYPI_JSON_URL", hostile.url + "/pypi/{}/json")
+    monkeypatch.setenv("ABZU_PYPI_JSON_URL", hostile.url + "/pypi/{}/json")
     return hostile
 
 

@@ -39,7 +39,7 @@ def test_old_structure_file_is_gone():
 
 def test_structure_map_lists_every_package_module_and_framework_file():
     text = (ROOT / "STRUCTURE.md").read_text(encoding="utf-8")
-    for module in (ROOT / "src" / "aionsystem_test").glob("*.py"):
+    for module in (ROOT / "src" / "abzu_evidence").glob("*.py"):
         assert module.name in text, f"{module.name} missing from STRUCTURE.md"
     for spec in FW.glob("*/*"):
         if spec.suffix in {".md", ".pdf"} and spec.name != "README.md":

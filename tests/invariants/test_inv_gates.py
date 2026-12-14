@@ -3,8 +3,8 @@ run-shape laws - applied to cal_gate / fa_gate). Each test states a LAW that mus
 program, then checks it on many seeded programs. No mocks."""
 import pytest
 
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
 
 from gen import NAME_POOL_A, NAME_POOL_B, program, render, signature
 

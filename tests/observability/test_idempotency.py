@@ -1,12 +1,12 @@
 """Idempotency: same inputs → same outputs, on the real modules."""
 from freezegun import freeze_time
 
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.pde_types import _compute_finding_hash
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.pde_types import _compute_finding_hash
 from helpers import build_finding, build_register
 
 SRC = "def f(x):\n    try:\n        return x\n    except:\n        pass\n"

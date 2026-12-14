@@ -3,7 +3,7 @@ from hypothesis import given, assume, settings, strategies as st
 import pytest
 import hashlib
 
-from aionsystem_test import fsve_score as _fsve
+from abzu_evidence import fsve_score as _fsve
 
 
 def build_score_tensor(coverage_fraction=0.5, pass_rate=0.5, fragile_packages=0, total_packages=1, previous_ev=None):
