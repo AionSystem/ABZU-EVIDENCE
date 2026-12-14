@@ -30,7 +30,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 ![PYTHON 3.10+](https://img.shields.io/badge/PYTHON-3.10%2B-6b3fa0?style=flat-square&labelColor=0d1117)
 [![CODE Apache-2.0](https://img.shields.io/badge/CODE-Apache--2.0-2d6a4f?style=flat-square&labelColor=0d1117)](LICENSE)
 [![DOCS CC BY 4.0](https://img.shields.io/badge/DOCS-CC%20BY%204.0-2d6a4f?style=flat-square&labelColor=0d1117)](LICENSE-DOCS.md)
-[![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md)
+[![FRAMEWORKS 47_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-47__SPECS__VERBATIM-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md)
 ![STATUS ALPHA](https://img.shields.io/badge/STATUS-ALPHA-0f3460?style=flat-square&labelColor=0d1117)
 
 **WORKFLOW STATUS**
@@ -76,7 +76,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 |---|---|
 | `src/abzu_evidence/` | the package: CLI, gates, manifest, provenance, sandbox subpackage |
 | `tests/` | the test suite (real, mocked, red-team, invariant, oracle) |
-| `frameworks/` | 46 specification files stored verbatim, plus indexes and guides |
+| `frameworks/` | 47 specification files stored verbatim, plus indexes and guides |
 | `tools/` | mutation check, spec pinning, README styling |
 
 ---
@@ -233,7 +233,7 @@ abzu-evidence amplify --target src --test-dir tests --num 200 --threshold 0.90 \
     --cal-compliance --fa-compliance --json-output > result.json
 ```
 
-Exit codes: `0` success / warning · `1` FORGE block, threshold not reached or install failure · `2` bad arguments.
+Exit codes: `0` ok (including "no gate requested") · `1` blocked, threshold not reached or failure · `2` bad arguments or typed error · **`3` not a clean pass (a gate was bypassed or the verdict needs a human)** · `70` internal error · `130` interrupted.
 
 ## DEVELOPMENT
 
@@ -271,7 +271,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | Area | State |
 |---|---|
 | Release | `0.1.1` (alpha) is on PyPI (2026-12-14). It fixes the misleading no-gate verdict of 0.1.0 and adds exit code 3, per-gate status, package and run provenance. **Do not use 0.1.0.** No stability promise. |
-| Package tests | 2399 pass, 3 skipped (2297 real, 153 mocked; 432 red-team) |
+| Package tests | 2481 pass, 3 skipped, of 2484 collected (2331 real, 153 mocked; 432 of them also tagged red-team, an overlapping tag) |
 | Mutation check | `tools/mutation_check.py`: 39 injected bugs; all caught (each first-run survivor got a test: 5 of 29, then 1 of 39) |
 | Container sandbox | `--sandbox container`: argv and fail-closed verified; end-to-end run unverified (no Docker daemon here) |
 | Coverage | about 95% against an 85% gate |
@@ -279,10 +279,10 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | Mutation testing (`mutmut`) | never run |
 | FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
-| Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
+| Frameworks | 47 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
 | Exit codes (0.1.1) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **0.1.0 exits 0 on a bypass; upgrade.** |
 | Seal | unkeyed SHA-256, level S0/S1 only; definitions and limits in [`THREAT-MODEL.md`](THREAT-MODEL.md) |
-| Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
+| Open owner questions | Q1–Q49 in `frameworks/FRAMEWORK-TASKS.md` |
 
 ---
 
@@ -302,7 +302,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 ABZU-EVIDENCE/
 ├── src/abzu_evidence/     package (cli, gates, manifest, provenance, sandbox/)
 ├── tests/                 real · mocked · red-team · invariant · oracle
-├── frameworks/            46 verbatim specs + indexes (11 domains)
+├── frameworks/            47 verbatim specs + indexes (12 domains)
 ├── tools/                 mutation_check.py · pin_specs.py · style_readmes.py
 ├── assets/img/            logo
 ├── THREAT-MODEL.md  TASKS.md  CHANGELOG.md  RELEASING.md

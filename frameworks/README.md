@@ -21,7 +21,7 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 
 <br/>
 
-![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=flat-square&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-11-6b3fa0?style=flat-square&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D1–D108](https://img.shields.io/badge/DISCREPANCIES-D1–D108-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q46](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q46-0f3460?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
+![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=flat-square&labelColor=0d1117) ![DOMAINS 12](https://img.shields.io/badge/DOMAINS-12-6b3fa0?style=flat-square&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D1–D108](https://img.shields.io/badge/DISCREPANCIES-D1–D108-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q46](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q46-0f3460?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
@@ -47,7 +47,7 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 
 ## WHAT THIS LIBRARY IS
 
-The AION framework library: the specifications `abzu-evidence` is being built to enforce, grouped into eight domains. Nothing here is edited in place. Each domain has a guide with a line-anchored map, a mapping to `src/`, a standalone audit and a discrepancy table.
+The AION framework library: the specifications `abzu-evidence` is being built to enforce, grouped into twelve domains. Nothing here is edited in place. Each domain has a guide with a line-anchored map, a mapping to `src/`, a standalone audit and a discrepancy table.
 
 ---
 
@@ -146,6 +146,9 @@ frameworks/
     ├── UNIVERSAL-VM-SPEC-v0.6.md   ← the spec
     ├── UVM-v0.4.py            ← reference implementation + self-test
     └── UVM-MUTATION-CHECK.py  ← 23 injected bugs
+└── testing/                   ← what a test is: faceted taxonomy, red team R1-R40, executable Python spec, stage mapping
+    ├── README.md              ← map, repo mapping, discrepancies D109–D115
+    └── TESTING-FRAMEWORK-v0.5.md  ← the draft spec (verbatim)
 ```
 
 More domain folders will be added as further frameworks are supplied (see *Not yet supplied* below).
@@ -194,6 +197,7 @@ More domain folders will be added as further frameworks are supplied (see *Not y
 | **AION_SANDBOX — Tree** | design 0.1.0 | 2026-10-05 | design | Proposed repository tree for the sandbox. | sandbox | [`sandbox/AION-SANDBOX-TREE.md`](sandbox/AION-SANDBOX-TREE.md) |
 | **UNIVERSAL BYTECODE VM spec** | v0.6 (design) | — | v0.4 code passes its self-test | A 16-byte VM used to teach and test verification: invariants, exact analysis, mutation check, tool totality, second oracle, threat model. | verification | [`verification/UNIVERSAL-VM-SPEC-v0.6.md`](verification/UNIVERSAL-VM-SPEC-v0.6.md) |
 | **UVM reference code + mutation check** | v0.4 | — | self-test ALL PASSED (here, no C) | `UVM-v0.4.py` and `UVM-MUTATION-CHECK.py` (23 injected bugs). | verification | [`verification/UVM-v0.4.py`](verification/UVM-v0.4.py), [`verification/UVM-MUTATION-CHECK.py`](verification/UVM-MUTATION-CHECK.py) |
+| **TESTING FRAMEWORK** | v0.5 | 2026-12-14 | DRAFT · owner-edited in place | Faceted taxonomy of tests (47 candidate axes across people, software, AI systems, documents), red team R1-R40, `UnifiedSpec` Python skeleton with three-way status, mapping of the package's five stages. | testing | [`testing/TESTING-FRAMEWORK-v0.5.md`](testing/TESTING-FRAMEWORK-v0.5.md) |
 | **LEGAL** — Legal Epistemic Adversarial Review | v3.1 | — | M-NASCENT | 15 legal-doctrine attack methods (cross-examination, Daubert, hearsay, chain of custody, spoliation, …), Claim-ID registration with max-severity consolidation, DEAD-claim lifecycle, verdict decision rule. | review | [`review/LEGAL-v3.1.md`](review/LEGAL-v3.1.md) |
 | **UAIRF** — Universal Adversarial Invariant Review Framework | v1.1 | 2026 | working baseline, not validated | Establish what must hold, where, when and why — then try to show where it does not; property records, test oracles, evidence and claim status, ~20 registers, result statuses, stopping rule, compact AI prompt. | review | [`review/UAIRF-v1.1.md`](review/UAIRF-v1.1.md) |
 | **KEYSTONE DESCENT** (PDF) | v1.6 | 2026-12-05 | working draft, unvalidated · CC BY 4.0 | Trace a claim's least-supported dependency downward to a terminal state T0–T5 (the Agrippan ends), with invariants I1–I7 including "nothing dropped". | review | [`review/KEYSTONE-DESCENT-v1.6.pdf`](review/KEYSTONE-DESCENT-v1.6.pdf) |
