@@ -241,10 +241,11 @@ flowchart LR
 | Sandbox | `frameworks/sandbox/` | AION_SANDBOX Parts 1-7 + tree (design 0.1.0, ported) | [README](frameworks/sandbox/README.md) |
 | Constitution | `frameworks/constitution/` | Constitution v3.0 Core · Rationale Notes · Provenance Ledger · Engine v2.2 | [README](frameworks/constitution/README.md) |
 | Verification | `frameworks/verification/` | UVM spec v0.6 · UVM v0.4 code · UVM mutation check | [README](frameworks/verification/README.md) |
+| Testing | `frameworks/testing/` | `TESTING-FRAMEWORK-v0.5.md` (draft): taxonomy of tests, red team R1-R40, `UnifiedSpec` skeleton, stage mapping | [README](frameworks/testing/README.md) |
 | Prompts | `frameworks/prompts/` | DUAL-HELIX v2.0 · Bedrock Prompting v1.0 · Current Rider v3.1 · LUDIC v5.1 | [README](frameworks/prompts/README.md) |
 
 Spec work list, standalone audit, discrepancies and owner questions: [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md).
 
 ## 6. Known issues
 
-None open in the package. Planned work is tracked in [`TASKS.md`](TASKS.md) (NEXT). Spec-level discrepancies are tracked as `D1…D78` in the folder READMEs and owner questions as `Q1…Q40` in `frameworks/FRAMEWORK-TASKS.md`.
+None open in the package. Planned work is tracked in [`TASKS.md`](TASKS.md) (NEXT). Spec-level discrepancies are tracked as `D1…D115` in the folder READMEs and owner questions as `Q1…Q49` in `frameworks/FRAMEWORK-TASKS.md`.

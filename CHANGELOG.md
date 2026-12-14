@@ -2,6 +2,8 @@
 
 ## Unreleased — 2026-12-13 (repo documentation pass)
 
+- **Testing framework filed (2026-12-14):** `frameworks/testing/` holds the owner's Testing Framework v0.5 draft verbatim (`TESTING-FRAMEWORK-v0.5.md`) with a domain README (map, repo mapping, discrepancies D109-D115, open items). New guard test executes the spec's Python block and checks its documented behaviours. Framework count 47 specs in 12 domains. Owner questions Q47-Q49. Plan items A1, A5-A9 in `TASKS.md`; build item in `frameworks/FRAMEWORK-TASKS.md`.
+- **README fixes from the spec's review (2026-12-14):** Usage now lists the real exit codes (0/1/2/3/70/130); test counts re-measured (2469 collected: 2316 real, 153 mocked; red-team is an overlapping tag).
 - Added `STRUCTURE.mf` (repo map, import graph, known issues), `SUMMARIES.md` (per-file summaries) and `TASKS.md` (living task list).
 - Audit findings recorded in TASKS.md (no code changed): `forge_audit` import vs `forge_audits.py` filename, tests importing `src.*`, version drift 1.3.0 vs 1.4.0.
 - **P0 fixes:** renamed `forge_audits.py` → `forge_audit.py` (package now imports); tests now import `aionsystem_test.*` instead of `src.*`; fixed `conftest.py` imports (`ForgeAuditResult` from `forge_audit`, `LLMResult` from `llm`, `register_profile` via `settings`); escaped broken docstring quote in `test_fa_gate.py`; replaced misused `deal.inv` (function/method) with `deal.post` / class-level `deal.inv`; added root `pytest.ini`.

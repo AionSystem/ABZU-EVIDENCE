@@ -177,6 +177,14 @@ The specs are the **source of truth for why the code checks what it checks**. Ea
 | `CONSTITUTION-v3.0-PROVENANCE-LEDGER.pdf` | Volume III: version history, hash chain, attribution. |
 | `CONSTITUTIONAL-ENGINE-v2.2.py` | Reference implementation of v2.2 (not v3.0); self-test shows 4 FAIL. |
 
+### 4.12 Testing — `frameworks/testing/` ([guide](frameworks/testing/README.md))
+
+| Spec | What it is |
+|---|---|
+| `TESTING-FRAMEWORK-v0.5.md` | Draft taxonomy of what a test is: 47 candidate axes from assessment of people, software-testing standards and AI evaluation, red team R1-R40, an executable `UnifiedSpec` skeleton (three-way status BLOCKED / BYPASSED / NOT_ASSESSED / WARN / CLEAN), and a mapping of this package's five stages (section 10.4). Owner-edited in place; v0.4 is frozen elsewhere. |
+
+The guard test `tests/frameworks/test_testing_framework.py` runs the spec's Python block.
+
 ### 4.10 Verification — `frameworks/verification/` ([guide](frameworks/verification/README.md))
 
 | Spec | What it is |

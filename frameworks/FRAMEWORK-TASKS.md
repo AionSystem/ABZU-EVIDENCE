@@ -207,6 +207,9 @@ S1–S4 ✔ (SG optional; revision log arithmetic reconciles), S7 ✔ (§7, §22
 ### KEYSTONE DESCENT v1.6 — `review/KEYSTONE-DESCENT-v1.6.pdf`
 S1–S3 ✔, S4 ~ (no changelog in the public edition), S7 ✔ (record template), S8 ✔. Declares its own failure modes; CC BY 4.0 (only licensed spec in the library).
 
+### TESTING FRAMEWORK v0.5 — `testing/TESTING-FRAMEWORK-v0.5.md`
+S1 ✔ (stands alone; references ISTQB, ISO/IEC 25010, SWEBOK, ROoST as sources, not as dependencies), S2 ✔, S3 ✔, S4 ~ (owner-edited in place instead of cutting v0.6; v0.4 is frozen but was not supplied), S7 ✔ (the Python skeleton is machine-readable; run by `tests/frameworks/test_testing_framework.py`), S8 ~ (**D109–D115**: tag collision with the library's `[S]`, duplicate numbering in §8, `doc_type` guess, two README items confirmed and fixed, S2 confirmed in `stages.py`). Evidence is graded A/B/C inside the spec; several `[K]` dates and the ISTQB v4 type list are still unchecked against primary sources (spec §8 items 2-6).
+
 ### AION_SANDBOX Parts 1-7 and tree — `sandbox/`
 S1 ✔, S2 ~ (cites SG, Protocol v3.3 and the Reader Pipeline spec; the last two **not supplied**), S3 ✔, S4 ✔ (§7.8 integrity record), S7 ✔ (profile/event/seal as text), S8 ✗ (**D79–D92**). Status UNAUDITED, design only. **Ported** into `src/abzu_evidence/sandbox/` (profiles, audit chain, lifecycle, concurrency, handshake; container and process backends). Open: Q41–Q43.
 
@@ -249,6 +252,17 @@ Requirements:
 - [ ] Add the owner's v0.4 additions (new sources / checks) — *owner to specify* (`?`).
 - [ ] Preservation + changelog v0.3 → v0.4; exit gate written inline.
 Open questions for the owner: new checks or sources to add in v0.4? Keep "59" as the headline number or renumber? Keep the v0.3 layer lettering (A PRAXIS · B APD · C CAL · D ECI) or the v0.2 one (A PRAXIS · B CAL · C ECI)?
+
+#### [~] TESTING FRAMEWORK → **v0.6** — `testing/TESTING-FRAMEWORK-v0.6.md` *(owner is writing; v0.5 filed as draft 2026-12-14)*
+Goal: the framework that says what a test is, so no kind or style of test is left out by accident. Work list (the owner leads; items come from the spec's own §8 and §10):
+- [ ] **Cut v0.6 as a new file** at the next restructure (the library rule: never edit a spec, add a new file and log the discrepancy). v0.5 stays verbatim here.
+- [ ] **One data file** (JSON, standard library only) as the single source of truth for axes, values, definitions and decision rules; the Markdown tables and the Python enums are generated from it, so they cannot drift (spec §8 items 2 and 9, I5). Renumber all axes under one scheme.
+- [ ] **Stages as named profiles** in that data file (Q47) and the instrument-vs-subject role (mutation testing tests the tests; S3).
+- [ ] **Fill the gaps found by the stage mapping:** Cleanliness has no home (reproducibility and supply-chain exposure; S4); DOCUMENT quality list needs a source (ISO/IEC/IEEE 29148 unverified).
+- [ ] **Resolve the tag collision** (D109, Q48) and the `doc_type` guess (D111); fix the §8 numbering (D110).
+- [ ] **Source-check** every `[K]` date (§2), the ISTQB v4 test types, SWEBOK V4 objectives, the ISO/IEC 25010:2023 list, and replace the grade-C psychometric sources (axes 19-22).
+- [ ] **Tests for the validation rules:** at least one red-team and one invariant test per rule, each added to the mutation check (spec I6).
+- [ ] **Map to Evidence-Centered Design** or state how the spec differs (R39); keep the novelty claim limited to "not found in my searches" (R40).
 
 #### [~] FSVE → **replaced by SCORING BEDROCK** *(owner ruling + SB §0.4)*
 FSVE v4.4 and FSVE-EXTENSIONS v2.0 are **shelved**; they stay in `scoring/` as reference only. The scoring framework going forward is Scoring Bedrock. Work list:
@@ -385,3 +399,6 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q45 | **Canonical text for the Constitution.** Supply the canonical UTF-8 source (or build artifact) so the v3.0 hash `4eecf264…` can be verified; until then the PDFs are renderings. | constitution |
 | Q46 | **Engine behaviour (D103-D105).** Is stateful screening across inputs intended, and should the self-test fail on any FAIL? | constitution |
 | Q44 | **Oracle independence (UVM O2).** Should the repo's oracle be rewritten by a different author or a fresh session that has not seen the package? | verification |
+| Q47 | **Stages as profiles (testing §10.4, S1).** Recommendation: make the five stages named *profiles* (presets of axis values) in the taxonomy data file, and have `stages.py` reference the profile ids, so the taxonomy and the package cannot drift apart. Confirm, or keep the stages package-only. | testing, `src/abzu_evidence/stages.py` |
+| Q48 | **Tag vocabulary (D109).** The testing spec's `[S]` (sourced) collides with the library's `[S]` (judgment). Rename the spec's tags (for example `[SRC] [GEN] [PRO]`) or map them? | testing |
+| Q49 | **Taxonomy licensing and versioning (spec §8 items 3 and 7).** Licence for the taxonomy data file (code Apache-2.0, specs and docs CC BY 4.0) and how the taxonomy version relates to the package version. | testing |
