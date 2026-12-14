@@ -12,6 +12,12 @@ Design rules that guide every decision:
 4. **Library/LLM-friendly API**: stable public API (`abzu_evidence.api`), typed results, pure-JSON stdout, no `input()` in library paths, no cwd side effects, documented exit codes.
 5. **Risk & failure codes** = a versioned catalogue (code, name, severity, framework, detection, remediation); findings reference codes; the manifest records which codes were checked.
 
+## AFTER THE FIRST RELEASE (2026-12-14)
+- [x] `abzu-evidence 0.1.0` published (alpha). README, honest state and gate table updated (T6, T8 done in the README; T6 table can still be extended per spec section).
+- [ ] **0.1.1 packaging cleanup:** declare the license as an SPDX string (`license = "Apache-2.0"` plus `license-files`, needs `setuptools>=77`) and drop the deprecated license classifier; setuptools warns it will stop working after 2027-02-18.
+- [ ] **Token hygiene (owner):** delete the account-wide PyPI tokens (the first-upload one and the old STP one); create project-scoped tokens or use Trusted Publishing (`RELEASING.md`); two-factor on.
+- [ ] Merge the first-release PR so `.github/workflows/publish.yml` is on `MASTER` before relying on Trusted Publishing.
+
 ## PROPOSED FROM THE QWEN REVIEW (2026-12-14) — awaiting owner confirmation
 Each item says whether I **verified it in this repo** (V), could only **read it as a claim** (C), or **disagree** (X). Nothing below is started except T1.
 
