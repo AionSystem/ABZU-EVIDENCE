@@ -59,6 +59,50 @@ python -m twine upload dist/*     # username: __token__   password: <your PyPI A
 
 Create the token at pypi.org -> Account settings -> **API tokens** -> scope "Entire account" for the very first upload (the project does not exist yet); afterwards replace it with a token scoped to `abzu-evidence`. Never paste a token into a chat, a commit or an issue.
 
+## Windows walkthrough for Option B (PowerShell)
+
+Everything below is typed in **PowerShell**: press the Windows key, type `PowerShell`, press Enter. Lines starting with `#` are comments.
+
+```powershell
+# 1. Check the tools. Each command should print a version. If one says "not recognized", install it first:
+#    Python 3.10+ from https://www.python.org/downloads/ (tick "Add python.exe to PATH"), Git from https://git-scm.com/download/win
+py --version
+git --version
+
+# 2. Get the code into a new folder (the branch must be merged to MASTER first; see RELEASING.md)
+cd $HOME\Documents
+git clone https://github.com/AionSystem/ABZU-EVIDENCE
+cd ABZU-EVIDENCE
+#   not merged yet? run this instead:  git checkout claude/gracious-brahmagupta-a58w52
+
+# 3. Make a clean environment and install the build tools
+py -m venv .venv-release
+.\.venv-release\Scripts\Activate.ps1
+python -m pip install --upgrade pip build twine
+#   if PowerShell blocks Activate.ps1 ("running scripts is disabled"), run once:
+#   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned      then answer Y, and repeat the Activate line
+
+# 4. Build and check the package (creates the folder dist\)
+python -m build
+python -m twine check dist\*
+#   you must see PASSED for both files
+
+# 5. Upload (needs your PyPI token, see below)
+$env:TWINE_USERNAME = "__token__"
+$env:TWINE_PASSWORD = Read-Host "Paste the PyPI token" -AsSecureString | ForEach-Object { [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($_)) }
+python -m twine upload dist\*
+
+# 6. Clear the token from this window, then close it
+Remove-Item Env:TWINE_PASSWORD
+Remove-Item Env:TWINE_USERNAME
+```
+
+When `Read-Host` asks for the token, paste it (right-click in the window; nothing is shown as you paste) and press Enter. A successful upload ends with a line containing `https://pypi.org/project/abzu-evidence/0.1.0/`.
+
+Then check it from a fresh window: `py -m venv .venv-test`, `.\.venv-test\Scripts\Activate.ps1`, `pip install abzu-evidence`, `abzu-evidence --help`.
+
+Common errors: `403 Invalid or non-existent authentication information` = wrong token or the username is not exactly `__token__`; `400 File already exists` = that version was already uploaded (bump the version); `403 ... scope` = the token is limited to another project (make an "Entire account" token for the first upload).
+
 ## After the first upload
 
 - Bump the version in `pyproject.toml` **and** `src/abzu_evidence/__init__.py` (a test checks they match), add a CHANGELOG entry, tag `vX.Y.Z`, publish a release.
