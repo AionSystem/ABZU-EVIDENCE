@@ -71,7 +71,7 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 | CAL | CAL v0.3 (59 checks) | 6 heuristic AST checks | the other 53; a CRITICAL finding blocks by default |
 | FA | Functional Architecture v4.0 | 3 keyword/docstring checks (speech act, computability, abstraction bargain) | FQI scoring, anti-pattern scan |
 | PDE | PDE v0.6 | finding types and score from the v0.5 description | diverges from v0.6 (D53) |
-| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN and exit 3 (0.1.1), **not** a clean result; no gate requested = `NOT_ASSESSED` (0.1.1; published 0.1.0 wrongly said CONVERGED) |
+| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN and exit 3 (0.1.1), **not** a clean result; no gate requested = `NOT_ASSESSED` (0.1.1; 0.1.0 wrongly said CONVERGED) |
 | FSVE | FSVE v4.4 | **placeholder** (EV from coverage and pass rate) | the real framework is shelved and awaiting a rebuild |
 | Manifest seal | n/a | unkeyed SHA-256 over the manifest | not a signature, no external time attestation |
 
@@ -80,7 +80,7 @@ Details and line-anchored mappings: [`frameworks/coding/README.md`](frameworks/c
 ## Installation
 
 ```bash
-pip install abzu-evidence                # from PyPI (alpha; 0.1.1 once published, 0.1.0 is live now)
+pip install abzu-evidence                # from PyPI (0.1.1, alpha)
 pip install "abzu-evidence[sandbox]"     # + PyYAML for .yml sandbox profiles
 abzu-evidence --help
 ```
@@ -170,7 +170,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 | Area | State |
 |---|---|
-| Release | `0.1.0` (alpha) is on PyPI (2026-12-14). **`0.1.1` is prepared in this repository and not yet published**; it fixes the misleading no-gate verdict and adds exit code 3, per-gate status, package and run provenance. No stability promise. |
+| Release | `0.1.1` (alpha) is on PyPI (2026-12-14). It fixes the misleading no-gate verdict of 0.1.0 and adds exit code 3, per-gate status, package and run provenance. **Do not use 0.1.0.** No stability promise. |
 | Package tests | 2399 pass, 3 skipped (2297 real, 153 mocked; 432 red-team) |
 | Mutation check | `tools/mutation_check.py`: 39 injected bugs; all caught (each first-run survivor got a test: 5 of 29, then 1 of 39) |
 | Container sandbox | `--sandbox container`: argv and fail-closed verified; end-to-end run unverified (no Docker daemon here) |
@@ -180,7 +180,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
 | Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
-| Exit codes (0.1.1) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **Published 0.1.0 still exits 0 on a bypass.** |
+| Exit codes (0.1.1) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **0.1.0 exits 0 on a bypass; upgrade.** |
 | Seal | unkeyed SHA-256, level S0/S1 only; definitions and limits in [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 | Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
 
