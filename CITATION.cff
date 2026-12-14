@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. The DOI was reserved on Zenodo on 2026-12-14 and resolves once the record is published."
+title: "ABZU-EVIDENCE: evidence-first AI-assisted testing"
+type: software
+version: 0.1.1
+date-released: 2026-12-14
+doi: 10.5281/zenodo.25175272
+license: Apache-2.0
+repository-code: "https://github.com/AionSystem/ABZU-EVIDENCE"
+url: "https://pypi.org/project/abzu-evidence/"
+authors:
+  - family-names: Salmon
+    given-names: Sheldon K.
+    orcid: "https://orcid.org/0009-0005-8057-5115"
+    affiliation: AionSystem
+abstract: >-
+  ABZU-EVIDENCE is a Python tool that treats the output of AI-assisted testing as a claim that carries its own
+  evidence. It validates and scores LLM-suggested packages, screens generated code before running it, runs gates
+  whose status (enforced, not requested, bypassed) is recorded per run, and writes a sealed manifest pinning the
+  model, settings, environment and specification hashes. Alpha: operational subsets of the cited specifications,
+  placeholder FSVE score, unkeyed seal, container mode not yet verified end to end.
+keywords:
+  - AI safety
+  - testing
+  - audit
+  - evidence
+  - supply-chain security
+  - LLM
+  - Python
