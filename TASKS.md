@@ -12,6 +12,41 @@ Design rules that guide every decision:
 4. **Library/LLM-friendly API**: stable public API (`aionsystem_test.api`), typed results, pure-JSON stdout, no `input()` in library paths, no cwd side effects, documented exit codes.
 5. **Risk & failure codes** = a versioned catalogue (code, name, severity, framework, detection, remediation); findings reference codes; the manifest records which codes were checked.
 
+## PROPOSED FROM THE QWEN REVIEW (2026-12-14) — awaiting owner confirmation
+Each item says whether I **verified it in this repo** (V), could only **read it as a claim** (C), or **disagree** (X). Nothing below is started except T1.
+
+### Verified in the repo (V) — do first
+- [x] **T1 Badge numbers.** README badge URLs rendered 891 tests / 35 specs while the alt text said otherwise (my earlier text replacement missed the `__` escaped form). Fixed; new guard test `test_readme_badge_numbers_match_their_alt_text_and_the_real_spec_count`.
+- [ ] **T2 Exit-code and verdict contract.** A BYPASSED or HUMAN_REVIEW result is `action_taken="WARN"` and the CLI exits 0, so a CI that does not parse the JSON sees green. Add distinct exit code(s) (UVM table: 3 = needs review / unproven), and a manifest three-state per gate: ENFORCED / NOT_REQUESTED / BYPASSED.
+- [ ] **T3 Define "sealed", "sandboxed", "CONDITIONAL" in `THREAT-MODEL.md`.** The manifest seal is an unkeyed SHA-256 in a JSON file (a log, not a seal); sandboxed means venv unless `--sandbox container` is verified. Pin into the seal: model id/digest, sampling params, resolved package versions, PyPI fetch times, spec file hashes.
+- [ ] **T4 Magnify provenance (slopsquatting).** Freshness is not authenticity: a newly registered squat is maximally fresh. Add first-release age, download floor, edit distance to popular names, record CONDITIONAL/PERMISSIVE resolutions as bypasses in the manifest; consider default `enable_diamond_hunt=false` until then.
+- [ ] **T5 Amplify measures a gameable number.** The LLM writes and fixes tests until a pass rate is met. Add: count of assertions, reject tests with no assertion/skip/xfail, and a **mutation-score delta before/after** on a real target (mutmut or `tools/mutation_check.py` generalised). Pass rate stays a hygiene metric.
+- [ ] **T6 Per-gate implementation matrix** (gate | spec version | implemented scope | placeholder/bypass surface) in README. Today README says frameworks are "not implemented as code" while CAL/FA/FORGE gates run.
+- [ ] **T7 Snapshots must not carry verdict semantics.** `tests/regression` snapshots contain BLOCK/PASS text; assert verdict enums with hard assertions outside snapshots (check that tests/unit/test_policy.py already pins them, then say so).
+- [ ] **T8 README wording:** "ensures you first cover" -> "prioritises"; tagline vs "missing packages"; define FlagShip, FORGE, POLY-ENGINEER at first use.
+- [x] **T9 UAIRF defects confirmed in the filed spec:** D96 (§7.8 "one of three" vs §16.9) and D97 (severity / HARD-GATE undefined; §2 has no severity). Logged in `frameworks/review/README.md`.
+
+### Claims I could not verify (C) — need the artifact
+- [ ] **T10 STP (sovereign-trace) leap-year branch, license contradiction, PyPI 2.0.0 vs 4.0.0, test-count and anchor-timestamp findings.** The code was not given to me. Send the repo or file and I will reproduce each before we plan work. The leap-year claim is easy to test with the one-line witness in the chat.
+- [x] **T11 (partly) Constitution v3.0 filed and checked** (`frameworks/constitution/`): F1 -> D98, F2 -> D99, F3 -> D100, F4 -> D101 confirmed in the text; F5 not confirmed. Engine checks D102-D106. Still open: the canonical text hash (Q45), and the AMEND-43..68 list. Original item: F1-F5 (v2.2 floor pin, placeholder hash links, authorization credential, bootstrap panels). Not supplied to me; file the three volumes verbatim, then verify.
+- [ ] **T12 External facts** quoted by the chat (hallucination rates, DO-254/ISO 26262/DNV/FDA/EU dates, tool names). Treat as leads; verify each before it goes into any document.
+
+### Agree in principle (build order)
+- [ ] **T13 `verify` command.** `aionsystem-test verify dossier.json`: re-check seal, spec hashes, re-run the deterministic subset. Before any new gate.
+- [ ] **T14 Calibration record** of the instrument: seeded defects injected vs caught, false-pass rate, verdict reproduction across reruns (extend `tools/mutation_check.py`). Publish the numbers with their limits.
+- [ ] **T15 Kernel before gates.** One producer tag on every manifest field (mechanical / LLM-inferred / human-judged); one severity model and a definition of "consequential" (closes D40/D56/D77/D97); a framework maturity registry SPEC_STORED -> SCHEMA_ENCODED -> LINT_ACTIVE -> GATE_ENFORCED -> CALIBRATED recorded in the manifest.
+- [ ] **T16 Library schema-agreement pass** across the 42 filed files (status vocabularies, severity, record templates).
+- [ ] **T17 Calibration suites from specs:** UAIRF §23 (60 scenarios) and Constitution §32 become fixtures with expected distinctions.
+- [ ] **T18 One behavior-lane spike** (endpoint adapter -> battery with oracles taken from spec clauses or signed gold items -> sealed dossier). Decision needed first (see X1).
+- [ ] **T19 External time anchor** (RFC 3161 TSA or chain anchor) before any "court-grade time" claim.
+
+### Disagree or caution (X)
+- **X1 The pivot.** I agree the evidence layer is the defensible product. I do **not** agree to rewrite magnify/amplify or to start several lanes at once: choose ONE wedge (suggest: the behavior-lane spike T18 plus `verify` T13 plus the calibration record T14), and treat everything else as parked.
+- **X2 Semiconductor / cocotb** is a plausible later wedge, not a task now.
+- **X3 "Take it to court" / Daubert.** I cannot assess admissibility; a lawyer must. Until then do not write court-grade or regulator-ready claims in the README.
+- **X4 The chat's praise and comparisons** ("strongest artifact", "ahead of Anthropic and OpenAI") are not evidence. Use the checkable findings, ignore the rest.
+- **X5 Scope.** I have added a lot in two days (sandbox port, 42 filed specs). No new framework or subsystem until T2, T3, T13 are done and one external application exists.
+
 ## NEXT (open work)
 ### Framework platform (start here once frameworks are supplied)
 **Owner direction (2026-12-13): do NOT turn frameworks into code yet.** First update/straighten the specs; every framework must be **standalone** (no required dependency on other frameworks). CAL needs a **v0.4**; FSVE must be **rebuilt from scratch** (the current `fsve_score.py` is a placeholder built from changelog text). The spec work list, the standalone acceptance checklist (S1–S8), the audit of the supplied specs and the owner-decision list (Q1–Q9) live in [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md). Code items below wait for signed-off specs.

@@ -210,6 +210,9 @@ S1–S3 ✔, S4 ~ (no changelog in the public edition), S7 ✔ (record template)
 ### AION_SANDBOX Parts 1-7 and tree — `sandbox/`
 S1 ✔, S2 ~ (cites SG, Protocol v3.3 and the Reader Pipeline spec; the last two **not supplied**), S3 ✔, S4 ✔ (§7.8 integrity record), S7 ✔ (profile/event/seal as text), S8 ✗ (**D79–D92**). Status UNAUDITED, design only. **Ported** into `src/aionsystem_test/sandbox/` (profiles, audit chain, lifecycle, concurrency, handshake; container and process backends). Open: Q41–Q43.
 
+### THE CONSTITUTION v3.0 (three volumes) and Constitutional Engine v2.2 — `constitution/`
+S1 ~ (cites instruments not supplied), S2 ✔, S3 ~ (Laws 7/8 reserved; ecosystem parts unexercisable), S4 ~ (hash chain has six placeholder links, **D99**; canonical hash unverifiable from a PDF), S7 ✗ (PDF; the engine encodes v2.2 only), S8 ~ (**D98-D106**). Prepared from text extraction and targeted checks, **not read in full**. The engine was run in a scrubbed environment: 4 PASS / 4 FAIL printed, exit 0. Open: Q45, Q46.
+
 ### UNIVERSAL BYTECODE VM spec v0.6, code v0.4, mutation check — `verification/`
 S1 ✔, S2 ✔, S3 ✔, S4 ✔ (v0.6 is a design spec; code is v0.4), S7 ✔, S8 ~ (**D93–D95**). `UVM-v0.4.py selftest --no-c` printed ALL PASSED and `spec-sync --check` reported in sync when run here; the mutation check was not run. Its **method** is used by this repo (invariants, mutation check, tool totality, oracle). Open: Q44.
 
@@ -379,4 +382,6 @@ Each needs: owner supplies the current document → audit against S1–S8 → up
 | Q41 | **Parent-path deny (D82).** Is a deny on `.` legal alongside grants beneath it, and which wins? | sandbox profiles |
 | Q42 | **The design's seven Reader/training/AI profiles.** File them as data in this repo once the Reader exists, or keep them out? | sandbox |
 | Q43 | **Network exception (Part 5 E-4).** Is `network.mode: full` plus a recorded `policy.violation` the intended way to declare a network exception? The port assumes yes. | sandbox |
+| Q45 | **Canonical text for the Constitution.** Supply the canonical UTF-8 source (or build artifact) so the v3.0 hash `4eecf264…` can be verified; until then the PDFs are renderings. | constitution |
+| Q46 | **Engine behaviour (D103-D105).** Is stateful screening across inputs intended, and should the self-test fail on any FAIL? | constitution |
 | Q44 | **Oracle independence (UVM O2).** Should the repo's oracle be rewritten by a different author or a fresh session that has not seen the package? | verification |
