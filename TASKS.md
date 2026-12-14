@@ -12,6 +12,42 @@ Design rules that guide every decision:
 4. **Library/LLM-friendly API**: stable public API (`abzu_evidence.api`), typed results, pure-JSON stdout, no `input()` in library paths, no cwd side effects, documented exit codes.
 5. **Risk & failure codes** = a versioned catalogue (code, name, severity, framework, detection, remediation); findings reference codes; the manifest records which codes were checked.
 
+## TWO-MONTH PLAN (owner's direction, 2026-12-14) — nothing below is started
+Owner's intent: build at volume (10,000+ tests) because the more tests exist, and the more kinds of test are thought of, the more grounded the work becomes and the better the proof that it was tested. Real work (games, MMORPG back ends and middleware) will sit on this foundation. Order matters: items earlier in the list unblock later ones.
+
+### A. Test taxonomy framework (first: it tells us what we are not testing)
+- [ ] **A1 Write `frameworks/testing/` taxonomy spec**: an exhaustive, versioned catalogue of test kinds (unit, integration, system, acceptance, property-based, fuzz, mutation, regression/snapshot, golden/oracle, metamorphic, differential, contract, invariant, concurrency/race, performance/load/soak, security/red-team, chaos/fault-injection, compatibility, accessibility, localisation, usability, determinism/replay, upgrade/migration, backup/restore, observability, resilience, and so on). Each entry: id, definition, what it can and cannot prove, example, how to measure coverage of it. Tag every claim with epistemic tags like the other specs.
+- [ ] **A2 Coverage-of-kinds report**: a command that tallies which taxonomy kinds a project has tests for and which are empty, so a gap is visible rather than assumed. Honest rule: an empty kind is reported as "not covered", never silently skipped.
+- [ ] **A3 Test count means distinct checks.** Keep two numbers: collected cases (including parametrized) and distinct behaviours checked. Do not quote a count as strength; pair it with mutation score (T5) and kind coverage (A2).
+- [ ] **A4 Volume plan to 10k+**: grow by taxonomy kind and by module, not by copying. Every new batch must kill a mutant or pin a recorded finding; generated tests are accepted only if they add mutation score.
+
+### B. Shared report and universal scoring core (spec before code)
+- [ ] **B1 One report schema** (JSON, versioned): score, inputs, spec version, method, uncertainty mass, ceiling, what was not checked, declared bypasses, seal. Every tool (abzu-evidence, certus, sandbox, calibration) emits it so scores can be tallied. Base it on `certus-report-v1.2.json` from the CERTUS repo.
+- [ ] **B2 Universal core spec** (one page first): claim, evidence (source, reliability, age, corroboration), weighted combination, uncertainty mass, epistemic ceiling, calibration record, seal. Domain adapters carry everything domain-specific. Adapters planned: crisis reports (CERTUS), test evidence (abzu-evidence), game telemetry and cheat reports.
+- [ ] **B3 Numeric determinism rules** in the spec (IEEE-754 doubles or fixed-point, fixed operation order, canonical rounding) so Python and Rust give identical numbers.
+- [ ] **B4 Golden test vectors**: published inputs with exact expected outputs; any implementation must match all of them. These are the main proof of "anyone gets the same numbers".
+- [ ] **B5 Python reference implementation** of the core, then run two real domains through it before any Rust is written (the abstraction must hold for both).
+- [ ] **B6 FSVE rebuild** inside the core: math check, red-team, golden vectors. Replace `fsve_score.py` placeholder only when this passes.
+- [ ] **B7 Balance and calibration framework** (owner is writing it): calibration log, predicted vs observed outcomes, published error rates, so a score has a measured meaning, not only a reproducible one.
+
+### C. CERTUS engine review (repo `AionSystem/CERTUS-ENGINE`, read-only here)
+Findings from the 2026-12-14 read; fix before reuse:
+- [ ] **C1** Smoke test check fails: `scoreWithNLP` returns an object with no `dci` when the report has no reporter id (20 of 21 pass, README says 21 pass).
+- [ ] **C2** `test/certus-engine.test.js` loads a file that does not exist (`certus-engine-v3_2_1-merged.js`) and crashes against v3.2.2; the smoke test file is named `.test.js.js`.
+- [ ] **C3** Version sprawl: v3.2.0 and v3.2.1 are byte-identical and v3.2.1 still labels itself 3.2.1; `README.md` equals `CERTUS.md`; README table of contents still says v3.2.1; schema targets 3.2.1. Keep one canonical engine file.
+- [ ] **C4** License files: `LICENSE` (1 KB, probably not the full text) and `Apache License` both exist; make it one correct Apache-2.0 file.
+- [ ] **C5** Mine CERTUS for the universal core (B2): which parts are domain-specific (decay curves, infrastructure multipliers, clusters) and which are general.
+
+### D. Multi-language and engine integration (after B5 passes)
+- [ ] **D1 Rust core** implementing the spec, verified against every golden vector from B4.
+- [ ] **D2 Python bindings** (PyO3 + maturin) published on PyPI; the pure-Python reference stays as the oracle.
+- [ ] **D3 C ABI** for the C frontend, Godot (GDExtension) and Unity (native plugin).
+- [ ] **D4 Game back-end test kit**: server-authoritative state validation, cheat-report scoring, economy invariants, desync and replay tests, load tests, using the taxonomy (A1) as the checklist.
+
+### E. Carried-over hardening that supports the volume work
+- [ ] T5 mutation score of generated tests (needed by A4) · T13 `verify` command and T14 calibration record · T19 external time anchor · signed seals (S2) · container sandbox end-to-end run on a machine with Docker.
+- [ ] Owner: token hygiene, private vulnerability reporting, yank 0.1.0, confirm the CI badge turns green on the renamed repo.
+
 ## AFTER THE FIRST RELEASE (2026-12-14)
 - [x] `abzu-evidence 0.1.0` published (alpha). README, honest state and gate table updated (T6, T8 done in the README; T6 table can still be extended per spec section).
 - [x] **0.1.1 packaging cleanup (done and published):** declare the license as an SPDX string (`license = "Apache-2.0"` plus `license-files`, needs `setuptools>=77`) and drop the deprecated license classifier; setuptools warns it will stop working after 2027-02-18.
