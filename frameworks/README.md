@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks — the AION framework library (index)"
 doc_type: index
@@ -7,15 +8,40 @@ updated: 2026-12-13
 tags: [frameworks, index, specifications, standalone-rule, risk-codes, review, scoring, governance, prompts]
 related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 ---
+-->
+<div align="center">
 
-# frameworks/ — the AION framework library
+<img src="../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
+<br/>
 
-![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-11-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D108](https://img.shields.io/badge/DISCREPANCIES-D1–D108-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q46](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q46-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+# FRAMEWORKS
+
+### The AION framework library
+
+<br/>
+
+![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=flat-square&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-11-6b3fa0?style=flat-square&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D1–D108](https://img.shields.io/badge/DISCREPANCIES-D1–D108-e94560?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q46](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q46-0f3460?style=flat-square&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Source specifications, stored exactly as authored. Every framework stands alone.*
+[Repository](../README.md) · [Threat model](../THREAT-MODEL.md) · [Open tasks](../TASKS.md) · [Spec tasks](FRAMEWORK-TASKS.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS LIBRARY IS](#what-this-library-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [Layout](#layout)
+- [Index](#index)
+- [The standalone rule](#the-standalone-rule)
+- [Conventions for adding a framework](#conventions-for-adding-a-framework)
+- [Common vocabulary (used across the frameworks)](#common-vocabulary-used-across-the-frameworks)
+- [Referenced but not yet supplied](#referenced-but-not-yet-supplied)
 
 ---
 
@@ -243,3 +269,20 @@ These are named as dependencies or integrations in the supplied specs. The owner
 *ABZU-EVIDENCE — frameworks*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Stored as authored. Standalone by rule.*
+
+---
+
+<div align="center">
+
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
+
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks)
+
+</div>

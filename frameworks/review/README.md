@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/review — document-review frameworks"
 doc_type: readme
@@ -8,14 +9,44 @@ updated: 2026-12-13
 tags: [review, document-review, red-team, tef, pkpf, legal, uairf, research, why-protocol, keystone-descent]
 related: [../README.md, ../FRAMEWORK-TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/review — document-review frameworks
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN REVIEW](https://img.shields.io/badge/DOMAIN-REVIEW-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 9_VERBATIM](https://img.shields.io/badge/SPECS-9__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D20–D52, D71–D78](https://img.shields.io/badge/DISCREPANCIES-D20–D52,_D71–D78-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / REVIEW
+
+### Document-review frameworks
+
+<br/>
+
+[![DOMAIN REVIEW](https://img.shields.io/badge/DOMAIN-REVIEW-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 9_VERBATIM](https://img.shields.io/badge/SPECS-9__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D20–D52, D71–D78](https://img.shields.io/badge/DISCREPANCIES-D20–D52,_D71–D78-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Nine ways to review a document, and the discrepancies between them.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. TEF v0.3 — `TEF-v0.3.md`](#1-tef-v03--tef-v03md)
+- [2. PKPF v0.6 — `PKPF-v0.6.md`](#2-pkpf-v06--pkpf-v06md)
+- [3. How this maps onto the code in `src/`](#3-how-this-maps-onto-the-code-in-src)
+- [4. Discrepancies and gaps found while reading (this folder)](#4-discrepancies-and-gaps-found-while-reading-this-folder)
+- [5. Batch 5 additions — two more review protocols](#5-batch-5-additions--two-more-review-protocols)
+- [6. Discrepancies and gaps found while reading batch 5 (also covers `governance/` and `prompts/`)](#6-discrepancies-and-gaps-found-while-reading-batch-5-also-covers-governance-and-prompts)
+- [7. Batch 6 additions — RESEARCH and WHY PROTOCOL](#7-batch-6-additions--research-and-why-protocol)
+- [8. Discrepancies and gaps found while reading batch 6](#8-discrepancies-and-gaps-found-while-reading-batch-6)
+- [9. Batch 8 additions — LEGAL, UAIRF, Keystone Descent](#9-batch-8-additions--legal-uairf-keystone-descent)
+- [10. Discrepancies and gaps found while reading batch 8](#10-discrepancies-and-gaps-found-while-reading-batch-8)
 
 ---
 
@@ -383,10 +414,17 @@ Per the owner's direction **no code changes follow from this**; the specs are st
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/review*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*Overlapping frameworks with no shared finding schema yet (D42, D78).*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--review)
+
+</div>

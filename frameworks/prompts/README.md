@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/prompts — prompt and directive frameworks"
 doc_type: readme
@@ -8,14 +9,38 @@ updated: 2026-12-13
 tags: [prompts, llm, directives, bedrock-prompting, current-rider, ludic, dual-helix]
 related: [../README.md, ../FRAMEWORK-TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/prompts — prompt and prose-transformation frameworks
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN PROMPTS](https://img.shields.io/badge/DOMAIN-PROMPTS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES see review D32–D52](https://img.shields.io/badge/DISCREPANCIES-see_review_D32–D52-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / PROMPTS
+
+### Prompt and prose-transformation frameworks
+
+<br/>
+
+[![DOMAIN PROMPTS](https://img.shields.io/badge/DOMAIN-PROMPTS-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES see review D32–D52](https://img.shields.io/badge/DISCREPANCIES-see_review_D32–D52-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Directive blocks and prompt frameworks, with their evidence and their open tests.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [DUAL-HELIX v2.0](#dual-helix-v20)
+- [BEDROCK PROMPTING PROTOCOL v1.0 — `BEDROCK-PROMPTING-PROTOCOL-v1.0.md`](#bedrock-prompting-protocol-v10--bedrock-prompting-protocol-v10md)
+- [CURRENT RIDER PROTOCOL v3.1 — `CURRENT-RIDER-PROTOCOL-v3.1.md`](#current-rider-protocol-v31--current-rider-protocol-v31md)
+- [LUDIC v5.1 — `LUDIC-v5.1.md`](#ludic-v51--ludic-v51md)
 
 ---
 
@@ -149,10 +174,17 @@ Prompt and directive frameworks: DUAL-HELIX, the Bedrock Prompting Protocol (can
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/prompts*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*Nothing here is shipped by the package yet; Q23 asks whether it should be.*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--prompts)
+
+</div>

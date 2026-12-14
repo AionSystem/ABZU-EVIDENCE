@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t d">
+  <title id="t">ABZU-EVIDENCE</title>
+  <desc id="d">Concentric rings over a wave, around a sealed diamond: waters of origin, evidence sealed.</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a6b9a"/>
+      <stop offset="1" stop-color="#6b3fa0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="120" r="108" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.35"/>
+  <circle cx="120" cy="120" r="92" fill="none" stroke="url(#g)" stroke-width="3" opacity="0.55"/>
+  <circle cx="120" cy="120" r="76" fill="none" stroke="url(#g)" stroke-width="4"/>
+  <path d="M44 128 q19 -22 38 0 t38 0 t38 0 t38 0" fill="none" stroke="#1a6b9a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M44 146 q19 -22 38 0 t38 0 t38 0 t38 0" fill="none" stroke="#6b3fa0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  <path d="M120 62 L150 100 L120 138 L90 100 Z" fill="url(#g)"/>
+  <path d="M120 78 L136 100 L120 122 L104 100 Z" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.9"/>
+  <text x="120" y="196" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="6" fill="#1a6b9a">ABZU</text>
+</svg>

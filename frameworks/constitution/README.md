@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/constitution — THE CONSTITUTION v3.0 (three volumes) and Constitutional Engine v2.2"
 doc_type: readme
@@ -8,14 +9,38 @@ updated: 2026-12-14
 tags: [constitution, governance, nine-laws, provenance, hash-chain, falsification, compliance-floor, engine]
 related: [../README.md, ../FRAMEWORK-TASKS.md, ../review/README.md, ../governance/README.md, ../../TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/constitution — THE CONSTITUTION v3.0 (three volumes) and Constitutional Engine v2.2
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN CONSTITUTION](https://img.shields.io/badge/DOMAIN-CONSTITUTION-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D98–D108](https://img.shields.io/badge/DISCREPANCIES-D98–D108-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / CONSTITUTION
+
+### THE CONSTITUTION v3.0 (three volumes) and Constitutional Engine v2.2
+
+<br/>
+
+[![DOMAIN CONSTITUTION](https://img.shields.io/badge/DOMAIN-CONSTITUTION-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D98–D108](https://img.shields.io/badge/DISCREPANCIES-D98–D108-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Ahead of its code is only a failure if the gap is undeclared.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. Map (Core volume)](#1-map-core-volume)
+- [2. How this maps onto the repository](#2-how-this-maps-onto-the-repository)
+- [3. Standalone audit (S1-S8)](#3-standalone-audit-s1-s8)
+- [4. Discrepancies](#4-discrepancies)
 
 ---
 
@@ -114,10 +139,17 @@ Open owner questions: **Q45** supply the canonical UTF-8 source (or its hash-bea
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/constitution*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*Filed verbatim. Pinned by hash only once the canonical text exists.*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--constitution)
+
+</div>

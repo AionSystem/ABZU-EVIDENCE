@@ -1,4 +1,32 @@
-# tests/ — real, mocked, red-team, invariant and oracle tests
+<div align="center">
+
+<img src="../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
+
+<br/>
+
+# TESTS
+
+### Real, mocked, red-team, invariant and oracle tests
+
+<br/>
+
+---
+
+[Repository](../README.md) · [Threat model](../THREAT-MODEL.md) · [Open tasks](../TASKS.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [How red-team tests stay real](#how-red-team-tests-stay-real)
+- [Findings the red team produced (all fixed, each pinned by a test)](#findings-the-red-team-produced-all-fixed-each-pinned-by-a-test)
+- [Known limits (pinned by tests so nobody relies on more)](#known-limits-pinned-by-tests-so-nobody-relies-on-more)
+- [Methods borrowed from the UVM verification spec (v0.6)](#methods-borrowed-from-the-uvm-verification-spec-v06)
+- [More findings (second round)](#more-findings-second-round)
+
+---
 
 Every test is tagged automatically (in `tests/conftest.py`, rules in `tests/helpers.py`) with exactly one of:
 
@@ -69,3 +97,20 @@ python tools/mutation_check.py --list
 Mutation check, first run: 24 of 29 injected bugs were caught; the 5 survivors (pip `--` guard, symlink copy, threshold range, forge_cq range, exit code of typed errors) each got a real test.
 
 Mutation check, second run (0.1.1 code): 38 of 39 caught; the survivor (declared bypasses dropped from the manifest) got an end-to-end test that reads the written manifest; all 39 are now caught.
+
+---
+
+<div align="center">
+
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
+
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#tests)
+
+</div>

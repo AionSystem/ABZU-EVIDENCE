@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/coding — code-governance frameworks"
 doc_type: readme
@@ -8,14 +9,43 @@ updated: 2026-12-13
 tags: [coding, code-governance, praxis, cal, functional-architecture, poly-engineer, ftt-checks, tiers]
 related: [../README.md, ../FRAMEWORK-TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/coding — frameworks for designing, writing and checking code
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN CODING](https://img.shields.io/badge/DOMAIN-CODING-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D13](https://img.shields.io/badge/DISCREPANCIES-D1–D13-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / CODING
+
+### Frameworks for designing, writing and checking code
+
+<br/>
+
+[![DOMAIN CODING](https://img.shields.io/badge/DOMAIN-CODING-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D1–D13](https://img.shields.io/badge/DISCREPANCIES-D1–D13-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Five specifications that govern how code is designed, written and checked.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. The big picture](#1-the-big-picture)
+- [2. CAL — CODE-AS-LANGUAGE v0.3](#2-cal--code-as-language-v03)
+- [2A. PRAXIS v0.7](#2a-praxis-v07)
+- [2B. CAL v0.2 — the source of the full check text](#2b-cal-v02--the-source-of-the-full-check-text)
+- [3. FA — FUNCTIONAL-ARCHITECTURE v4.0](#3-fa--functional-architecture-v40)
+- [4. POLY-ENGINEER v2.2](#4-poly-engineer-v22)
+- [5. Discrepancies and gaps found while reading](#5-discrepancies-and-gaps-found-while-reading)
+- [6. How this maps onto the code in `src/`](#6-how-this-maps-onto-the-code-in-src)
+- [7. Reading guide: where to look for what](#7-reading-guide-where-to-look-for-what)
 
 ---
 
@@ -444,10 +474,17 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/coding*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*Specs are the owner's; the code in src/ is an implementation that tracks them.*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--coding)
+
+</div>
