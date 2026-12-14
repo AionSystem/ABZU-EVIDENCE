@@ -1,7 +1,7 @@
 """
 stages.py — Testing stage taxonomy and coverage analysis.
 
-Version: 1.4.0
+Version: 0.1.0
 CAL FTT-APD-23 (Data Structure Dossier): TESTING_STAGES is a dict[str, StageSpec].
   Access pattern: O(1) key lookup.
   Update pattern: append-only at new schema versions.

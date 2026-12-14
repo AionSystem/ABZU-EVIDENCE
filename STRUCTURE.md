@@ -3,7 +3,7 @@ title: "STRUCTURE — abzu-evidence repository map"
 doc_type: structure
 scope: repo
 status: living
-version: 1.4.0
+version: 0.1.0
 updated: 2026-12-13
 branch: claude/gracious-brahmagupta-a58w52
 tags: [repo-map, navigation, structure, abzu-evidence, python-package, frameworks-library]
@@ -31,7 +31,7 @@ maintained_by: "hand / Claude — update whenever files are added, moved or remo
 |---|---|
 | Project | `abzu-evidence` |
 | Import package | `abzu_evidence` (src layout: `src/abzu_evidence`) |
-| Declared version | `1.4.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
+| Declared version | `0.1.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
 | Python | `>=3.10` (CI: 3.10–3.13) |
 | Entry point | `abzu-evidence` → `abzu_evidence.cli:main` |
 | Licence | MIT |
@@ -45,7 +45,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
   .gitignore
   LICENSE
   README.md                     # user-facing docs: features, install, env config, CLI usage
-  CHANGELOG.md                  # release history (v1.4.0 / v1.3.0 / v1.2.0) + repo work log
+  CHANGELOG.md                  # release history (v1.4.0 / v1.3.0 / v1.2.0, the pre-publication lineage) + repo work log
   pyproject.toml                # build + metadata + console script
   pytest.ini                    # markers, asyncio auto, timeout 30, --strict-markers (coverage config lives in pyproject.toml)
   tox.ini                       # py310-312, extras=dev

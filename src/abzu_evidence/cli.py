@@ -20,6 +20,7 @@ import json
 import os
 import sys
 
+from . import __version__
 from ._text import safe_excerpt
 from .amplify import amplify
 from .config import Config
@@ -104,7 +105,7 @@ def _main() -> None:
         --json-output provides structured output for programmatic consumers.
     """
     parser = argparse.ArgumentParser(
-        description="abzu-evidence v1.4 — CAL·FA·FSVE·POLY-ENGINEER·FORGE·PDE",
+        description=f"abzu-evidence v{__version__} — CAL·FA·FSVE·POLY-ENGINEER·FORGE·PDE",
         epilog="Build sovereign. Compliance is optional but truth is not.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)

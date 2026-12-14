@@ -1,7 +1,7 @@
 """
 pypi_checker.py — PyPI freshness gate with temporal decay and counterfactual resilience.
 
-Version: 1.4.0
+Version: 0.1.0
 Frameworks applied:
   CAL v0.3:
     FTT-CAL-07 — Global State Invariant: module-level mutable cache now protected by

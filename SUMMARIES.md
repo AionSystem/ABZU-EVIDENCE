@@ -3,7 +3,7 @@ title: "SUMMARIES — what every file is about"
 doc_type: summaries
 scope: repo
 status: living
-version: 1.4.0
+version: 0.1.0
 updated: 2026-12-13
 tags: [summaries, navigation, file-guide, abzu-evidence, python-package, frameworks-library]
 related: [STRUCTURE.md, README.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
@@ -32,8 +32,8 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `STRUCTURE.md` | Repo map: facts, tree, import graph, test categories, framework domains. |
 | `SUMMARIES.md` | This file. |
 | `TASKS.md` | Living task list and north star (universal package, LLM plugin, framework platform). |
-| `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0) plus the repo work log, including every framework batch. |
-| `pyproject.toml` | setuptools build; `abzu-evidence` v1.4.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
+| `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0, the pre-publication lineage) plus the repo work log, including every framework batch. |
+| `pyproject.toml` | setuptools build; `abzu-evidence` v0.1.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
 | `pytest.ini` / `tox.ini` | Markers, asyncio auto mode, 30 s timeout, `--strict-markers`; tox matrix py310–312. |
 | `requirements.txt` | Test/dev tool stack (pytest plugins, hypothesis, mutmut, atheris, bandit, syrupy, deal, …). |
 | `.github/workflows/ci.yml` | pytest on Python 3.10–3.13 (not yet confirmed on GitHub). |
@@ -45,7 +45,7 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 |---|---|
 | `_validation.py` | `require(cond, msg)` → raises `ValueError` (replaces `assert`, which `python -O` strips). |
 | `_text.py` | `strip_code_fence()` — removes one outer markdown fence; shared by magnify and amplify. |
-| `__init__.py` | `__version__` (1.4.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
+| `__init__.py` | `__version__` (0.1.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
 | `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `ABZU_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |

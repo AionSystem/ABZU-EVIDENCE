@@ -49,7 +49,7 @@ Sandbox tests run a real `pytest` subprocess through `amplify._run_pytest_in_san
 | 13 Verification of the verifier / `mutation_check.py` | `tools/mutation_check.py`: 29 injected bugs; every survivor is a hole in the tests. `tests/mutation/test_mutation_check_table.py` keeps the table honest |
 | 16 Tool totality T1 to T6 | `tests/redteam/test_rt_cli_totality.py`: real subprocess, no traceback, typed errors, ASCII output, determinism across hash seeds, no stray files |
 | 17 Second oracle | `tests/oracle/`: independently structured reference. Provenance is disclosed in `oracle.py` (same author lineage, so common-mode risk is reduced, not removed) |
-| 18.6 OS-level sandbox | `src/abzu_evidence/container.py` + `docker/Dockerfile.sandbox` (`--sandbox container`, fails closed) |
+| 18.6 OS-level sandbox | `src/abzu_evidence/container.py` + `src/abzu_evidence/data/Dockerfile.sandbox` (`--sandbox container`, fails closed) |
 
 ```bash
 python tools/mutation_check.py            # can the tests fail?  (exit 1 if any bug survives)

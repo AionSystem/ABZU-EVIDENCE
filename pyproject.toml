@@ -4,10 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "abzu-evidence"
-version = "1.4.0"
-description = "AI-powered test suite magnifier & amplifier — CAL v0.3 / FA v4.0 / FSVE v4.3 / POLY-ENGINEER v2.2 / FORGE v2.1 / PDE v0.5"
-readme = "README.md"
+version = "0.1.0"
+description = "Evidence-first AI-assisted testing: LLM test generation, compliance gates and a sealed manifest that declares what was checked and what was bypassed (alpha)."
+readme = {file = "PYPI_README.md", content-type = "text/markdown"}
 license = {text = "MIT"}
+keywords = ["testing", "llm", "ai-safety", "evidence", "audit", "sandbox", "pytest", "compliance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+    "Operating System :: OS Independent",
+]
 requires-python = ">=3.10"
 authors = [
     {name = "Sheldon K. Salmon", email = "aionsystem@outlook.com"},
@@ -44,6 +57,7 @@ abzu-evidence = "abzu_evidence.cli:main"
 [project.urls]
 Homepage = "https://github.com/AionSystem/ABZU-EVIDENCE"
 Issues = "https://github.com/AionSystem/ABZU-EVIDENCE/issues"
+Changelog = "https://github.com/AionSystem/ABZU-EVIDENCE/blob/MASTER/CHANGELOG.md"
 
 [tool.coverage.run]
 branch = true
@@ -62,4 +76,5 @@ runner = "python -m pytest -x -q -p no:cacheprovider --ignore=tests/cleanliness 
 where = ["src"]
 
 [tool.setuptools.package-data]
-"abzu_evidence.sandbox" = ["data/profiles/*.yml"]
+"abzu_evidence" = ["data/Dockerfile.sandbox"]
+"abzu_evidence.sandbox" = ["data/profiles/*.json"]

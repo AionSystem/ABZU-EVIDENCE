@@ -1,0 +1,40 @@
+{
+  "name": "amplify.generated_tests",
+  "version": "0.1.0",
+  "schema": "1.0",
+  "description": "Run LLM-generated pytest files against a read-only copy of the code under test. No network, read-only source, one writable report directory, small resource ceilings, standard audit.",
+  "consumer": "amplify",
+  "required_capabilities": [
+    "network_denied",
+    "filesystem_write_scoped"
+  ],
+  "backend_preference": "container",
+  "resource_limits": {
+    "max_memory_mb": 512,
+    "max_cpu_percent": 100,
+    "max_processes": 64,
+    "max_wall_seconds": 120,
+    "max_disk_write_mb": 64,
+    "max_open_files": 256
+  },
+  "filesystem_grants": {
+    "read_only": [
+      "${work}:/work"
+    ],
+    "read_write": [
+      "${report}:/report"
+    ]
+  },
+  "network": {
+    "mode": "none"
+  },
+  "process_rules": {
+    "inherit_env": false,
+    "allow_child_processes": true
+  },
+  "audit": {
+    "level": "standard",
+    "log_command": false
+  },
+  "priority_default": "batch"
+}

@@ -1,7 +1,7 @@
 """
 container.py — optional OS-level sandbox: run generated tests inside a locked-down container.
 
-Version: 1.4.0
+Version: 0.1.0
 
 Why: ``safety_screen`` is a static check and the venv "sandbox" isolates packages, not the machine
 (see tests/README.md, known limits). A container gives the kernel-enforced boundary those cannot:
@@ -28,8 +28,8 @@ from typing import Optional
 
 from ._validation import require
 
-IMAGE_TAG = "abzu-evidence-sandbox:1.4.0"
-DOCKERFILE = Path(__file__).resolve().parents[2] / "docker" / "Dockerfile.sandbox"
+IMAGE_TAG = "abzu-evidence-sandbox:0.1.0"
+DOCKERFILE = Path(__file__).resolve().parent / "data" / "Dockerfile.sandbox"   # shipped inside the wheel
 RUNTIMES = ("docker", "podman")
 
 
