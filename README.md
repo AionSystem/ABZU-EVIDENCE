@@ -1,3 +1,4 @@
+https://doi.org/10.5281/zenodo.25175272
 ---
 title: "abzu-evidence — AI-powered test suite magnifier and amplifier"
 doc_type: readme
