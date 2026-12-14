@@ -4,7 +4,7 @@ doc_type: readme
 scope: repo
 status: living
 version: 0.1.0
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [readme, python-package, cli, llm, testing, pypi-freshness, compliance-gates, sealed-manifest]
 related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
 ---
@@ -12,11 +12,11 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 # abzu-evidence
 
 
-![VERSION 0.1.0](https://img.shields.io/badge/VERSION-0.1.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2347_PASSING](https://img.shields.io/badge/TESTS-2347__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+[![PYPI abzu-evidence](https://img.shields.io/pypi/v/abzu-evidence?style=for-the-badge&labelColor=0d1117)](https://pypi.org/project/abzu-evidence/) ![VERSION 0.1.0](https://img.shields.io/badge/VERSION-0.1.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2347_PASSING](https://img.shields.io/badge/TESTS-2347__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
 
 ---
 
-> *Find the missing tests. Gate the code. Seal the result.*
+> *Find the missing test tools. Gate the generated tests. Seal the result. Declare what was not checked.*
 
 ---
 
@@ -56,19 +56,41 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 
 ## Features
 
-- **Magnify** – scans your existing tests, asks an LLM for missing packages, checks their last release date, and installs them after user confirmation.
-- **Amplify** – generates new tests in a temporary virtual environment, runs pytest, and automatically fixes failing tests until they pass a threshold.
-- **Sandboxed test generation** – never pollutes your host environment.
-- **Dry‑run** – preview every change before applying it.
-- **Stage taxonomy** – ensures you first cover the five foundational testing categories.
+- **Magnify**: scans your existing tests, asks an LLM for missing testing packages, validates each name (plain package names only), checks release age on PyPI, and installs only after you confirm. **A fresh release is not proof a package is genuine**: a newly registered look-alike is also "fresh". Provenance checks are planned (`TASKS.md` T4).
+- **Amplify**: has an LLM write tests, screens the generated code statically before running it, runs pytest, and fixes failures until a pass rate is reached. **A pass rate is a hygiene metric, not detection power**: it does not show the tests catch bugs (mutation-score measurement is planned, T5).
+- **Isolation, stated precisely**: the default throw-away virtual environment isolates *dependencies*, not *behaviour*; generated code still runs as your user. `--sandbox container` runs it in a locked-down Docker/Podman container (no network, read-only, capped) and **fails closed** if none is available. The container path is tested up to the `docker run` command line; **an end-to-end run has not been verified yet**.
+- **Compliance gates (operational subsets)**: see the table below.
+- **Dry-run**: preview every change before applying it.
+- **Stage taxonomy**: prioritises the five foundational testing categories (it does not guarantee coverage of them).
+- **Sandbox subpackage** (`abzu_evidence.sandbox`): declarative profiles, a concurrency manager and a hash-chained audit log with seals and break handling.
+
+### What each gate actually implements
+
+| Gate | Specification | Implemented here | Not implemented / caveat |
+|---|---|---|---|
+| CAL | CAL v0.3 (59 checks) | 6 heuristic AST checks | the other 53; a CRITICAL finding blocks by default |
+| FA | Functional Architecture v4.0 | 3 keyword/docstring checks (speech act, computability, abstraction bargain) | FQI scoring, anti-pattern scan |
+| PDE | PDE v0.6 | finding types and score from the v0.5 description | diverges from v0.6 (D53) |
+| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN, **not** a clean result |
+| FSVE | FSVE v4.4 | **placeholder** (EV from coverage and pass rate) | the real framework is shelved and awaiting a rebuild |
+| Manifest seal | n/a | unkeyed SHA-256 over the manifest | not a signature, no external time attestation |
+
+Details and line-anchored mappings: [`frameworks/coding/README.md`](frameworks/coding/README.md).
 
 ## Installation
 
 ```bash
+pip install abzu-evidence                # from PyPI (0.1.0, alpha)
+pip install "abzu-evidence[sandbox]"     # + PyYAML for .yml sandbox profiles
+abzu-evidence --help
+```
+
+From source (development):
+
+```bash
 git clone https://github.com/AionSystem/ABZU-EVIDENCE
-cd abzu-evidence
-pip install -e .            # runtime
-pip install -e ".[dev]"     # + test tooling
+cd ABZU-EVIDENCE
+pip install -e ".[dev]"     # runtime + test tooling
 ```
 
 ## Configuration
@@ -147,6 +169,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 | Area | State |
 |---|---|
+| Release | `abzu-evidence` **0.1.0 (alpha)** published on PyPI, 2026-12-14; no stability promise yet |
 | Package tests | 2336 pass, 3 skipped (2197 real, 153 mocked; 361 red-team) |
 | Mutation check | `tools/mutation_check.py`: 29 injected bugs; 29 of 29 caught after the 5 first-run survivors got tests |
 | Container sandbox | `--sandbox container`: argv and fail-closed verified; end-to-end run unverified (no Docker daemon here) |
@@ -155,8 +178,10 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | Mutation testing (`mutmut`) | never run |
 | FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
-| Frameworks | stored and indexed; none are implemented as code yet, by decision |
-| Open owner questions | Q1–Q40 in `frameworks/FRAMEWORK-TASKS.md` |
+| Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
+| Exit codes | `0` ok, `1` blocked / threshold not reached, `2` typed error, `70` internal, `130` interrupted. A bypassed or human-review result **still exits 0** (planned fix, `TASKS.md` T2) |
+| Seal | unkeyed SHA-256; see the gate table above |
+| Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
 
 ---
 
@@ -165,5 +190,5 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 ---
 
 *abzu-evidence*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
+*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-14*
 *Every claim tagged. Every bypass declared.*

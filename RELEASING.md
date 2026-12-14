@@ -103,6 +103,10 @@ Then check it from a fresh window: `py -m venv .venv-test`, `.\.venv-test\Script
 
 Common errors: `403 Invalid or non-existent authentication information` = wrong token or the username is not exactly `__token__`; `400 File already exists` = that version was already uploaded (bump the version); `403 ... scope` = the token is limited to another project (make an "Entire account" token for the first upload).
 
+## Status
+
+`0.1.0` was published to PyPI on 2026-12-14 using Option B from a Windows machine.
+
 ## After the first upload
 
 - Bump the version in `pyproject.toml` **and** `src/abzu_evidence/__init__.py` (a test checks they match), add a CHANGELOG entry, tag `vX.Y.Z`, publish a release.
