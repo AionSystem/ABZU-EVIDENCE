@@ -27,7 +27,14 @@ Each item says whether I **verified it in this repo** (V), could only **read it 
 - [x] **T9 UAIRF defects confirmed in the filed spec:** D96 (§7.8 "one of three" vs §16.9) and D97 (severity / HARD-GATE undefined; §2 has no severity). Logged in `frameworks/review/README.md`.
 
 ### Claims I could not verify (C) — need the artifact
-- [ ] **T10 STP (sovereign-trace) leap-year branch, license contradiction, PyPI 2.0.0 vs 4.0.0, test-count and anchor-timestamp findings.** The code was not given to me. Send the repo or file and I will reproduce each before we plan work. The leap-year claim is easy to test with the one-line witness in the chat.
+- [x] **T10 STP findings, reproduced (2026-12-14) from `AionSystem/SOVEREIGN-TRACE-PROTOCOL` @ 21ff70f** (scratch copy; PyPI queried):
+  - **Leap-year witness: CONFIRMED by execution.** `stamp(..., 2028-07-24)` returns `Day Out of Time`, and 2028-07-25 also does; 2027-07-24 and 2029-07-24 correctly return `Day 28, Cosmic Moon 13/13`. The guard `delta >= 364` is reachable in every leap year. Needs FROZEN-5.0 (first affected date 2028-07-24; no existing stamp is affected).
+  - **License contradiction: CONFIRMED.** pyproject and PyPI say `Apache-2.0 OR GPL-3.0-or-later`; README and `LICENSE_*.md` say CC BY-ND 4.0 (.md) + AGPL v3 (.py) + commercial. Resolve before importing.
+  - **PyPI: Qwen was stale.** `stp-protocol 4.0.0` IS on PyPI and its `sovereign_trace_stamp.py` is byte-identical to the repo's; `sovereign-trace` (old name) is still 2.0.0.
+  - **Broken console scripts: CONFIRMED.** I built the wheel and installed it in a clean venv: `stp` / `sovereign-trace` crash with `ModuleNotFoundError: sovereign_trace_stamp` because the module is installed as `sovereign_trace.sovereign_trace_stamp`. `from sovereign_trace import stamp, verify` works. Six of the repo's test files cannot import from a clean checkout for the same reason.
+  - **New: the documented file-integrity procedure fails on the unmodified file.** The file says hash it and compare with `_FROZEN_FILE_SHA256`. The file's SHA-256 is `a5e8da56...`, the declared value is `8962b37c...`. The declared value IS reproducible if `_FROZEN_FILE_SHA256`'s own value is first replaced with `SET_AT_RELEASE_TIME` (I checked). The procedure text should say so.
+  - **Test status after a path workaround (`PYTHONPATH=sovereign_trace:.`):** 720 passed, 11 failed, 2 errors; the failures may come from the module being imported under two names (not diagnosed). README claims 82 checks passing.
+  - Test-count (87 vs 82), stale candidates and the anchor timestamp: **not re-checked yet**.
 - [x] **T11 (partly) Constitution v3.0 filed and checked** (`frameworks/constitution/`): F1 -> D98, F2 -> D99, F3 -> D100, F4 -> D101 confirmed in the text; F5 not confirmed. Engine checks D102-D106. Still open: the canonical text hash (Q45), and the AMEND-43..68 list. Original item: F1-F5 (v2.2 floor pin, placeholder hash links, authorization credential, bootstrap panels). Not supplied to me; file the three volumes verbatim, then verify.
 - [ ] **T12 External facts** quoted by the chat (hallucination rates, DO-254/ISO 26262/DNV/FDA/EU dates, tool names). Treat as leads; verify each before it goes into any document.
 
@@ -46,6 +53,14 @@ Each item says whether I **verified it in this repo** (V), could only **read it 
 - **X3 "Take it to court" / Daubert.** I cannot assess admissibility; a lawyer must. Until then do not write court-grade or regulator-ready claims in the README.
 - **X4 The chat's praise and comparisons** ("strongest artifact", "ahead of Anthropic and OpenAI") are not evidence. Use the checkable findings, ignore the rest.
 - **X5 Scope.** I have added a lot in two days (sandbox port, 42 filed specs). No new framework or subsystem until T2, T3, T13 are done and one external application exists.
+
+## PLAN: building STP into aionsystem-test (proposed, nothing implemented)
+1. **Do not vendor yet.** The license is contradictory (above). Depend on it as an optional extra `pip install aionsystem-test[seal]` -> `stp-protocol==4.0.0` (zero dependencies), imported as `from sovereign_trace import stamp, stamp_batch, verify`, never through its console scripts.
+2. **A `SealProvider` interface in the manifest**, default `sha256-canonical` (today's unkeyed seal), optional `stp-frozen-4.0`. The manifest records `seal_scheme`, STP version, and the SHA-256 of the installed `sovereign_trace_stamp.py` (hash of the file with the sentinel replaced, per the finding above), so a reader knows what sealed it.
+3. **What STP adds and what it does not.** It adds a frozen, zero-dependency format, triple-time labels, the Genesis anchor and `stamp_batch` (one timestamp for a whole gate run). It does not add authenticity or time attestation (its own docs say so): SHA-256 plus a local clock is tamper-evidence only. External time (RFC 3161 or a chain anchor) stays task T19.
+4. **Check the version separately.** `verify()` binds the module's version, not the stamp's `version` field, so the dossier must compare the version itself.
+5. **Calendar defect first.** Pin to the 4.0.0 file but treat Dreamspell strings as unattested until FROZEN-5.0 exists; add the 2028-07-24 case as a known-defect test in our suite, not a patch.
+6. **Then** `verify dossier.json` (T13) re-checks both seal schemes.
 
 ## NEXT (open work)
 ### Framework platform (start here once frameworks are supplied)
