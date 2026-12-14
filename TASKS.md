@@ -28,7 +28,7 @@ Each item says whether I **verified it in this repo** (V), could only **read it 
 
 ### Claims I could not verify (C) — need the artifact
 - [ ] **T10 STP (sovereign-trace) leap-year branch, license contradiction, PyPI 2.0.0 vs 4.0.0, test-count and anchor-timestamp findings.** The code was not given to me. Send the repo or file and I will reproduce each before we plan work. The leap-year claim is easy to test with the one-line witness in the chat.
-- [ ] **T11 Constitution v3.0 findings F1-F5** (v2.2 floor pin, placeholder hash links, authorization credential, bootstrap panels). Not supplied to me; file the three volumes verbatim, then verify.
+- [x] **T11 (partly) Constitution v3.0 filed and checked** (`frameworks/constitution/`): F1 -> D98, F2 -> D99, F3 -> D100, F4 -> D101 confirmed in the text; F5 not confirmed. Engine checks D102-D106. Still open: the canonical text hash (Q45), and the AMEND-43..68 list. Original item: F1-F5 (v2.2 floor pin, placeholder hash links, authorization credential, bootstrap panels). Not supplied to me; file the three volumes verbatim, then verify.
 - [ ] **T12 External facts** quoted by the chat (hallucination rates, DO-254/ISO 26262/DNV/FDA/EU dates, tool names). Treat as leads; verify each before it goes into any document.
 
 ### Agree in principle (build order)

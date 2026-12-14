@@ -166,6 +166,15 @@ The specs are the **source of truth for why the code checks what it checks**. Ea
 | `AION-SANDBOX-PART-7-HONEST-STATE.md` | Gap map, unknowns, first build, integrity record. |
 | `AION-SANDBOX-TREE.md` | Proposed repository tree. |
 
+### 4.11 Constitution — `frameworks/constitution/` ([guide](frameworks/constitution/README.md))
+
+| Spec | What it is |
+|---|---|
+| `CONSTITUTION-v3.0-CORE.pdf` | Volume I: the Nine Laws, subjects, enforcement, falsification, amendment, succession, compliance floor. |
+| `CONSTITUTION-v3.0-RATIONALE-NOTES.pdf` | Volume II: rationale for the clauses. |
+| `CONSTITUTION-v3.0-PROVENANCE-LEDGER.pdf` | Volume III: version history, hash chain, attribution. |
+| `CONSTITUTIONAL-ENGINE-v2.2.py` | Reference implementation of v2.2 (not v3.0); self-test shows 4 FAIL. |
+
 ### 4.10 Verification — `frameworks/verification/` ([guide](frameworks/verification/README.md))
 
 | Spec | What it is |

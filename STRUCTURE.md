@@ -115,6 +115,12 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       AION-SANDBOX-PART-6-INTEGRATION.md
       AION-SANDBOX-PART-7-HONEST-STATE.md
       AION-SANDBOX-TREE.md
+    constitution/               # THE CONSTITUTION v3.0 (3 PDFs) + Constitutional Engine v2.2
+      README.md
+      CONSTITUTION-v3.0-CORE.pdf
+      CONSTITUTION-v3.0-RATIONALE-NOTES.pdf
+      CONSTITUTION-v3.0-PROVENANCE-LEDGER.pdf
+      CONSTITUTIONAL-ENGINE-v2.2.py
     verification/               # UVM verification methodology (invariants, mutation check, tool totality, oracle)
       README.md
       UNIVERSAL-VM-SPEC-v0.6.md
@@ -229,6 +235,7 @@ flowchart LR
 | Review | `frameworks/review/` | TEF v0.3 · PKPF v0.6 · Bedrock Red-Team v3.1 · ADP v0.9 · RESEARCH v3.1 · WHY v0.4 · LEGAL v3.1 · UAIRF v1.1 · Keystone Descent v1.6 (PDF) | [README](frameworks/review/README.md) |
 | Governance | `frameworks/governance/` | SBUP v1.1.0 · Build Protocol v1.0 | [README](frameworks/governance/README.md) |
 | Sandbox | `frameworks/sandbox/` | AION_SANDBOX Parts 1-7 + tree (design 0.1.0, ported) | [README](frameworks/sandbox/README.md) |
+| Constitution | `frameworks/constitution/` | Constitution v3.0 Core · Rationale Notes · Provenance Ledger · Engine v2.2 | [README](frameworks/constitution/README.md) |
 | Verification | `frameworks/verification/` | UVM spec v0.6 · UVM v0.4 code · UVM mutation check | [README](frameworks/verification/README.md) |
 | Prompts | `frameworks/prompts/` | DUAL-HELIX v2.0 · Bedrock Prompting v1.0 · Current Rider v3.1 · LUDIC v5.1 | [README](frameworks/prompts/README.md) |
 
