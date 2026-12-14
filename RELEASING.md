@@ -105,7 +105,7 @@ Common errors: `403 Invalid or non-existent authentication information` = wrong 
 
 ## Status
 
-`0.1.0` was published to PyPI on 2026-12-14 using Option B from a Windows machine. `0.1.1` is prepared in the repository; to publish it follow the same steps (the project now exists, so a token scoped to `abzu-evidence` is enough; no "Entire account" token is needed).
+`0.1.0` was published to PyPI on 2026-12-14 using Option B from a Windows machine. `0.1.1` was published the same way on 2026-12-14 (a token scoped to `abzu-evidence` is enough once the project exists). Lesson from the first attempts: `git pull` and delete `dist\` and `build\` before building, and paste the token only at twine's own prompt, never into a command or a chat.
 
 ## After the first upload
 

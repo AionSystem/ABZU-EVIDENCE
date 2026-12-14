@@ -14,7 +14,7 @@ Design rules that guide every decision:
 
 ## AFTER THE FIRST RELEASE (2026-12-14)
 - [x] `abzu-evidence 0.1.0` published (alpha). README, honest state and gate table updated (T6, T8 done in the README; T6 table can still be extended per spec section).
-- [x] **0.1.1 packaging cleanup (done in the repo; publish pending):** declare the license as an SPDX string (`license = "Apache-2.0"` plus `license-files`, needs `setuptools>=77`) and drop the deprecated license classifier; setuptools warns it will stop working after 2027-02-18.
+- [x] **0.1.1 packaging cleanup (done and published):** declare the license as an SPDX string (`license = "Apache-2.0"` plus `license-files`, needs `setuptools>=77`) and drop the deprecated license classifier; setuptools warns it will stop working after 2027-02-18.
 - [ ] **Token hygiene (owner):** delete the account-wide PyPI tokens (the first-upload one and the old STP one); create project-scoped tokens or use Trusted Publishing (`RELEASING.md`); two-factor on.
 - [ ] Merge the first-release PR so `.github/workflows/publish.yml` is on `MASTER` before relying on Trusted Publishing.
 
