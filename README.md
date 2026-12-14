@@ -156,6 +156,7 @@ Code: **Apache-2.0** (`LICENSE`, `NOTICE`). Specifications and documentation: **
 |---|---|
 | [`STRUCTURE.md`](STRUCTURE.md) | Repo map: facts, tree, import graph, test categories, framework domains |
 | [`SUMMARIES.md`](SUMMARIES.md) | What every file is about |
+| [`THREAT-MODEL.md`](THREAT-MODEL.md) | What "sealed" and "sandboxed" mean, what is guaranteed and what is not |
 | [`TASKS.md`](TASKS.md) | Living task list and north star |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes and repo work log |
 | [`frameworks/README.md`](frameworks/README.md) | Index of the specification library (verbatim specs plus guides) |
@@ -180,7 +181,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
 | Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
 | Exit codes | `0` ok, `1` blocked / threshold not reached, `2` typed error, `70` internal, `130` interrupted. A bypassed or human-review result **still exits 0** (planned fix, `TASKS.md` T2) |
-| Seal | unkeyed SHA-256; see the gate table above |
+| Seal | unkeyed SHA-256, level S0/S1 only; definitions and limits in [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 | Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
 
 ---
