@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/scoring — scoring and validity frameworks"
 doc_type: readme
@@ -8,14 +9,41 @@ updated: 2026-12-13
 tags: [scoring, validity, scoring-bedrock, usr, fsve, shelved]
 related: [../README.md, ../FRAMEWORK-TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/scoring — frameworks about scoring, validity and assessment
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN SCORING](https://img.shields.io/badge/DOMAIN-SCORING-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D14–D19](https://img.shields.io/badge/DISCREPANCIES-D14–D19-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / SCORING
+
+### Frameworks about scoring, validity and assessment
+
+<br/>
+
+[![DOMAIN SCORING](https://img.shields.io/badge/DOMAIN-SCORING-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 4_VERBATIM](https://img.shields.io/badge/SPECS-4__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D14–D19](https://img.shields.io/badge/DISCREPANCIES-D14–D19-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *A score is a subject on a scale under a purpose. FSVE is shelved; Scoring Bedrock replaces it.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. The big picture — FSVE is shelved; Scoring Bedrock replaces it](#1-the-big-picture--fsve-is-shelved-scoring-bedrock-replaces-it)
+- [2. SCORING BEDROCK v0.6 — `SCORING-BEDROCK-v0.6.md`](#2-scoring-bedrock-v06--scoring-bedrock-v06md)
+- [3. USR v1.0 — `USR-v1.0.md`](#3-usr-v10--usr-v10md)
+- [4. FSVE v4.4 — `FSVE-v4.4.md` *(shelved)*](#4-fsve-v44--fsve-v44md-shelved)
+- [5. FSVE-EXTENSIONS v2.0 — `FSVE-EXTENSIONS-v2.0.md` *(shelved with FSVE)*](#5-fsve-extensions-v20--fsve-extensions-v20md-shelved-with-fsve)
+- [6. How this maps onto the code in `src/`](#6-how-this-maps-onto-the-code-in-src)
+- [7. Discrepancies and gaps found while reading (this folder)](#7-discrepancies-and-gaps-found-while-reading-this-folder)
 
 ---
 
@@ -184,10 +212,17 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/scoring*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*The package's fsve_score.py is a placeholder, not an FSVE implementation (D14).*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--scoring)
+
+</div>

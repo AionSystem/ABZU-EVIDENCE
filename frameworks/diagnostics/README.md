@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/diagnostics — risk, failure and review-gate frameworks"
 doc_type: readme
@@ -8,14 +9,41 @@ updated: 2026-12-13
 tags: [diagnostics, risk, failure-codes, pde, mpte, pce, octopus, plimsoll]
 related: [../README.md, ../FRAMEWORK-TASKS.md, ../../src/abzu_evidence/pde_types.py]
 ---
+-->
+<div align="center">
 
-# frameworks/diagnostics — risk, failure and review-gate frameworks
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN DIAGNOSTICS](https://img.shields.io/badge/DOMAIN-DIAGNOSTICS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D53–D66](https://img.shields.io/badge/DISCREPANCIES-D53–D66-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / DIAGNOSTICS
+
+### Risk, failure and review-gate frameworks
+
+<br/>
+
+[![DOMAIN DIAGNOSTICS](https://img.shields.io/badge/DOMAIN-DIAGNOSTICS-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 5_VERBATIM](https://img.shields.io/badge/SPECS-5__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D53–D66](https://img.shields.io/badge/DISCREPANCIES-D53–D66-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *Risk, failure and review-gate frameworks. PDE is the schema behind pde_types.py.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. PDE v0.6 — `PDE-v0.6.md`](#1-pde-v06--pde-v06md)
+- [2. MPTE v1.2 — `MPTE-v1.2.md`](#2-mpte-v12--mpte-v12md)
+- [3. PCE v0.1 — `PCE-v0.1.md`](#3-pce-v01--pce-v01md)
+- [4. OCTOPUS v1.3 — `OCTOPUS-v1.3.md`](#4-octopus-v13--octopus-v13md)
+- [5. PLIMSOLL v1.1.0 — `PLIMSOLL-v1.1.0.md`](#5-plimsoll-v110--plimsoll-v110md)
+- [6. How this maps onto the code in `src/`](#6-how-this-maps-onto-the-code-in-src)
+- [7. Discrepancies and gaps found while reading batch 7](#7-discrepancies-and-gaps-found-while-reading-batch-7)
 
 ---
 
@@ -214,10 +242,17 @@ Per the owner's direction **no code changes follow from this** until the specs a
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/diagnostics*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*The package diverges from PDE v0.6 in its score and certification path (D53).*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--diagnostics)
+
+</div>

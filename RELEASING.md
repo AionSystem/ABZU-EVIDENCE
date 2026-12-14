@@ -109,5 +109,5 @@ Common errors: `403 Invalid or non-existent authentication information` = wrong 
 
 ## After the first upload
 
-- Bump the version in `pyproject.toml` **and** `src/abzu_evidence/__init__.py` (a test checks they match), add a CHANGELOG entry, tag `vX.Y.Z`, publish a release.
+- Bump the version in `pyproject.toml`, `src/abzu_evidence/__init__.py` **and** `CITATION.cff` (tests check they match; a new Zenodo version also gets a new DOI to put in `CITATION.cff`), add a CHANGELOG entry, tag `vX.Y.Z`, publish a release.
 - Test the installed package in a clean virtual environment: `pip install abzu-evidence` then `abzu-evidence --help`.

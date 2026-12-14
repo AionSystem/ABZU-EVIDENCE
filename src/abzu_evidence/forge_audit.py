@@ -219,6 +219,7 @@ def merge_gate_registers(
             "so this result is NOT evidence that the code is clean. CGP action: HUMAN_REVIEW."
         )
         empty_register.forge_cgp_action = "HUMAN_REVIEW"
+        empty_register.certification = "UNCERTIFIED"     # nothing was evaluated: never "CLEAN"
         return ForgeAuditResult(
             merged_register=empty_register,
             cal_register=None,
@@ -247,6 +248,7 @@ def merge_gate_registers(
         reg = build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
         reg.forge_council_verdict = text
         reg.forge_cgp_action = status
+        reg.certification = "UNCERTIFIED"                 # nothing was evaluated: never "CLEAN"
         return ForgeAuditResult(
             merged_register=reg, cal_register=None, fa_register=None, dcg_status=status,
             cq_adjusted_threshold=round(0.70 + 0.30 * forge_cq, 4), ev_proxy=0.0, cgp_action=status,

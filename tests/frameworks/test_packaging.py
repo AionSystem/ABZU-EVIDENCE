@@ -55,3 +55,11 @@ def test_built_wheel_contains_the_profiles_dockerfile_licence_and_entry_point(tm
     assert not any(n.startswith(("tests/", "frameworks/")) for n in names)
     ep = zipfile.ZipFile(next(out.glob("*.whl"))).read(next(n for n in names if n.endswith("entry_points.txt"))).decode()
     assert "abzu-evidence = abzu_evidence.cli:main" in ep
+
+
+def test_citation_file_matches_the_package_and_is_valid_yaml():
+    import yaml
+    cff = yaml.safe_load((ROOT / "CITATION.cff").read_text())
+    assert cff["version"] == META["version"] and cff["license"] == META["license"]
+    assert cff["repository-code"].endswith("/ABZU-EVIDENCE") and cff["doi"].startswith("10.5281/zenodo.")
+    assert cff["authors"][0]["family-names"] and cff["cff-version"] == "1.2.0"

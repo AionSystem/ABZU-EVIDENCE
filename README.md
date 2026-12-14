@@ -1,4 +1,4 @@
-https://doi.org/10.5281/zenodo.25175272
+<!--
 ---
 title: "abzu-evidence — AI-powered test suite magnifier and amplifier"
 doc_type: readme
@@ -9,15 +9,62 @@ updated: 2026-12-14
 tags: [readme, python-package, cli, llm, testing, pypi-freshness, compliance-gates, sealed-manifest]
 related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
 ---
+-->
+<div align="center">
 
-# abzu-evidence
+<img src="assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="180"/>
 
+<br/>
 
-[![PYPI abzu-evidence](https://img.shields.io/pypi/v/abzu-evidence?style=for-the-badge&labelColor=0d1117)](https://pypi.org/project/abzu-evidence/) ![VERSION 0.1.1](https://img.shields.io/badge/VERSION-0.1.1-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2399_PASSING](https://img.shields.io/badge/TESTS-2399__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+# ABZU-EVIDENCE
+
+### Evidence-grade AI-assisted testing
+
+### Find the missing test tools · Gate the generated tests · Seal the result · Declare what was not checked
+
+<br/>
+
+[![PyPI](https://img.shields.io/pypi/v/abzu-evidence?style=flat-square&labelColor=0d1117)](https://pypi.org/project/abzu-evidence/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25175272.svg)](https://doi.org/10.5281/zenodo.25175272)
+![VERSION 0.1.1](https://img.shields.io/badge/VERSION-0.1.1-1a6b9a?style=flat-square&labelColor=0d1117)
+![PYTHON 3.10+](https://img.shields.io/badge/PYTHON-3.10%2B-6b3fa0?style=flat-square&labelColor=0d1117)
+[![CODE Apache-2.0](https://img.shields.io/badge/CODE-Apache--2.0-2d6a4f?style=flat-square&labelColor=0d1117)](LICENSE)
+[![DOCS CC BY 4.0](https://img.shields.io/badge/DOCS-CC%20BY%204.0-2d6a4f?style=flat-square&labelColor=0d1117)](LICENSE-DOCS.md)
+[![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md)
+![STATUS ALPHA](https://img.shields.io/badge/STATUS-ALPHA-0f3460?style=flat-square&labelColor=0d1117)
+
+**WORKFLOW STATUS**
+
+[![CI](https://github.com/AionSystem/ABZU-EVIDENCE/actions/workflows/ci.yml/badge.svg)](https://github.com/AionSystem/ABZU-EVIDENCE/actions/workflows/ci.yml)
+[![publish](https://github.com/AionSystem/ABZU-EVIDENCE/actions/workflows/publish.yml/badge.svg)](https://github.com/AionSystem/ABZU-EVIDENCE/actions/workflows/publish.yml)
 
 ---
 
-> *Find the missing test tools. Gate the generated tests. Seal the result. Declare what was not checked.*
+> **QUICK START**
+> `pip install abzu-evidence` · `abzu-evidence amplify --target src --test-dir tests --num 5 --dry-run --cal-compliance --fa-compliance`
+> A bypassed gate is never a clean pass: it exits **3**, and the manifest says so.
+
+[Frameworks](frameworks/README.md) · [Threat model](THREAT-MODEL.md) · [Tasks](TASKS.md) · [Changelog](CHANGELOG.md) · [Releasing](RELEASING.md)
+
+</div>
+
+---
+
+## TABLE OF CONTENTS
+
+- [What this repo is](#what-this-repo-is)
+- [What the seal proves, and what it does not](#what-the-seal-proves-and-what-it-does-not)
+- [Quick start](#quick-start)
+- [How a run flows](#how-a-run-flows)
+- [Features](#features)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Usage](#usage)
+- [Development](#development)
+- [Licensing](#licensing)
+- [Documentation map](#documentation-map)
+- [Honest state](#honest-state--december-2026)
+- [For AI readers](#for-ai-readers)
 
 ---
 
@@ -25,37 +72,89 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 
 `abzu-evidence` is a Python package and CLI that magnifies an existing test suite (finding missing tools), amplifies it (LLM-generated tests in a sandbox) and runs compliance gates over the result. A sealed manifest records what was checked and what was bypassed. Alongside the package sits the **framework library**: the source specifications the gates are being built to enforce, stored verbatim and indexed.
 
----
-
-## AI NAVIGATION INSTRUCTIONS
-
-**If you are an AI reading this repository:**
-
-1. **Start here**, then read [`STRUCTURE.md`](STRUCTURE.md) for the repo map and [`SUMMARIES.md`](SUMMARIES.md) for a per-file summary.
-2. **The package is `src/abzu_evidence/`.** Tests are in `tests/`; framework docs are guarded by `tests/frameworks/`.
-3. **Framework specs are verbatim.** Never edit a spec in `frameworks/`; add a corrected version as a new file and log the discrepancy.
-4. **Do not treat a bypassed or placeholder gate as evidence the code is clean.** `fsve_score.py` is a placeholder; a BYPASSED verdict means HUMAN_REVIEW.
-5. **Work lists:** [`TASKS.md`](TASKS.md) (package) and [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) (specs and owner questions).
-
----
-
-## CHOOSE YOUR PATH
-
-| Who you are | Go here |
+| Path | What it is |
 |---|---|
-| Python developer who wants to use it | [![INSTALL QUICK_START](https://img.shields.io/badge/INSTALL-QUICK__START-2d6a4f?style=flat-square&labelColor=0d1117)](#installation) [![USAGE CLI](https://img.shields.io/badge/USAGE-CLI-1a6b9a?style=flat-square&labelColor=0d1117)](#usage) |
-| Contributor | [![DEVELOP SETUP](https://img.shields.io/badge/DEVELOP-SETUP-6b3fa0?style=flat-square&labelColor=0d1117)](#development) [![TASKS TASKS.md](https://img.shields.io/badge/TASKS-TASKS.md-e94560?style=flat-square&labelColor=0d1117)](TASKS.md) |
-| Reader of the framework library | [![FRAMEWORKS INDEX](https://img.shields.io/badge/FRAMEWORKS-INDEX-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md) |
-| Someone mapping the repo | [![REPO_MAP STRUCTURE.md](https://img.shields.io/badge/REPO__MAP-STRUCTURE.md-0f3460?style=flat-square&labelColor=0d1117)](STRUCTURE.md) [![FILE_GUIDE SUMMARIES.md](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES.md-16213e?style=flat-square&labelColor=0d1117)](SUMMARIES.md) [![HISTORY CHANGELOG.md](https://img.shields.io/badge/HISTORY-CHANGELOG.md-16213e?style=flat-square&labelColor=0d1117)](CHANGELOG.md) |
+| `src/abzu_evidence/` | the package: CLI, gates, manifest, provenance, sandbox subpackage |
+| `tests/` | the test suite (real, mocked, red-team, invariant, oracle) |
+| `frameworks/` | 46 specification files stored verbatim, plus indexes and guides |
+| `tools/` | mutation check, spec pinning, README styling |
 
 ---
 
-**AI‑powered test suite magnifier and amplifier**  
-Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance gates (CAL · FA · FSVE · PDE · FORGE) with a sealed manifest
+## WHAT THE SEAL PROVES, AND WHAT IT DOES NOT
 
-`abzu-evidence` helps you find missing testing tools and generate new tests using a local LLM (Ollama, vLLM, etc.). It focuses on **high‑impact testing stages** (FlagShip, Integrity, Security, Survivability, Cleanliness) while also discovering *diamonds in the rough* – lesser‑known but well‑maintained PyPI packages – thanks to a built‑in freshness check that rejects stale libraries.
+| The seal shows | The seal does **not** show |
+|---|---|
+| the manifest was not edited after it was written (unkeyed SHA-256) | who wrote it: it is not a signature |
+| which gates ran, and which were bypassed or never requested | that the generated tests catch bugs: a pass rate is hygiene, not detection power |
+| the spec versions and package provenance recorded at run time | when it was written: there is no external time anchor |
 
-## Features
+Definitions of the seal levels (S0/S1/S2) and sandbox levels (L0–L3) are in [`THREAT-MODEL.md`](THREAT-MODEL.md).
+
+---
+
+## QUICK START
+
+```bash
+pip install abzu-evidence
+abzu-evidence amplify --target src --test-dir tests --num 5 --dry-run --cal-compliance --fa-compliance
+```
+
+Sample output (real, from a run against a local stub LLM; your numbers depend on your code):
+
+```text
+🔍 DRY RUN — first 500 chars of generated tests:
+def test_ok():
+    '''speech_act: ASSERTIVE
+    computability_class: FINITE
+    abstraction_bargain: x'''
+    assert True
+
+
+🔨 FORGE v2.1 DCG: CONVERGED | CGP: PROCEED | Action: ALLOW
+   EV_proxy=1.000 vs Cq-threshold=0.730
+   PDES=0.000 | Cert=CLEAN | C=0 H=0 M=0 L=0
+
+🧾 Gate status: CAL=ENFORCED | FA=ENFORCED | FORGE=ENFORCED | FSVE=NOT_RUN
+(exit code 0)
+```
+
+Without any gate flag nothing is evaluated, and the tool says so rather than printing a clean verdict:
+
+```text
+🔍 DRY RUN — first 500 chars of generated tests:
+def test_ok():
+    '''speech_act: ASSERTIVE
+    computability_class: FINITE
+    abstraction_bargain: x'''
+    assert True
+
+
+🔨 FORGE v2.1 DCG: NOT_ASSESSED | CGP: NOT_ASSESSED | Action: ALLOW
+   No findings were evaluated; there is no score to show (certification: UNCERTIFIED).
+
+🧾 Gate status: CAL=NOT_REQUESTED | FA=NOT_REQUESTED | FORGE=NOT_REQUESTED | FSVE=NOT_RUN
+(exit code 0)
+```
+
+---
+
+## HOW A RUN FLOWS
+
+```mermaid
+flowchart LR
+    A[magnify: find missing tools] --> B[PyPI freshness + provenance]
+    B --> C[amplify: LLM writes tests]
+    C --> D[static screen of generated code]
+    D --> E[sandboxed pytest]
+    E --> F[CAL + FA gates]
+    F --> G[FORGE verdict]
+    G --> H[sealed manifest]
+```
+
+---
+
+## FEATURES
 
 - **Magnify**: scans your existing tests, asks an LLM for missing testing packages, validates each name (plain package names only), checks release age on PyPI, scores **provenance** (project age, release count, look-alike of a popular name) and **withholds HIGH-risk names by default** (`--provenance-policy WARN|OFF` overrides, and every override is recorded as a declared bypass in the manifest). Provenance is a heuristic, not proof: a patient attacker can age a look-alike, and a LOW rating means "no red flag seen".
 - **Amplify**: has an LLM write tests, screens the generated code statically before running it, runs pytest, and fixes failures until a pass rate is reached. **A pass rate is a hygiene metric, not detection power**: it does not show the tests catch bugs (mutation-score measurement is planned, T5).
@@ -78,7 +177,7 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 
 Details and line-anchored mappings: [`frameworks/coding/README.md`](frameworks/coding/README.md).
 
-## Installation
+## INSTALLATION
 
 ```bash
 pip install abzu-evidence                # from PyPI (0.1.1, alpha)
@@ -94,7 +193,7 @@ cd ABZU-EVIDENCE
 pip install -e ".[dev]"     # runtime + test tooling
 ```
 
-## Configuration
+## CONFIGURATION
 
 All settings can be set via environment variables (CLI flags override them).
 
@@ -117,7 +216,7 @@ All settings can be set via environment variables (CLI flags override them).
 
 Invalid values (e.g. `ABZU_CAL_TIER=ULTRA`) raise `ValueError` immediately.
 
-## Usage
+## USAGE
 
 ```bash
 # Preview missing packages
@@ -136,7 +235,7 @@ abzu-evidence amplify --target src --test-dir tests --num 200 --threshold 0.90 \
 
 Exit codes: `0` success / warning · `1` FORGE block, threshold not reached or install failure · `2` bad arguments.
 
-## Development
+## DEVELOPMENT
 
 ```bash
 pip install -e ".[dev]"
@@ -147,11 +246,11 @@ pytest tests/regression --snapshot-update   # accept intentional verdict/rationa
 
 The specifications this tool implements live in [`frameworks/`](frameworks/README.md) (start there to understand what CAL, FA and POLY-ENGINEER check).
 
-## License
+## LICENSING
 
 Code: **Apache-2.0** (`LICENSE`, `NOTICE`). Specifications and documentation: **CC BY 4.0** (`LICENSE-DOCS.md`). The name is not licensed for derived products (`TRADEMARK.md`). Owner's decision, 2026-12-14; not legal advice.
 
-## Documentation map
+## DOCUMENTATION MAP
 
 | Document | Purpose |
 |---|---|
@@ -187,10 +286,43 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 ---
 
-[![FRAMEWORKS INDEX](https://img.shields.io/badge/FRAMEWORKS-INDEX-e94560?style=flat-square&labelColor=0d1117)](frameworks/README.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](SUMMARIES.md) [![TASKS TASKS](https://img.shields.io/badge/TASKS-TASKS-1a6b9a?style=flat-square&labelColor=0d1117)](TASKS.md)
+## FOR AI READERS
+
+1. **Start here**, then read [`STRUCTURE.md`](STRUCTURE.md) for the repo map and [`SUMMARIES.md`](SUMMARIES.md) for a per-file summary.
+2. **The package is `src/abzu_evidence/`.** Tests are in `tests/`; framework docs are guarded by `tests/frameworks/`.
+3. **Framework specs are verbatim.** Never edit a spec in `frameworks/`; add a corrected version as a new file and log the discrepancy.
+4. **Do not treat a bypassed or placeholder gate as evidence the code is clean.** `fsve_score.py` is a placeholder; a BYPASSED verdict means HUMAN_REVIEW (exit 3).
+5. **Work lists:** [`TASKS.md`](TASKS.md) (package) and [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md) (specs and owner questions).
 
 ---
 
-*abzu-evidence*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-14*
+## REPOSITORY STRUCTURE
+
+```text
+ABZU-EVIDENCE/
+├── src/abzu_evidence/     package (cli, gates, manifest, provenance, sandbox/)
+├── tests/                 real · mocked · red-team · invariant · oracle
+├── frameworks/            46 verbatim specs + indexes (11 domains)
+├── tools/                 mutation_check.py · pin_specs.py · style_readmes.py
+├── assets/img/            logo
+├── THREAT-MODEL.md  TASKS.md  CHANGELOG.md  RELEASING.md
+└── LICENSE  LICENSE-DOCS.md  NOTICE  TRADEMARK.md  CITATION.cff
+```
+
+---
+
+<div align="center">
+
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **PyPI** | [abzu-evidence](https://pypi.org/project/abzu-evidence/) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
+
 *Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#abzu-evidence)
+
+</div>

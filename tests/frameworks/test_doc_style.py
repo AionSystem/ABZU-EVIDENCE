@@ -13,6 +13,8 @@ REQUIRED = ("title", "doc_type", "scope", "status", "updated", "tags", "related"
 
 def front_matter(path):
     text = path.read_text(encoding="utf-8")
+    if text.startswith("<!--\n---\n"):  # front matter kept in an HTML comment so GitHub does not render it as a table
+        text = text[5:]
     assert text.startswith("---\n"), f"{path.relative_to(ROOT)} has no front matter"
     block = text.split("---\n", 2)[1]
     return dict(re.findall(r"^([a-z_]+):\s*(.*)$", block, re.M))
@@ -62,3 +64,18 @@ def test_readme_badge_numbers_match_their_alt_text_and_the_real_spec_count():
     specs = [p for p in FW.glob("*/*") if p.is_file() and p.name != "README.md"]
     m = re.search(r"FRAMEWORKS-(\d+)__SPECS", text)
     assert m and int(m.group(1)) == len(specs), f"spec badge {m and m.group(1)} != {len(specs)} files"
+
+
+STYLED = [ROOT / "README.md", ROOT / "tests" / "README.md", ROOT / "frameworks" / "README.md",
+          *sorted((ROOT / "frameworks").glob("*/README.md"))]
+
+
+@pytest.mark.parametrize("doc", STYLED, ids=lambda p: str(p.relative_to(ROOT)))
+def test_readmes_share_the_centered_header_toc_and_footer(doc):
+    text = doc.read_text(encoding="utf-8")
+    body = text[text.index("-->") + 4:] if text.startswith("<!--") else text
+    assert body.lstrip().startswith('<div align="center">'), f"{doc} lacks the centered header"
+    logo = re.search(r'<img src="([^"]+abzu-logo\.svg)"', body)
+    assert logo and (doc.parent / logo.group(1)).resolve().is_file(), f"{doc} logo path does not resolve"
+    assert re.search(r"^## Table of Contents|^## TABLE OF CONTENTS", body, re.M), f"{doc} has no table of contents"
+    assert "[↑ Back to top](#" in body, f"{doc} lacks the back-to-top footer"

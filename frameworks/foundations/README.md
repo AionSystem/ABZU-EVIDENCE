@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/foundations — grammars other specs are built on"
 doc_type: readme
@@ -8,14 +9,36 @@ updated: 2026-12-13
 tags: [foundations, structural-grammar, tags, evidence-rungs, collapse-test]
 related: [../README.md, ../FRAMEWORK-TASKS.md]
 ---
+-->
+<div align="center">
 
-# frameworks/foundations — grammars and ground frameworks other specs are built on
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN FOUNDATIONS](https://img.shields.io/badge/DOMAIN-FOUNDATIONS-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 1_VERBATIM](https://img.shields.io/badge/SPECS-1__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D67–D70](https://img.shields.io/badge/DISCREPANCIES-D67–D70-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / FOUNDATIONS
+
+### Grammars and ground frameworks other specs are built on
+
+<br/>
+
+[![DOMAIN FOUNDATIONS](https://img.shields.io/badge/DOMAIN-FOUNDATIONS-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 1_VERBATIM](https://img.shields.io/badge/SPECS-1__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D67–D70](https://img.shields.io/badge/DISCREPANCIES-D67–D70-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *The grammar the other specs cite, and the parts of it they cite wrongly.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [STRUCTURAL GRAMMAR v1.0 — `STRUCTURAL-GRAMMAR-v1.0.md`](#structural-grammar-v10--structural-grammar-v10md)
+- [Discrepancies and gaps found while reading (this folder)](#discrepancies-and-gaps-found-while-reading-this-folder)
 
 ---
 
@@ -98,10 +121,17 @@ The Structural Grammar v1.0: tag system with evidence rungs, six plan primitives
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md) [![FILE_GUIDE SUMMARIES](https://img.shields.io/badge/FILE__GUIDE-SUMMARIES-2d6a4f?style=flat-square&labelColor=0d1117)](../../SUMMARIES.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/foundations*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*Frozen baseline, unaudited by its own definition.*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--foundations)
+
+</div>

@@ -36,6 +36,11 @@ def _print_forge_summary(forge_result) -> None:
         return
     r = forge_result
     print(f"\n🔨 FORGE v2.1 DCG: {r.dcg_status} | CGP: {r.cgp_action} | Action: {r.action_taken}")
+    if r.dcg_status in ("BYPASSED", "NOT_ASSESSED", "NOT_APPLICABLE"):
+        print("   No findings were evaluated; there is no score to show (certification: UNCERTIFIED).")
+        if r.skip_compliance_audit_trail:
+            print("   📋 Compliance bypass recorded in manifest.")
+        return
     print(f"   EV_proxy={r.ev_proxy:.3f} vs Cq-threshold={r.cq_adjusted_threshold:.3f}")
     mr = r.merged_register
     print(f"   PDES={mr.pdes:.3f} | Cert={mr.certification} | "

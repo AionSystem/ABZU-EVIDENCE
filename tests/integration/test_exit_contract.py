@@ -112,3 +112,16 @@ def test_manifest_records_status_scope_and_review_flag_and_the_seal_covers_them(
     m2 = dict(m, gate_status={**m["gate_status"], "CAL": "ENFORCED"})
     assert hashlib.sha256(json.dumps({k: v for k, v in m2.items() if k != "integrity_seal"}, sort_keys=True,
                                      default=str).encode()).hexdigest() != m["integrity_seal"]
+
+
+def test_nothing_evaluated_is_never_certified_clean():
+    """Found while styling the README: the CLI printed `Cert=CLEAN` for a run that evaluated nothing."""
+    for r in (forge(), forge(skip=True), merge_gate_registers(None, None, not_applicable_reason="no code")):
+        assert r.merged_register.certification == "UNCERTIFIED"
+
+
+def test_the_cli_summary_shows_no_score_when_nothing_was_evaluated(capsys):
+    from abzu_evidence.cli import _print_forge_summary
+    _print_forge_summary(forge())
+    out = capsys.readouterr().out
+    assert "UNCERTIFIED" in out and "Cert=CLEAN" not in out and "EV_proxy" not in out

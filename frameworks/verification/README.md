@@ -1,3 +1,4 @@
+<!--
 ---
 title: "frameworks/verification — the UVM verification methodology"
 doc_type: readme
@@ -8,14 +9,37 @@ updated: 2026-12-13
 tags: [verification, invariants, mutation-testing, differential-testing, fuzzing, threat-model, second-oracle, tool-totality]
 related: [../README.md, ../FRAMEWORK-TASKS.md, ../sandbox/README.md, ../../tests/README.md, ../../tools/mutation_check.py]
 ---
+-->
+<div align="center">
 
-# frameworks/verification — the UVM verification methodology
+<img src="../../assets/img/abzu-logo.svg" alt="ABZU-EVIDENCE" width="110"/>
 
-[![DOMAIN VERIFICATION](https://img.shields.io/badge/DOMAIN-VERIFICATION-6b3fa0?style=for-the-badge&labelColor=0d1117)](../README.md) ![SPECS 3_VERBATIM](https://img.shields.io/badge/SPECS-3__VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D93–D95](https://img.shields.io/badge/DISCREPANCIES-D93–D95-e94560?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=for-the-badge&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+<br/>
+
+# FRAMEWORKS / VERIFICATION
+
+### The UVM verification methodology
+
+<br/>
+
+[![DOMAIN VERIFICATION](https://img.shields.io/badge/DOMAIN-VERIFICATION-6b3fa0?style=flat-square&labelColor=0d1117)](../README.md) ![SPECS 3_VERBATIM](https://img.shields.io/badge/SPECS-3__VERBATIM-1a6b9a?style=flat-square&labelColor=0d1117) [![DISCREPANCIES D93–D95](https://img.shields.io/badge/DISCREPANCIES-D93–D95-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![STATUS LIVING_GUIDE](https://img.shields.io/badge/STATUS-LIVING__GUIDE-0f3460?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) ![EPISTEMIC_STANDARD TAGS_ACTIVE](https://img.shields.io/badge/EPISTEMIC__STANDARD-TAGS__ACTIVE-2d6a4f?style=flat-square&labelColor=0d1117)
 
 ---
 
-> *A passing test suite proves little unless it can also fail.*
+[Repository](../../README.md) · [Threat model](../../THREAT-MODEL.md) · [Open tasks](../../TASKS.md) · [Spec tasks](../FRAMEWORK-TASKS.md) · [Library index](../README.md)
+
+</div>
+
+---
+
+## Table of Contents
+
+- [WHAT THIS FOLDER IS](#what-this-folder-is)
+- [AI NAVIGATION INSTRUCTIONS](#ai-navigation-instructions)
+- [CHOOSE YOUR PATH](#choose-your-path)
+- [1. Line-anchored map of the spec](#1-line-anchored-map-of-the-spec)
+- [2. Standalone audit (S1-S8)](#2-standalone-audit-s1-s8)
+- [3. Discrepancies](#3-discrepancies)
 
 ---
 
@@ -112,10 +136,17 @@ Open owner question **Q44**: should the oracle for this repository be written by
 
 ---
 
-[![LIBRARY INDEX](https://img.shields.io/badge/LIBRARY-INDEX-1a6b9a?style=flat-square&labelColor=0d1117)](../README.md) [![TASKS FRAMEWORK--TASKS](https://img.shields.io/badge/TASKS-FRAMEWORK----TASKS-e94560?style=flat-square&labelColor=0d1117)](../FRAMEWORK-TASKS.md) [![REPO_MAP STRUCTURE](https://img.shields.io/badge/REPO__MAP-STRUCTURE-6b3fa0?style=flat-square&labelColor=0d1117)](../../STRUCTURE.md)
+<div align="center">
 
----
+| Field | Value |
+|---|---|
+| **Author** | Sheldon K. Salmon, AionSystem |
+| **ORCID** | [0009-0005-8057-5115](https://orcid.org/0009-0005-8057-5115) |
+| **Repository** | [ABZU-EVIDENCE](https://github.com/AionSystem/ABZU-EVIDENCE) |
+| **DOI** | [10.5281/zenodo.25175272](https://doi.org/10.5281/zenodo.25175272) |
 
-*ABZU-EVIDENCE — frameworks/verification*
-*Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
-*A passing suite means something only if mutation_check can make it fail.*
+*Every claim tagged. Every bypass declared.*
+
+[↑ Back to top](#frameworks--verification)
+
+</div>
