@@ -34,7 +34,7 @@ maintained_by: "hand / Claude — update whenever files are added, moved or remo
 | Declared version | `0.1.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
 | Python | `>=3.10` (CI: 3.10–3.13) |
 | Entry point | `abzu-evidence` → `abzu_evidence.cli:main` |
-| Licence | MIT |
+| Licence | Apache-2.0 (code) · CC BY 4.0 (docs and specs) |
 | Spec versions referenced by the code | CAL 0.3 · FA 4.0 · FSVE 4.3 (placeholder) · POLY-ENGINEER 2.2 · PDE 0.5 · FORGE 2.1 |
 
 ## 2. Directory tree

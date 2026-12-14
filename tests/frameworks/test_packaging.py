@@ -27,8 +27,13 @@ def test_pypi_readme_is_plain_markdown_without_front_matter_or_relative_links():
 
 def test_license_file_is_plain_text_and_matches_the_declared_license():
     text = (ROOT / "LICENSE").read_text()
-    assert text.startswith("MIT License") and "```" not in text
-    assert META["license"]["text"] == "MIT" and "License :: OSI Approved :: MIT License" in META["classifiers"]
+    assert "Apache License" in text[:80] and "Version 2.0, January 2004" in text[:200] and "```" not in text
+    assert "END OF TERMS AND CONDITIONS" in text
+    assert META["license"]["text"] == "Apache-2.0"
+    assert "License :: OSI Approved :: Apache Software License" in META["classifiers"]
+    for name in ("NOTICE", "LICENSE-DOCS.md", "TRADEMARK.md"):
+        assert (ROOT / name).exists(), name
+    assert "CC BY 4.0" in (ROOT / "LICENSE-DOCS.md").read_text()
 
 
 def test_alpha_status_is_declared():
