@@ -37,7 +37,7 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `pytest.ini` / `tox.ini` | Markers, asyncio auto mode, 30 s timeout, `--strict-markers`; tox matrix py310–312. |
 | `requirements.txt` | Test/dev tool stack (pytest plugins, hypothesis, mutmut, atheris, bandit, syrupy, deal, …). |
 | `.github/workflows/ci.yml` | pytest on Python 3.10–3.13 (not yet confirmed on GitHub). |
-| `.gitignore`, `LICENSE` | Standard ignore; MIT. |
+| `.gitignore`, `LICENSE`, `NOTICE`, `LICENSE-DOCS.md`, `TRADEMARK.md`, `PYPI_README.md`, `MANIFEST.in`, `RELEASING.md` | Ignore rules; Apache-2.0 code, CC BY 4.0 docs, name policy, PyPI long description, sdist rules, release steps. |
 
 ## 2. Package: `src/abzu_evidence`
 

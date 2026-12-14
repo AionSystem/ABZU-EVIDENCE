@@ -1,4 +1,4 @@
-include LICENSE PYPI_README.md README.md CHANGELOG.md
+include LICENSE NOTICE LICENSE-DOCS.md TRADEMARK.md PYPI_README.md README.md CHANGELOG.md
 recursive-include src/abzu_evidence/data *
 recursive-include src/abzu_evidence/sandbox/data *
 prune tests

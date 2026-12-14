@@ -124,6 +124,10 @@ pytest tests/regression --snapshot-update   # accept intentional verdict/rationa
 
 The specifications this tool implements live in [`frameworks/`](frameworks/README.md) (start there to understand what CAL, FA and POLY-ENGINEER check).
 
+## License
+
+Code: **Apache-2.0** (`LICENSE`, `NOTICE`). Specifications and documentation: **CC BY 4.0** (`LICENSE-DOCS.md`). The name is not licensed for derived products (`TRADEMARK.md`). Owner's decision, 2026-12-14; not legal advice.
+
 ## Documentation map
 
 | Document | Purpose |

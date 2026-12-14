@@ -30,6 +30,10 @@ Configuration is by environment variables with the prefix `ABZU_` (for example `
 - A bypassed or placeholder gate is **not evidence that code is clean**.
 - Exit codes: `0` success, `1` blocked or threshold not reached, `2` typed error, `70` internal error, `130` interrupted. A "needs human review" outcome does not yet have its own exit code.
 
+## License
+
+Code: Apache-2.0. Specifications and documentation: CC BY 4.0. The name is not licensed for derived products. Details: https://github.com/AionSystem/ABZU-EVIDENCE/blob/MASTER/LICENSE-DOCS.md
+
 ## Links
 
 - Source, specifications and the full honest-state table: https://github.com/AionSystem/ABZU-EVIDENCE
