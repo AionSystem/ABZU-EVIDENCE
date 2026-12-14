@@ -71,7 +71,7 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 | CAL | CAL v0.3 (59 checks) | 6 heuristic AST checks | the other 53; a CRITICAL finding blocks by default |
 | FA | Functional Architecture v4.0 | 3 keyword/docstring checks (speech act, computability, abstraction bargain) | FQI scoring, anti-pattern scan |
 | PDE | PDE v0.6 | finding types and score from the v0.5 description | diverges from v0.6 (D53) |
-| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN, **not** a clean result |
+| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN and exit 3 (unreleased), **not** a clean result; no gate requested = `NOT_ASSESSED` (unreleased; 0.1.0 wrongly said CONVERGED) |
 | FSVE | FSVE v4.4 | **placeholder** (EV from coverage and pass rate) | the real framework is shelved and awaiting a rebuild |
 | Manifest seal | n/a | unkeyed SHA-256 over the manifest | not a signature, no external time attestation |
 
@@ -180,7 +180,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
 | Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
-| Exit codes | `0` ok, `1` blocked / threshold not reached, `2` typed error, `70` internal, `130` interrupted. A bypassed or human-review result **still exits 0** (planned fix, `TASKS.md` T2) |
+| Exit codes (unreleased, after 0.1.0) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **Released 0.1.0 still exits 0 on a bypass.** |
 | Seal | unkeyed SHA-256, level S0/S1 only; definitions and limits in [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 | Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
 

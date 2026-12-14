@@ -65,7 +65,7 @@ class ForgeAuditResult:
     merged_register: FindingsRegister
     cal_register: Optional[FindingsRegister]
     fa_register: Optional[FindingsRegister]
-    dcg_status: Literal["CONVERGED", "CONVERGING", "STALLED", "BYPASSED"]
+    dcg_status: Literal["CONVERGED", "CONVERGING", "STALLED", "BYPASSED", "NOT_ASSESSED", "NOT_APPLICABLE"]
     cq_adjusted_threshold: float
     ev_proxy: float
     cgp_action: str
@@ -178,14 +178,15 @@ def merge_gate_registers(
     skip_compliance: bool = False,
     skip_reason: Optional[str] = None,
     block_on_critical: bool = True,
+    not_applicable_reason: Optional[str] = None,
 ) -> ForgeAuditResult:
     """
     Merge CAL and FA registers into a unified ForgeAuditResult.
 
     Implements FORGE v2.1 §7 Dual Convergence Gate and PDE v0.5 §19.
 
-    Precondition: at least one of cal_register or fa_register is not None,
-      OR skip_compliance is True.
+    If neither register is given the result is NOT_ASSESSED (or NOT_APPLICABLE when
+      not_applicable_reason is set) and never a convergence; skip_compliance gives BYPASSED.
 
     Postcondition:
       result.merged_register is a valid FindingsRegister.
@@ -231,6 +232,26 @@ def merge_gate_registers(
             action_taken="WARN",
             uq_score=forge_uq,
             cq_score=forge_cq,
+        )
+
+    # ── Nothing was run ────────────────────────────────────────────────────────
+    # Tool-totality / threat-model finding K2: with no gate requested this used to return
+    # "CONVERGED, EV_proxy 1.0, CGP PROCEED, ALLOW": a clean-looking verdict from zero checks.
+    # An absence of checks is reported as such, never as convergence.
+    if cal_register is None and fa_register is None:
+        status = "NOT_APPLICABLE" if not_applicable_reason else "NOT_ASSESSED"
+        text = (f"FORGE v2.1 DCG: {status}. "
+                + (f"No code gate applies to this run: {not_applicable_reason}. " if not_applicable_reason else
+                   "No compliance gate was requested (CAL and FA are off), so no findings were evaluated. ")
+                + "This is NOT evidence that the code is clean. CGP action: " + status + ".")
+        reg = build_register([], artifact_id, "generated", pde_scan_profile, forge_cq=forge_cq)
+        reg.forge_council_verdict = text
+        reg.forge_cgp_action = status
+        return ForgeAuditResult(
+            merged_register=reg, cal_register=None, fa_register=None, dcg_status=status,
+            cq_adjusted_threshold=round(0.70 + 0.30 * forge_cq, 4), ev_proxy=0.0, cgp_action=status,
+            inter_domain_findings=(), skip_compliance_audit_trail=None, action_taken="ALLOW",
+            uq_score=forge_uq, cq_score=forge_cq,
         )
 
     # ── Collect all findings ───────────────────────────────────────────────────

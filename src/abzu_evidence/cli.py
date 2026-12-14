@@ -4,7 +4,10 @@ cli.py — v1.4
 FORGE v2.1 / PDE v0.5 findings resolved:
   DT axis (D, U — PDE Domain 9 Shortcomings): no structured machine-readable
     summary on stdout for CI/CD. Now: --json-output flag writes AmplifyResult
-    / MagnifyResult as JSON to stdout. exit code remains 0/1.
+    / MagnifyResult as JSON to stdout.
+
+Exit codes: 0 ok · 1 blocked / threshold not reached / failure · 2 typed error ·
+  3 not a clean pass (a gate was BYPASSED or the verdict is HUMAN_REVIEW) · 70 internal · 130 interrupted.
 
   CL / Config (Domain 11 FLAWS): Config was mutable; cli.py mutated it directly.
     Now uses dataclasses.replace() to produce override instances.
@@ -25,6 +28,7 @@ from ._text import safe_excerpt
 from .amplify import amplify
 from .config import Config
 from .magnify import magnify
+from .manifest import gate_status_for, needs_human_review
 
 
 def _print_forge_summary(forge_result) -> None:
@@ -60,6 +64,7 @@ def _to_json_safe(obj) -> dict:
 EXIT_OK = 0
 EXIT_NEGATIVE = 1      # BLOCK, failure of the requested work
 EXIT_ERROR = 2         # typed error: bad usage / configuration / input (argparse also uses 2)
+EXIT_REVIEW = 3        # not a clean pass: a gate was BYPASSED or the verdict escalates to HUMAN_REVIEW
 EXIT_INTERNAL = 70     # a bug in this tool, caught at the top level
 EXIT_INTERRUPT = 130
 
@@ -259,6 +264,14 @@ def _dispatch(args, config: Config):
         elif not result.threshold_reached and not result.dry_run:
             print(f"\n⚠️  Threshold not reached. Best: {result.best_pass_rate:.1%}")
             exit_code = 1
+
+        gates = gate_status_for("amplify", config.cal_compliance, config.fa_compliance, config.skip_compliance,
+                                result.forge_result, result.fsve_tensor)
+        print("\n🧾 Gate status: " + " | ".join(f"{k}={v}" for k, v in gates.items()), file=sys.stderr if config.json_output else sys.stdout)
+        if exit_code == 0 and needs_human_review(result.forge_result):
+            print("\n🙋 NEEDS HUMAN REVIEW: a gate was bypassed or the verdict escalates to a person. "
+                  "This is NOT a clean pass (exit code 3).")
+            exit_code = EXIT_REVIEW
     return result, exit_code
 
 

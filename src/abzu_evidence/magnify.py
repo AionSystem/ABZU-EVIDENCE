@@ -22,7 +22,7 @@ from ._validation import require
 from .config import Config
 from .forge_audit import merge_gate_registers
 from .llm import call_llm
-from .manifest import write_manifest
+from .manifest import gate_status_for, write_manifest
 from .pypi_checker import FreshnessResult, get_freshness, is_valid_package_name
 from .scanner import ScanResult, scan_test_dir
 
@@ -213,8 +213,7 @@ def magnify(
     forge_result = merge_gate_registers(
         None, None,
         forge_cq=config.forge_cq, forge_uq=config.forge_uq,
-        skip_compliance=True,
-        skip_reason="magnify does not run code compliance gates",
+        not_applicable_reason="magnify installs packages and generates no code to gate",
         pde_scan_profile=config.pde_scan_profile,
     )
     manifest = write_manifest(
@@ -224,6 +223,7 @@ def magnify(
         smoke_test_issues=install_failures,
         manifest_dir=config.manifest_dir,
         dry_run=False,
+        gate_status=gate_status_for("magnify", False, False, False, forge_result, None),
     )
 
     return MagnifyResult(
