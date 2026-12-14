@@ -105,6 +105,21 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       DUAL-HELIX-v2.0.md        # VELA/TOPOS/VELA-C prompt wrapper
       BEDROCK-PROMPTING-PROTOCOL-v1.0.md  # six LLM failure modes + 7-line directive block
       CURRENT-RIDER-PROTOCOL-v3.1.md      # identity-framed delivery of the Bedrock directives
+    sandbox/                    # AION_SANDBOX design, ported to src/aionsystem_test/sandbox/
+      README.md
+      AION-SANDBOX-PART-1-STRUCTURAL-READ.md
+      AION-SANDBOX-PART-2-ARCHITECTURE.md
+      AION-SANDBOX-PART-3-POLICY-SCHEMA.md
+      AION-SANDBOX-PART-4-AUDIT-CHAIN.md
+      AION-SANDBOX-PART-5-LIFECYCLE.md
+      AION-SANDBOX-PART-6-INTEGRATION.md
+      AION-SANDBOX-PART-7-HONEST-STATE.md
+      AION-SANDBOX-TREE.md
+    verification/               # UVM verification methodology (invariants, mutation check, tool totality, oracle)
+      README.md
+      UNIVERSAL-VM-SPEC-v0.6.md
+      UVM-v0.4.py
+      UVM-MUTATION-CHECK.py
 
   src/aionsystem_test/          # the package (15 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
@@ -126,8 +141,12 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
     manifest.py                 # sealed compliance_manifest.json writer
     safety_screen.py            # static AST screen for LLM-generated code, run before execution
     container.py                # optional Docker/Podman sandbox: hardened argv, fail-closed, no network
+    sandbox/                    # subpackage: profiles V-1..V-12, registry, backends (container/process), concurrency,
+                                #   hash-chained audit.py, canonical.py, lifecycle in sandbox.py, adapter_amplify.py, __main__ CLI
 
-  tests/                        # 68 test files in 17 categories
+  tools/mutation_check.py       # 29 injected bugs; exit 1 if any survives
+
+  tests/                        # 74 test files in 18 categories
     helpers.py                  # build_finding/build_register wrappers with test defaults
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
@@ -140,6 +159,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
     mutation/                   # mutmut.ini + mutation target tests (1)
     security/                   # atheris fuzz, bandit, unicode edge cases (5)
     survivability/              # chaos tests: llm, manifest, pypi; async resilience (4)
+    sandbox/                    # sandbox subpackage: audit chain, profiles, registry, lifecycle, concurrency (real files and processes)
     redteam/                    # adversarial tests: hostile LLM/PyPI/files/state/CLI/container, always real
     invariants/                 # law-based tests: symmetry, irrelevance, monotonicity, determinism (UVM method)
     oracle/                     # differential tests against an independently structured reference (oracle.py)
@@ -176,7 +196,7 @@ flowchart LR
 
 ## 4. Tests by category
 
-68 test files in 17 categories; 2118 tests pass (3 skipped; 1968 real, 153 mocked; 336 red-team, 861 invariant, 9 oracle) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
+74 test files in 18 categories; 2336 tests pass (3 skipped; 2197 real, 153 mocked; 361 red-team, 869 invariant, 22 oracle) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
 
 | Category | What it proves |
 |---|---|
@@ -208,6 +228,8 @@ flowchart LR
 | Diagnostics | `frameworks/diagnostics/` | PDE v0.6 · MPTE v1.2 · PCE v0.1 · OCTOPUS v1.3 · PLIMSOLL v1.1.0 | [README](frameworks/diagnostics/README.md) |
 | Review | `frameworks/review/` | TEF v0.3 · PKPF v0.6 · Bedrock Red-Team v3.1 · ADP v0.9 · RESEARCH v3.1 · WHY v0.4 · LEGAL v3.1 · UAIRF v1.1 · Keystone Descent v1.6 (PDF) | [README](frameworks/review/README.md) |
 | Governance | `frameworks/governance/` | SBUP v1.1.0 · Build Protocol v1.0 | [README](frameworks/governance/README.md) |
+| Sandbox | `frameworks/sandbox/` | AION_SANDBOX Parts 1-7 + tree (design 0.1.0, ported) | [README](frameworks/sandbox/README.md) |
+| Verification | `frameworks/verification/` | UVM spec v0.6 · UVM v0.4 code · UVM mutation check | [README](frameworks/verification/README.md) |
 | Prompts | `frameworks/prompts/` | DUAL-HELIX v2.0 · Bedrock Prompting v1.0 · Current Rider v3.1 · LUDIC v5.1 | [README](frameworks/prompts/README.md) |
 
 Spec work list, standalone audit, discrepancies and owner questions: [`frameworks/FRAMEWORK-TASKS.md`](frameworks/FRAMEWORK-TASKS.md).

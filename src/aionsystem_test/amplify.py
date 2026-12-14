@@ -331,13 +331,19 @@ def amplify(
 
         runtime = None
         if config.sandbox_mode == "container":
-            # Fail CLOSED (AION_SANDBOX design, Part 7): a requested container is never silently
-            # replaced by the weaker venv.
-            runtime = container.detect_runtime()
-            if runtime is None or not container.ensure_image(runtime):
-                smoke_issues.append(
-                    "container sandbox requested but no usable runtime/image (docker or podman with a running "
-                    "daemon); generated code was NOT executed (fail closed, no fallback to venv)")
+            # Fail CLOSED (AION_SANDBOX design, Part 2 section 2.9): a requested container is never silently
+            # replaced by the weaker venv. The runtime also records the run in a tamper-evident audit chain.
+            from .sandbox import adapter_amplify
+            from .sandbox.errors import SandboxError
+            try:
+                runtime = adapter_amplify.open_runtime(config.manifest_dir)
+                if not runtime.availability.get("container") or not runtime.availability["container"].available:
+                    raise SandboxError("no usable container runtime (docker or podman with a running daemon)")
+            except SandboxError as e:
+                if runtime is not None:
+                    runtime.close()
+                smoke_issues.append(f"container sandbox requested but unavailable ({e}); generated code was NOT "
+                                    "executed (fail closed, no fallback to venv)")
                 return AmplifyResult(
                     attempts=0, best_pass_rate=0.0, threshold_reached=False,
                     committed=False, forge_result=None, fsve_tensor=None,
@@ -380,7 +386,11 @@ def amplify(
                 report_dir = sandbox / "report"
                 report_dir.mkdir(exist_ok=True)
                 report_dir.chmod(0o777)       # the container runs as an unprivileged uid
-                result = container.run_pytest_in_container(runtime, sandbox_test_dir, report_dir)
+                try:
+                    result = adapter_amplify.run_generated_tests(runtime, sandbox_test_dir, report_dir)
+                except SandboxError as e:
+                    smoke_issues.append(f"sandbox refused the run: {e}")
+                    result = {"passed": 0, "failed": 0, "pass_rate": 0.0, "output": str(e)}
             else:
                 result = _run_pytest_in_sandbox(sandbox_test_dir, venv, report_path)
             pass_rate = result["pass_rate"]
@@ -405,6 +415,8 @@ def amplify(
             sandbox_test_file.write_text(raw_tests, encoding="utf-8")
             attempt += 1
         # CALIBRATION_LOOP_INVARIANT holds at exit
+        if runtime is not None:
+            runtime.close()
 
     # ── Gates ─────────────────────────────────────────────────────────────────
     cal_reg, fa_reg = _run_gates(final_raw_tests, config, dry_run=False)

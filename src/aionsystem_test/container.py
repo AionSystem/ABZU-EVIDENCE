@@ -69,6 +69,23 @@ def detect_runtime(timeout: int = 8) -> Optional[str]:
     return None
 
 
+def hardening_flags(lim: ContainerLimits, network: str = "none") -> list:
+    """The flags every run gets (spec 18.6). ``network`` is "none" unless a profile declares an exception."""
+    require(network in ("none", "bridge"), f"network must be none or bridge, got {network!r}")
+    return [
+        "--network", network,
+        "--read-only",
+        "--cap-drop", "ALL",
+        "--security-opt", "no-new-privileges",
+        "--pids-limit", str(lim.pids),
+        "--memory", lim.memory,
+        "--memory-swap", lim.memory,
+        "--cpus", str(lim.cpus),
+        "--user", lim.user,
+        "--tmpfs", f"/tmp:rw,noexec,nosuid,size={lim.tmpfs_mb}m",   # nosec B108 - a path INSIDE the container
+    ]
+
+
 def build_run_argv(runtime: str, image: str, work_dir: str, report_dir: str, command: list,
                    limits: Optional[ContainerLimits] = None) -> list:
     """
@@ -87,17 +104,8 @@ def build_run_argv(runtime: str, image: str, work_dir: str, report_dir: str, com
     lim = limits or ContainerLimits()
     return [
         runtime, "run", "--rm",
-        "--network", "none",
-        "--read-only",
-        "--cap-drop", "ALL",
-        "--security-opt", "no-new-privileges",
-        "--pids-limit", str(lim.pids),
-        "--memory", lim.memory,
-        "--memory-swap", lim.memory,
-        "--cpus", str(lim.cpus),
-        "--user", lim.user,
-        "--tmpfs", f"/tmp:rw,noexec,nosuid,size={lim.tmpfs_mb}m",   # nosec B108 - a path INSIDE the container
-        "-e", "HOME=/tmp",  # nosec B108 "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONNOUSERSITE=1",
+        *hardening_flags(lim),
+        "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", "PYTHONNOUSERSITE=1",  # nosec B108
         "-e", "PYTHONPATH=/work:/work/src",
         "-v", f"{work_dir}:/work:ro",
         "-v", f"{report_dir}:/report:rw",
