@@ -19,6 +19,6 @@ def test_every_mutation_changes_the_code():
 
 def test_the_table_is_substantial_and_spans_the_package():
     files = {f for f, *_ in mc.MUTANTS}
-    assert len(mc.MUTANTS) >= 25
+    assert len(mc.MUTANTS) >= 38
     assert {"pypi_checker.py", "magnify.py", "llm.py", "safety_screen.py", "amplify.py", "fsve_score.py",
             "config.py", "cal_gate.py", "cli.py", "manifest.py"} <= files

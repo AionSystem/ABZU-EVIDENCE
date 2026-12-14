@@ -1,7 +1,7 @@
 """
 llm.py — LLM call abstraction.
 
-Version: 0.1.0
+Version: 0.1.1
 CAL v0.3:
   FTT-2 (Machine's Eye): every path through call_llm() is handled — HTTP error,
     JSON decode error, missing keys, and unexpected exception all produce
@@ -43,6 +43,10 @@ from .config import Config
 
 logger = logging.getLogger(__name__)
 
+# Sampling settings are part of what a run's evidence must pin (threat model gap K4).
+LLM_TEMPERATURE = 0.2
+LLM_MAX_TOKENS = 4096
+
 
 @dataclass(frozen=True)
 class LLMResult:
@@ -58,6 +62,7 @@ class LLMResult:
     text: Optional[str]
     error: Optional[str] = None
     status_code: Optional[int] = None
+    model_reported: Optional[str] = None     # the `model` field the endpoint returned, when it returned one
 
 
 def _redact(message: str, config: Config) -> str:
@@ -119,8 +124,8 @@ def call_llm(
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "temperature": 0.2,
-        "max_tokens": 4096,
+        "temperature": LLM_TEMPERATURE,
+        "max_tokens": LLM_MAX_TOKENS,
     }
 
     # Path A / B / C / D / E / F — all handled
@@ -149,7 +154,9 @@ def call_llm(
                              error=f"LLM content is {type(text).__name__}, expected str")
         if not text:
             return LLMResult(success=False, text=None, error="LLM returned empty content")
-        return LLMResult(success=True, text=text)
+        reported = data.get("model")
+        reported = reported if isinstance(reported, str) and 0 < len(reported) <= 100 else None
+        return LLMResult(success=True, text=text, model_reported=reported)
     except (ValueError, KeyError) as e:
         # Path D / E
         return LLMResult(success=False, text=None, error=f"{type(e).__name__}: {e}")

@@ -1,7 +1,7 @@
 """
 pde_types.py — PDE v0.5 Finding schema types.
 
-Version: 0.1.0
+Version: 0.1.1
 
 This module defines the canonical Finding and FindingsRegister types
 used by cal_gate, fa_gate, and forge_audit. All gate outputs are

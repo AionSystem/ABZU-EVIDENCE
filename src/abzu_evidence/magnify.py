@@ -23,7 +23,9 @@ from .config import Config
 from .forge_audit import merge_gate_registers
 from .llm import call_llm
 from .manifest import gate_status_for, write_manifest
-from .pypi_checker import FreshnessResult, get_freshness, is_valid_package_name
+from .pkg_provenance import assess
+from .pypi_checker import FreshnessResult, get_freshness, get_provenance_info, is_valid_package_name
+from .run_provenance import build_run_context
 from .scanner import ScanResult, scan_test_dir
 
 
@@ -48,6 +50,10 @@ class MagnifyResult:
     dry_run: bool
     manifest: Optional[dict] = None
     rejected: list = field(default_factory=list)   # candidate names refused as not plain PEP 508 names
+    provenance: dict = field(default_factory=dict)          # name -> provenance signals (risk, flags, first release ...)
+    blocked_provenance: list = field(default_factory=list)  # names withheld because their provenance looked HIGH risk
+    declared_bypasses: list = field(default_factory=list)   # every control that was relaxed for this run
+    timing: dict = field(default_factory=dict)              # volatile facts (PyPI fetch times); excluded from determinism checks
 
 
 def magnify(
@@ -79,6 +85,10 @@ def magnify(
 
     if config is None:
         config = Config.from_env()
+    prov: dict = {}
+    blocked_prov: list = []
+    bypasses: list = []
+    fetch_times: dict = {}
 
     print(f"🔍 Scanning: {test_dir}")
     scan: ScanResult = scan_test_dir(test_dir)
@@ -126,7 +136,7 @@ def magnify(
             recommended=[], fresh=[], fragile=[], stale=[],
             installed=[], install_failures=[], skipped_fragile=[],
             llm_error=None, parse_error=parse_error or "No candidates", dry_run=dry_run,
-            rejected=rejected,
+            rejected=rejected, provenance=prov, blocked_provenance=blocked_prov, declared_bypasses=bypasses, timing={"pypi_fetched_at": fetch_times},
         )
 
     # PACKAGE_PROCESSING_INVARIANT holds: fresh=[], fragile=[], stale=[]
@@ -168,13 +178,44 @@ def magnify(
             print(f"⚠️  PERMISSIVE: {fragile_names} allowed through")
             to_install.extend(fragile_results)
 
+    # ── Provenance (threat model N5 / task T4): freshness is not authenticity ───────────────────
+    if config.enable_diamond_hunt:
+        bypasses.append({"kind": "DIAMOND_HUNT_ENABLED", "detail": "the LLM was asked for less-known packages, "
+                         "where look-alike packages are most likely to hide"})
+    fragile_installed = [r.package_name for r in fragile_results if r in to_install]
+    if fragile_installed:
+        bypasses.append({"kind": "UNVERIFIED_PYPI_LOOKUP_INSTALLED", "mode": config.pypi_fragility_mode,
+                         "packages": fragile_installed,
+                         "detail": "release age could not be confirmed (PyPI unreachable or malformed answer)"})
+    if config.provenance_policy == "OFF":
+        bypasses.append({"kind": "PROVENANCE_CHECK_DISABLED", "packages": [r.package_name for r in to_install]})
+    else:
+        for r in list(to_install):
+            pv = assess(r.package_name, get_provenance_info(r.package_name))
+            pv_dict = pv.to_dict()
+            fetch_times[r.package_name] = pv_dict.pop("fetched_at")   # volatile: kept out of the deterministic result
+            prov[r.package_name] = pv_dict
+            if pv.risk == "HIGH":
+                if config.provenance_policy == "BLOCK_HIGH":
+                    to_install.remove(r)
+                    blocked_prov.append(r.package_name)
+                else:
+                    bypasses.append({"kind": "PROVENANCE_GATE_OVERRIDDEN", "policy": config.provenance_policy,
+                                     "packages": [r.package_name], "flags": list(pv.flags)})
+        if prov:
+            print("🧬 Provenance (heuristic, not proof): "
+                  + ", ".join(f"{n}={v['risk']}" + (f"[{','.join(v['flags'])}]" if v["flags"] else "") for n, v in prov.items()))
+        if blocked_prov:
+            print(f"🛑 Withheld as HIGH risk (very new project or look-alike of a popular name): {blocked_prov}. "
+                  "Set --provenance-policy WARN to override; the override is recorded in the manifest.")
+
     if not to_install:
         return MagnifyResult(
             recommended=candidates, fresh=fresh_results, fragile=fragile_results,
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=dry_run,
-            rejected=rejected,
+            rejected=rejected, provenance=prov, blocked_provenance=blocked_prov, declared_bypasses=bypasses, timing={"pypi_fetched_at": fetch_times},
         )
 
     if dry_run:
@@ -184,10 +225,12 @@ def magnify(
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=True,
-            rejected=rejected,
+            rejected=rejected, provenance=prov, blocked_provenance=blocked_prov, declared_bypasses=bypasses, timing={"pypi_fetched_at": fetch_times},
         )
 
-    answer = input(f"Install {[r.package_name for r in to_install]}? [y/N]: ").strip().lower()
+    labelled = [r.package_name + (f" ({prov[r.package_name]['risk']} risk)" if prov.get(r.package_name, {}).get("risk", "LOW") != "LOW" else "")
+                for r in to_install]
+    answer = input(f"Install {labelled}? [y/N]: ").strip().lower()
     if answer != "y":
         print("Cancelled.")
         return MagnifyResult(
@@ -195,7 +238,7 @@ def magnify(
             stale=stale_results, installed=[], install_failures=[],
             skipped_fragile=skipped_fragile, llm_error=None,
             parse_error=parse_error, dry_run=False,
-            rejected=rejected,
+            rejected=rejected, provenance=prov, blocked_provenance=blocked_prov, declared_bypasses=bypasses, timing={"pypi_fetched_at": fetch_times},
         )
 
     installed: list = []
@@ -224,6 +267,8 @@ def magnify(
         manifest_dir=config.manifest_dir,
         dry_run=False,
         gate_status=gate_status_for("magnify", False, False, False, forge_result, None),
+        provenance={n: {**d, "fetched_at": fetch_times.get(n)} for n, d in prov.items()}, declared_bypasses=bypasses,
+        run_context=build_run_context(config, [llm_result.model_reported] if llm_result.model_reported else []),
     )
 
     return MagnifyResult(
@@ -231,4 +276,5 @@ def magnify(
         stale=stale_results, installed=installed, install_failures=install_failures,
         skipped_fragile=skipped_fragile, llm_error=None,
         parse_error=parse_error, dry_run=False, manifest=manifest, rejected=rejected,
+        provenance=prov, blocked_provenance=blocked_prov, declared_bypasses=bypasses, timing={"pypi_fetched_at": fetch_times},
     )

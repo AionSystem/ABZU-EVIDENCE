@@ -30,6 +30,7 @@ _LITERAL_FIELDS = {
     "forge_council_tier": frozenset({"CORE", "STANDARD", "FULL", "DEEP", "FULL_SWEEP"}),
     "pde_scan_profile": frozenset({"QUICK", "FULL", "DEEP"}),
     "sandbox_mode": frozenset({"venv", "container"}),
+    "provenance_policy": frozenset({"BLOCK_HIGH", "WARN", "OFF"}),
 }
 
 
@@ -45,7 +46,11 @@ class Config:
     # PyPI
     max_package_age_days: int = 365
     pypi_cache_ttl: int = 86400
-    enable_diamond_hunt: bool = True
+    # Off by default: suggesting obscure names is where look-alike packages hide (threat model N5).
+    enable_diamond_hunt: bool = False
+    # What magnify does with a package whose provenance looks HIGH risk (see pkg_provenance.py):
+    # BLOCK_HIGH never installs it; WARN installs after confirmation and records a declared bypass; OFF skips the check.
+    provenance_policy: str = "BLOCK_HIGH"
     # POLY-ENGINEER v2.2
     cal_compliance: bool = False
     fa_compliance: bool = False
@@ -115,7 +120,7 @@ class Config:
             pass_threshold=float(os.getenv("ABZU_PASS_THRESHOLD", str(cls.pass_threshold))),
             max_package_age_days=int(os.getenv("ABZU_MAX_PACKAGE_AGE_DAYS", str(cls.max_package_age_days))),
             pypi_cache_ttl=int(os.getenv("ABZU_PYPI_CACHE_TTL", str(cls.pypi_cache_ttl))),
-            enable_diamond_hunt=os.getenv("ABZU_ENABLE_DIAMOND_HUNT", "true").lower() == "true",
+            enable_diamond_hunt=os.getenv("ABZU_ENABLE_DIAMOND_HUNT", "false").lower() == "true",
             cal_compliance=os.getenv("ABZU_CAL_COMPLIANCE", "false").lower() == "true",
             fa_compliance=os.getenv("ABZU_FA_COMPLIANCE", "false").lower() == "true",
             cal_tier=os.getenv("ABZU_CAL_TIER", cls.cal_tier),            # type: ignore[arg-type]
@@ -130,6 +135,7 @@ class Config:
             pde_max_findings_per_check=int(os.getenv("ABZU_PDE_MAX_FINDINGS", str(cls.pde_max_findings_per_check))),
             block_on_critical=os.getenv("ABZU_BLOCK_ON_CRITICAL", "true").lower() == "true",
             sandbox_mode=os.getenv("ABZU_SANDBOX_MODE", cls.sandbox_mode),
+            provenance_policy=os.getenv("ABZU_PROVENANCE_POLICY", cls.provenance_policy),
             json_output=os.getenv("ABZU_JSON_OUTPUT", "false").lower() == "true",
             manifest_dir=os.getenv("ABZU_MANIFEST_DIR", cls.manifest_dir),
         )

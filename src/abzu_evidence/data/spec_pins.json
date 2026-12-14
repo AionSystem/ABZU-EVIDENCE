@@ -1,0 +1,48 @@
+{
+  "note": "relation: EXACT = the pinned file is the cited version; DIFFERENT_VERSION = the code cites an older or shelved version and only a different version is filed; NOT_SUPPLIED = no file.",
+  "pins": {
+    "CAL": {
+      "cited": "v0.3",
+      "file": "frameworks/coding/CAL-v0.3.md",
+      "file_version": "v0.3",
+      "relation": "EXACT",
+      "sha256": "f000b3db44e1b0ed0fee7e19b66b2e6276f3a6aa5aedff52722bd07f8f0f63a1"
+    },
+    "FA": {
+      "cited": "v4.0",
+      "file": "frameworks/coding/FUNCTIONAL-ARCHITECTURE-v4.0.md",
+      "file_version": "v4.0",
+      "relation": "EXACT",
+      "sha256": "3ba79b67a38bcc68b63168e70df1362f158545e68860994c8eebacbda6b93707"
+    },
+    "FORGE": {
+      "cited": "v2.1",
+      "file": null,
+      "file_version": null,
+      "relation": "NOT_SUPPLIED",
+      "sha256": null
+    },
+    "FSVE": {
+      "cited": "v4.3",
+      "file": "frameworks/scoring/FSVE-v4.4.md",
+      "file_version": "v4.4",
+      "relation": "DIFFERENT_VERSION",
+      "sha256": "036f40ce084a929f63c0cde86ecf7e2949a4210dfd04353d9040ea206aa812c7"
+    },
+    "PDE": {
+      "cited": "v0.5",
+      "file": "frameworks/diagnostics/PDE-v0.6.md",
+      "file_version": "v0.6",
+      "relation": "DIFFERENT_VERSION",
+      "sha256": "4d92ea6d6d71d6b70cca0e91922abc0df8badb9ed1f48a2766bdef671c1b06fe"
+    },
+    "POLY_ENGINEER": {
+      "cited": "v2.2",
+      "file": "frameworks/coding/POLY-ENGINEER-v2.2.md",
+      "file_version": "v2.2",
+      "relation": "EXACT",
+      "sha256": "bc471754504e9ef00e816d5f81221491861dfe1dc82b3e7381c6a3fb92ee041a"
+    }
+  },
+  "schema": "spec-pins-1"
+}

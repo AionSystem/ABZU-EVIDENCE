@@ -46,7 +46,7 @@ Sandbox tests run a real `pytest` subprocess through `amplify._run_pytest_in_san
 | UVM section | Here |
 |---|---|
 | 10 Invariants (S1 renaming, S2 relocation, I irrelevance, R run shape, C consistency) | `tests/invariants/`: gates, FSVE, freshness, manifest, scanner, screen |
-| 13 Verification of the verifier / `mutation_check.py` | `tools/mutation_check.py`: 29 injected bugs; every survivor is a hole in the tests. `tests/mutation/test_mutation_check_table.py` keeps the table honest |
+| 13 Verification of the verifier / `mutation_check.py` | `tools/mutation_check.py`: 39 injected bugs; every survivor is a hole in the tests. `tests/mutation/test_mutation_check_table.py` keeps the table honest |
 | 16 Tool totality T1 to T6 | `tests/redteam/test_rt_cli_totality.py`: real subprocess, no traceback, typed errors, ASCII output, determinism across hash seeds, no stray files |
 | 17 Second oracle | `tests/oracle/`: independently structured reference. Provenance is disclosed in `oracle.py` (same author lineage, so common-mode risk is reduced, not removed) |
 | 18.6 OS-level sandbox | `src/abzu_evidence/container.py` + `src/abzu_evidence/data/Dockerfile.sandbox` (`--sandbox container`, fails closed) |
@@ -67,3 +67,5 @@ python tools/mutation_check.py --list
 | T-4 | An unreachable LLM or unparseable answer exited 0 with no output. | Reported on stderr, exit 1; rejected names are listed. |
 
 Mutation check, first run: 24 of 29 injected bugs were caught; the 5 survivors (pip `--` guard, symlink copy, threshold range, forge_cq range, exit code of typed errors) each got a real test.
+
+Mutation check, second run (0.1.1 code): 38 of 39 caught; the survivor (declared bypasses dropped from the manifest) got an end-to-end test that reads the written manifest; all 39 are now caught.

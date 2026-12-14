@@ -15,7 +15,7 @@ from abzu_evidence.stages import TESTING_STAGES
 PKG = Path(abzu_evidence.__file__).parent
 MUTABLE_CALLS = {"dict", "list", "set", "defaultdict", "OrderedDict", "deque", "Counter"}
 # Declared, lock-protected module state. Anything new must be added here consciously.
-ALLOWED = {("pypi_checker.py", "_cache"), ("pypi_checker.py", "_key_locks")}
+ALLOWED = {("pypi_checker.py", "_cache"), ("pypi_checker.py", "_key_locks"), ("pypi_checker.py", "_info_cache")}
 
 
 def module_level_mutables():

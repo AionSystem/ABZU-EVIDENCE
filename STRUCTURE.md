@@ -3,7 +3,7 @@ title: "STRUCTURE — abzu-evidence repository map"
 doc_type: structure
 scope: repo
 status: living
-version: 0.1.0
+version: 0.1.1
 updated: 2026-12-13
 branch: claude/gracious-brahmagupta-a58w52
 tags: [repo-map, navigation, structure, abzu-evidence, python-package, frameworks-library]
@@ -31,7 +31,7 @@ maintained_by: "hand / Claude — update whenever files are added, moved or remo
 |---|---|
 | Project | `abzu-evidence` |
 | Import package | `abzu_evidence` (src layout: `src/abzu_evidence`) |
-| Declared version | `0.1.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
+| Declared version | `0.1.1` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
 | Python | `>=3.10` (CI: 3.10–3.13) |
 | Entry point | `abzu-evidence` → `abzu_evidence.cli:main` |
 | Licence | Apache-2.0 (code) · CC BY 4.0 (docs and specs) |
@@ -127,7 +127,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       UVM-v0.4.py
       UVM-MUTATION-CHECK.py
 
-  src/abzu_evidence/          # the package (15 modules)
+  src/abzu_evidence/          # the package (17 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
     _validation.py              # require() -> ValueError (no asserts in the package)
     _text.py                    # strip_code_fence()
@@ -146,13 +146,17 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
     fsve_score.py               # FSVE v4.3 sealed ScoreTensor
     manifest.py                 # sealed compliance_manifest.json writer
     safety_screen.py            # static AST screen for LLM-generated code, run before execution
+    pkg_provenance.py           # is a suggested package plausibly the real one? (age of project, release count, look-alike names)
+    run_provenance.py           # model, sampling, environment, config digest and spec pins recorded in the manifest
+    data/spec_pins.json         # SHA-256 of the filed specification each gate cites (regenerate: tools/pin_specs.py)
     container.py                # optional Docker/Podman sandbox: hardened argv, fail-closed, no network
     sandbox/                    # subpackage: profiles V-1..V-12, registry, backends (container/process), concurrency,
                                 #   hash-chained audit.py, canonical.py, lifecycle in sandbox.py, adapter_amplify.py, __main__ CLI
 
-  tools/mutation_check.py       # 29 injected bugs; exit 1 if any survives
+  tools/pin_specs.py            # regenerate / check data/spec_pins.json
+  tools/mutation_check.py       # 39 injected bugs; exit 1 if any survives
 
-  tests/                        # 74 test files in 18 categories
+  tests/                        # 79 test files in 18 categories
     helpers.py                  # build_finding/build_register wrappers with test defaults
     conftest.py                 # shared fixtures + hypothesis profiles (imports `src.*`)
     conftest_data.py            # shared sample test sources
@@ -202,7 +206,7 @@ flowchart LR
 
 ## 4. Tests by category
 
-74 test files in 18 categories; 2336 tests pass (3 skipped; 2197 real, 153 mocked; 361 red-team, 869 invariant, 22 oracle) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
+79 test files in 18 categories; 2399 tests pass (3 skipped; 2297 real, 153 mocked; 432 red-team, 869 invariant, 22 oracle) as of 2026-12-13. Shared helpers: `tests/helpers.py`, `tests/conftest.py`, `tests/conftest_data.py`.
 
 | Category | What it proves |
 |---|---|

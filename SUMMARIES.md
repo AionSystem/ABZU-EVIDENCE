@@ -3,7 +3,7 @@ title: "SUMMARIES — what every file is about"
 doc_type: summaries
 scope: repo
 status: living
-version: 0.1.0
+version: 0.1.1
 updated: 2026-12-13
 tags: [summaries, navigation, file-guide, abzu-evidence, python-package, frameworks-library]
 related: [STRUCTURE.md, README.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
@@ -33,7 +33,7 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 | `SUMMARIES.md` | This file. |
 | `TASKS.md` | Living task list and north star (universal package, LLM plugin, framework platform). |
 | `CHANGELOG.md` | Release notes (v1.4.0 / v1.3.0 / v1.2.0, the pre-publication lineage) plus the repo work log, including every framework batch. |
-| `pyproject.toml` | setuptools build; `abzu-evidence` v0.1.0; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
+| `pyproject.toml` | setuptools build; `abzu-evidence` v0.1.1; deps `requests`, `pytest-json-report`; console script; dev/mutation extras; coverage config (floor 85%). |
 | `pytest.ini` / `tox.ini` | Markers, asyncio auto mode, 30 s timeout, `--strict-markers`; tox matrix py310–312. |
 | `requirements.txt` | Test/dev tool stack (pytest plugins, hypothesis, mutmut, atheris, bandit, syrupy, deal, …). |
 | `.github/workflows/ci.yml` | pytest on Python 3.10–3.13 (not yet confirmed on GitHub). |
@@ -45,11 +45,13 @@ maintained_by: "hand / Claude — update with STRUCTURE.md whenever files change
 |---|---|
 | `_validation.py` | `require(cond, msg)` → raises `ValueError` (replaces `assert`, which `python -O` strips). |
 | `_text.py` | `strip_code_fence()` — removes one outer markdown fence; shared by magnify and amplify. |
-| `__init__.py` | `__version__` (0.1.0) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
+| `__init__.py` | `__version__` (0.1.1) and framework versions (CAL 0.3, FA 4.0, FSVE 4.3, POLY 2.2). |
 | `cli.py` | `main()`: argparse for `magnify` / `amplify`; flags `--dry-run`, `--num`, `--threshold`, `--skip-compliance`, `--json-output`; builds overrides via `dataclasses.replace`; prints FORGE summary. |
 | `config.py` | Frozen `Config` (validates Literal fields on construction) dataclass read from `ABZU_*` env vars: LLM url/model/key, retries, pass threshold, package age, PyPI TTL, diamond hunt, CAL/FA tiers, fragility mode, FORGE/PDE settings, `manifest_dir`, `json_output`. |
 | `magnify.py` | `magnify()`: scan tests → stage coverage → LLM suggests packages → PyPI freshness filter (prints freshness_score/age) → confirm → pip install; writes manifest. Returns `MagnifyResult`. |
 | `safety_screen.py` | `screen_generated_code()`: static AST screen of LLM-written Python (denied imports/calls/paths, dynamic access); amplify refuses flagged code before executing it. Not a security boundary. |
+| `pkg_provenance.py` | `assess()`: risk (LOW / ELEVATED / HIGH) and flags for a suggested package from first-upload age, release count and edit distance to popular names. Heuristic, not proof. |
+| `run_provenance.py` | `build_run_context()`: endpoint (no secrets), model requested and reported, sampling settings, environment, config digest and the spec pins for the manifest. |
 | `container.py` | Optional OS-level sandbox: `build_run_argv` (no network, read-only, cap-drop ALL, non-root, memory/cpu/pids caps, from UVM spec 18.6), `detect_runtime`, `ensure_image`, `run_pytest_in_container`. `sandbox_mode="container"` fails CLOSED if no runtime. End-to-end run unverified here (no daemon). |
 | `sandbox/` | Subpackage port of AION_SANDBOX: `profile.py`, `registry.py`, `backends.py`, `concurrency.py`, `audit.py`, `canonical.py`, `sandbox.py`, `adapter_amplify.py`, `version.py`, `errors.py`, `__main__.py`. See `frameworks/sandbox/README.md`. |
 | `amplify.py` | `amplify()`: LLM generates tests, `_clean_code`, temp venv, pytest with JSON report, fix loop until pass threshold; runs CAL+FA gates, FORGE merge, FSVE ScoreTensor, writes manifest. Returns `AmplifyResult`. |
@@ -194,4 +196,4 @@ The specs are the **source of truth for why the code checks what it checks**. Ea
 
 ## 5. Current health
 
-As of **2026-12-13**: package imports cleanly; **2336 tests pass, 3 skipped, 0 failed** (2197 real, 153 mocked; 361 red-team, 869 invariant, 22 oracle); coverage ≈ 95% (gate 85%); bandit `B101` baseline 0. Not yet verified: CI on GitHub, a real `mutmut` kill rate. The tests exercise the real package (the earlier mock-only suites were rewritten). See [`TASKS.md`](TASKS.md).
+As of **2026-12-13**: package imports cleanly; **2399 tests pass, 3 skipped, 0 failed** (2297 real, 153 mocked; 432 red-team, 869 invariant, 22 oracle); coverage ≈ 95% (gate 85%); bandit `B101` baseline 0. Not yet verified: CI on GitHub, a real `mutmut` kill rate. The tests exercise the real package (the earlier mock-only suites were rewritten). See [`TASKS.md`](TASKS.md).

@@ -25,7 +25,7 @@ def test_every_cited_test_file_exists():
 
 
 def test_guarantee_non_guarantee_and_gap_ids_are_unique_and_contiguous():
-    for prefix, n in (("G", 11), ("N", 12), ("K", 9)):
+    for prefix, n in (("G", 13), ("N", 12), ("K", 9)):
         ids = re.findall(rf"^\| ({prefix}\d+) \|", TEXT, re.M)
         assert ids == [f"{prefix}{i}" for i in range(1, n + 1)], (prefix, ids)
 

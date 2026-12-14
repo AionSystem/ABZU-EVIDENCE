@@ -116,6 +116,9 @@ def write_manifest(
     manifest_dir: str = ".",
     dry_run: bool = False,
     gate_status: Optional[dict] = None,
+    provenance: Optional[dict] = None,
+    declared_bypasses: Optional[list] = None,
+    run_context: Optional[dict] = None,
 ) -> dict:
     """
     Build and write the compliance manifest.
@@ -180,6 +183,9 @@ def write_manifest(
         "implemented_scope": IMPLEMENTED_SCOPE,
         "gate_status": gate_status if gate_status is not None else {"UNSPECIFIED": "NOT_RUN"},
         "needs_human_review": needs_human_review(forge_result),
+        "run_context": run_context if run_context is not None else {"_not_recorded": True},
+        "package_provenance": provenance or {},
+        "declared_bypasses": declared_bypasses or [],
         "role": role,
         "input_task_hash": input_task_hash,
         "timestamp": timestamp,

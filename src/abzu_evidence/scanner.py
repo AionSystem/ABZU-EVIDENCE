@@ -1,7 +1,7 @@
 """
 scanner.py — Test directory scanner with CAL-compliant AST traversal.
 
-Version: 0.1.0
+Version: 0.1.1
 CAL v0.3 compliance:
   FTT-CAL-01 (State Compression): no DP. Single-pass accumulation into a set.
   FTT-CAL-02 (Loop Invariant): see IMPORT_ACCUMULATION_INVARIANT below.

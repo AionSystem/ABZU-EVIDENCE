@@ -42,6 +42,7 @@ from .llm import call_llm
 from .manifest import gate_status_for, write_manifest
 from .pde_types import FindingsRegister
 from .safety_screen import screen_generated_code
+from .run_provenance import build_run_context
 from .scanner import ScanResult, scan_test_dir
 
 
@@ -279,6 +280,7 @@ def amplify(
         f"Already covered stages: {covered_stages}"
     )
     llm_result = call_llm(gen_prompt, user_input, config)
+    models_reported: list = [llm_result.model_reported] if llm_result.model_reported else []
     llm_errors: list = []
     if not llm_result.success:
         llm_errors.append(f"Initial generation failed: {llm_result.error}")
@@ -402,6 +404,8 @@ def amplify(
                 threshold_reached = True
                 break
             fix_result = call_llm(FIX_PROMPT, result["output"][-4000:], config)
+            if fix_result.model_reported:
+                models_reported.append(fix_result.model_reported)
             if not fix_result.success:
                 llm_errors.append(f"Fix attempt {attempt+1}: {fix_result.error}")
                 break
@@ -476,6 +480,9 @@ def amplify(
         dry_run=False,
         gate_status=gate_status_for("amplify", config.cal_compliance, config.fa_compliance,
                                     config.skip_compliance, forge_result, fsve_tensor),
+        declared_bypasses=([{"kind": "COMPLIANCE_SKIPPED", "detail": "--skip-compliance"}] if config.skip_compliance else [])
+        + ([{"kind": "SANDBOX_WEAKER_THAN_CONTAINER", "mode": config.sandbox_mode}] if config.sandbox_mode != "container" else []),
+        run_context=build_run_context(config, models_reported),
     )
 
     return AmplifyResult(
