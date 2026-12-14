@@ -1,7 +1,7 @@
 """
 pypi_checker.py — PyPI freshness gate with temporal decay and counterfactual resilience.
 
-Version: 0.1.0
+Version: 0.1.1
 Frameworks applied:
   CAL v0.3:
     FTT-CAL-07 — Global State Invariant: module-level mutable cache now protected by
@@ -36,7 +36,7 @@ import re
 import threading
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional
 
 import requests
@@ -56,6 +56,39 @@ _PACKAGE_NAME_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]{0,98}[A-Za-z0-9])?"
 def is_valid_package_name(name: object) -> bool:
     """True iff *name* is a plain PEP 508 distribution name of at most 100 characters."""
     return isinstance(name, str) and _PACKAGE_NAME_RE.fullmatch(name) is not None
+
+# Provenance side channel (task T4): the same PyPI answer that gives the last release date also gives the
+# FIRST upload and the number of releases. `_fetch_release` stores them here so a package costs one request.
+_info_cache: dict = {}
+_info_lock = threading.Lock()
+
+
+def get_provenance_info(package_name: str) -> Optional[dict]:
+    """{first_release, release_count, fetched_at} recorded by the last successful lookup, or None."""
+    with _info_lock:
+        return _info_cache.get(package_name)
+
+
+def _record_info(package_name: str, data: dict) -> None:
+    firsts, count = [], 0
+    for files in (data.get("releases") or {}).values():
+        if not isinstance(files, list) or not files:
+            continue
+        count += 1
+        for f in files:
+            try:
+                firsts.append(datetime.fromisoformat(f["upload_time"].replace("Z", "+00:00")))
+            except Exception:
+                continue
+    if not firsts:
+        return
+    first = min(f if f.tzinfo else f.replace(tzinfo=timezone.utc) for f in firsts)
+    with _info_lock:
+        _info_cache[package_name] = {"first_release": first, "release_count": count,
+                                     "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+        while len(_info_cache) > 4096:
+            _info_cache.pop(next(iter(_info_cache)))
+
 
 # ── CACHE_ISOLATION_INVARIANT: _cache is only mutated while _cache_lock is held ──
 _cache: dict[str, dict] = {}
@@ -122,7 +155,9 @@ def _fetch_release(package_name: str, timeout: int = 5) -> tuple:
         data = resp.json()
         latest_version = data["info"]["version"]
         upload = data["releases"][latest_version][0]["upload_time"]
-        return datetime.fromisoformat(upload.replace("Z", "+00:00")), None
+        last = datetime.fromisoformat(upload.replace("Z", "+00:00"))
+        _record_info(package_name, data)
+        return last, None
     except Exception:
         return None, "malformed PyPI response (no usable release date)"
 

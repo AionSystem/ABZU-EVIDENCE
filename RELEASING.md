@@ -105,7 +105,7 @@ Common errors: `403 Invalid or non-existent authentication information` = wrong 
 
 ## Status
 
-`0.1.0` was published to PyPI on 2026-12-14 using Option B from a Windows machine.
+`0.1.0` was published to PyPI on 2026-12-14 using Option B from a Windows machine. `0.1.1` is prepared in the repository; to publish it follow the same steps (the project now exists, so a token scoped to `abzu-evidence` is enough; no "Entire account" token is needed).
 
 ## After the first upload
 

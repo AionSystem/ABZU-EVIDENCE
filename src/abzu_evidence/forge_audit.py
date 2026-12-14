@@ -1,7 +1,7 @@
 """
 forge_audit.py — FORGE v2.1 cross-gate synthesis and deduplication.
 
-Version: 0.1.0
+Version: 0.1.1
 
 This module implements the FORGE v2.1 Dual Convergence Gate (§7) and
 cross-gate finding deduplication per PDE v0.5 §5.2-5.3.

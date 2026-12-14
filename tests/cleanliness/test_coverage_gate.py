@@ -23,7 +23,7 @@ pytestmark = pytest.mark.timeout(900)
 MODULE_FLOORS = {
     "pde_types": 0.90, "fsve_score": 0.90, "cal_gate": 0.80, "fa_gate": 0.90, "forge_audit": 0.85,
     "manifest": 0.90, "pypi_checker": 0.90, "stages": 0.90, "scanner": 0.85, "config": 0.85,
-    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90, "_text": 0.90, "_validation": 0.90, "safety_screen": 0.90, "container": 0.60,
+    "llm": 0.85, "magnify": 0.85, "amplify": 0.75, "cli": 0.90, "_text": 0.90, "_validation": 0.90, "safety_screen": 0.90, "container": 0.60, "pkg_provenance": 0.90, "run_provenance": 0.85,
     # sandbox subpackage (stems; __main__ is exercised through subprocesses, which coverage does not follow)
     "sandbox/audit": 0.85, "sandbox/canonical": 0.90, "sandbox/profile": 0.85, "sandbox/registry": 0.85, "sandbox/backends": 0.60, "sandbox/concurrency": 0.85,
     "sandbox/sandbox": 0.75, "sandbox/errors": 0.90, "sandbox/version": 0.90, "sandbox/adapter_amplify": 0.0, "sandbox/__main__": 0.0,

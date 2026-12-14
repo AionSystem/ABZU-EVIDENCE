@@ -29,8 +29,8 @@ def test_license_file_is_plain_text_and_matches_the_declared_license():
     text = (ROOT / "LICENSE").read_text()
     assert "Apache License" in text[:80] and "Version 2.0, January 2004" in text[:200] and "```" not in text
     assert "END OF TERMS AND CONDITIONS" in text
-    assert META["license"]["text"] == "Apache-2.0"
-    assert "License :: OSI Approved :: Apache Software License" in META["classifiers"]
+    assert META["license"] == "Apache-2.0"                      # SPDX expression, not the deprecated table
+    assert META["license-files"] == ["LICENSE", "NOTICE", "LICENSE-DOCS.md"]
     for name in ("NOTICE", "LICENSE-DOCS.md", "TRADEMARK.md"):
         assert (ROOT / name).exists(), name
     assert "CC BY 4.0" in (ROOT / "LICENSE-DOCS.md").read_text()

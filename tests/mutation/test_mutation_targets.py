@@ -146,4 +146,5 @@ def test_config_defaults_pinned():
     c = Config()
     assert (c.max_retries, c.pass_threshold, c.max_package_age_days, c.pypi_cache_ttl) == (3, 0.95, 365, 86400)
     assert (c.forge_cq, c.fsve_tm_volatility_cap, c.pde_confidence_floor) == (0.10, 0.20, 0.65)
-    assert c.pypi_fragility_mode == "CONDITIONAL" and c.enable_diamond_hunt is True
+    assert c.pypi_fragility_mode == "CONDITIONAL" and c.enable_diamond_hunt is False   # off by default (threat model N5)
+    assert c.provenance_policy == "BLOCK_HIGH"

@@ -3,7 +3,7 @@ title: "abzu-evidence — threat model"
 doc_type: threat-model
 scope: repo
 status: living
-version: 0.1.0
+version: 0.1.1
 updated: 2026-12-14
 tags: [threat-model, security, sealed, sandboxed, honest-state, llm-output, supply-chain, manifest]
 related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verification/README.md]
@@ -11,7 +11,7 @@ related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verific
 
 # abzu-evidence — threat model
 
-> **Status: first version, written by the author's tooling and not independently reviewed.** Treat every "guarantee" as "a claim with the listed test behind it". Anything not listed is not guaranteed. This document describes release **0.1.0 (alpha)**.
+> **Status: first version, written by the author's tooling and not independently reviewed.** Treat every "guarantee" as "a claim with the listed test behind it". Anything not listed is not guaranteed. This document describes release **0.1.1 (alpha)**; where released 0.1.0 differs it says so.
 
 ## 1. In one paragraph
 
@@ -29,7 +29,7 @@ related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verific
 | **Sandboxed, level L2** | `--sandbox container`: Docker/Podman, no network, read-only root and source, all capabilities dropped, non-root user, memory/CPU/process caps, fail closed (no runtime means no run). | The command line and the refusal paths are tested; **an end-to-end run has not been verified** (no daemon in the development environment). Shares the host kernel: a kernel or runtime escape is out of scope. |
 | **Sandboxed, level L3** | A separate kernel (VM or microVM). | **Not provided.** |
 | **NOT_REQUESTED / NOT_ASSESSED** | The operator did not turn a gate on (the default). The manifest says `NOT_REQUESTED` per gate and the FORGE verdict says `NOT_ASSESSED`; nothing was checked. | Never `CONVERGED` or `PROCEED`, and never evidence the code is clean. |
-| **STRICT / CONDITIONAL / PERMISSIVE** | `pypi_fragility_mode`: what magnify does with a package whose PyPI lookup failed (could not confirm release date). STRICT skips it; CONDITIONAL installs it and records elevated fragility; PERMISSIVE installs it. | None of them checks that a package is genuine. They are about *reachability*, not *authenticity*. Today a CONDITIONAL/PERMISSIVE install is **not** recorded as a bypass in the manifest (gap K3). |
+| **STRICT / CONDITIONAL / PERMISSIVE** | `pypi_fragility_mode`: what magnify does with a package whose PyPI lookup failed (could not confirm release date). STRICT skips it; CONDITIONAL installs it and records elevated fragility; PERMISSIVE installs it. | None of them checks that a package is genuine. They are about *reachability*, not *authenticity*. A CONDITIONAL/PERMISSIVE install of an unverified package is recorded in the manifest as a declared bypass. |
 | **BYPASSED** | `--skip-compliance` was used; no findings were evaluated. The verdict says so and routes to HUMAN_REVIEW; the process exits **3**. | **Not a pass and not "clean".** |
 | **BLOCK** | The merged verdict is BLOCK (a CRITICAL finding with `block_on_critical`, the default). Exit code 1. | |
 | **PLACEHOLDER** | Code that stands in for a specified component (FSVE scoring). Its number is not a result of the cited framework. | |
@@ -74,6 +74,8 @@ related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verific
 | G9 | The audit chain detects any single-line edit, reorder, deletion or duplication inside a day, halts on a break, and never writes through a symlink | `tests/sandbox/test_canonical_audit.py`, `tests/redteam/test_rt_sandbox.py`, `tests/oracle/test_diff_chain.py` |
 | G10 | A bypassed gate is reported as BYPASSED with a stated reason and exit code 3; an un-requested gate is NOT_REQUESTED, never CONVERGED | `tests/integration/test_exit_contract.py`, `tests/unit/test_forge_audit.py`, `tests/contract/test_seal_tamper_detection.py` |
 | G11 | The manifest seal changes when any content field changes | `tests/contract/test_seal_tamper_detection.py`, `tests/invariants/test_inv_state.py` |
+| G12 | The manifest records the model requested and reported, sampling settings, environment, a digest of the non-secret configuration and the SHA-256 of the specification file each gate cites; no secret is recorded | `tests/redteam/test_rt_package_provenance.py`, `tests/redteam/test_rt_install_argv.py` |
+| G13 | Magnify withholds HIGH-risk package names by default, and every relaxed control (unverified install, provenance override or off, diamond hunt) is a declared bypass in the manifest | `tests/redteam/test_rt_package_provenance.py` |
 
 ## 6. What it does **not** guarantee (N)
 
@@ -83,7 +85,7 @@ related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verific
 | N2 | **The container end to end.** Verified only up to the `docker run` command line and the fail-closed paths. | Run the skipped container test on a machine with Docker/Podman before relying on it. |
 | N3 | **Authenticity.** Seals S0/S1 are unkeyed hashes. Anyone who can edit the files can recompute them. | Store manifests where only trusted people can write; wait for S2 (signing/anchoring) before making any evidentiary claim. |
 | N4 | **Time.** Timestamps are the local clock; nothing attests them. | External time anchoring is planned (`TASKS.md` T19). |
-| N5 | **That a package is genuine.** Validation checks the *shape* of a name and PyPI release age. A newly registered look-alike passes, and is "fresh". | Review names before confirming installs; provenance checks are planned (T4). |
+| N5 | **That a package is genuine.** Magnify checks the shape of a name, release age, project age, release count and closeness to a curated list of popular names, and withholds HIGH-risk names by default. A patient attacker can age a look-alike, publish many releases, or pick a name far from the list; download counts and maintainer history are not used. LOW means "no red flag seen". | Review names before confirming installs. |
 | N6 | **That generated tests catch bugs.** The pass rate is a hygiene metric the same LLM can game. | Measure mutation score before and after (planned, T5). |
 | N7 | **Resource exhaustion.** Generated code can loop or allocate until its timeout; only the container caps CPU, memory and processes. | Container mode; keep timeouts low. |
 | N8 | **A static screen is complete.** Obfuscation can evade it. | Treat it as defence in depth. |
@@ -113,11 +115,11 @@ related: [README.md, TASKS.md, tests/README.md, RELEASING.md, frameworks/verific
 
 | # | Gap | Task |
 |---|---|---|
-| K1 | ~~`BYPASSED` and `HUMAN_REVIEW` exit 0~~ **Fixed (unreleased):** they exit 3; test `tests/integration/test_exit_contract.py` | T2 |
-| K2 | ~~The manifest does not distinguish ENFORCED / NOT_REQUESTED / BYPASSED per gate~~ **Fixed (unreleased):** manifest schema 1.5 carries `gate_status`; with no gate requested FORGE reported `CONVERGED / PROCEED` (found while fixing this) and now reports `NOT_ASSESSED` | T2 |
-| K3 | CONDITIONAL/PERMISSIVE installs are not recorded as bypasses | T4 |
-| K4 | The seal does not pin the model, sampling settings, resolved package versions, PyPI fetch time or the specification hashes | T3 |
-| K5 | `frameworks_applied` names specification versions that overstate what is implemented. **Mitigated (unreleased):** the manifest now also carries `implemented_scope` stating what each gate really is; `frameworks_applied` itself is unchanged for compatibility | T3, T6 |
+| K1 | ~~`BYPASSED` and `HUMAN_REVIEW` exit 0~~ **Fixed (0.1.1):** they exit 3; test `tests/integration/test_exit_contract.py` | T2 |
+| K2 | ~~The manifest does not distinguish ENFORCED / NOT_REQUESTED / BYPASSED per gate~~ **Fixed (0.1.1):** manifest schema 1.5 carries `gate_status`; with no gate requested FORGE reported `CONVERGED / PROCEED` (found while fixing this) and now reports `NOT_ASSESSED` | T2 |
+| K3 | ~~CONDITIONAL/PERMISSIVE installs are not recorded as bypasses~~ **Fixed (0.1.1):** `declared_bypasses` | T4 |
+| K4 | ~~The seal does not pin the model, sampling settings, resolved package versions, PyPI fetch time or the specification hashes~~ **Fixed (0.1.1):** `run_context`, `package_provenance`, spec pins. **Still not pinned:** a model digest (the OpenAI-compatible API provides none) and the versions of packages magnify installs after the run | T3 |
+| K5 | `frameworks_applied` names specification versions that overstate what is implemented. **Mitigated (0.1.1):** the manifest now also carries `implemented_scope` stating what each gate really is; `frameworks_applied` itself is unchanged for compatibility | T3, T6 |
 | K6 | No S2 seal (signing / external time) | T3, T19 |
 | K7 | The container end-to-end test has never run | `TASKS.md` sandbox v0.2 |
 | K8 | No mutation-score measurement of generated tests | T5 |

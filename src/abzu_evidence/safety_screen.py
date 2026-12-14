@@ -1,7 +1,7 @@
 """
 safety_screen.py — static pre-execution screen for LLM-generated Python.
 
-Version: 0.1.0
+Version: 0.1.1
 
 Why this exists (red-team finding R-A1): ``amplify`` executes code written by an LLM.
 The "sandbox" is a throw-away virtualenv, which isolates *packages*, not the *machine*:

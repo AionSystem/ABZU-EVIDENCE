@@ -3,7 +3,7 @@ title: "abzu-evidence — AI-powered test suite magnifier and amplifier"
 doc_type: readme
 scope: repo
 status: living
-version: 0.1.0
+version: 0.1.1
 updated: 2026-12-14
 tags: [readme, python-package, cli, llm, testing, pypi-freshness, compliance-gates, sealed-manifest]
 related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
@@ -12,7 +12,7 @@ related: [STRUCTURE.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.
 # abzu-evidence
 
 
-[![PYPI abzu-evidence](https://img.shields.io/pypi/v/abzu-evidence?style=for-the-badge&labelColor=0d1117)](https://pypi.org/project/abzu-evidence/) ![VERSION 0.1.0](https://img.shields.io/badge/VERSION-0.1.0-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2347_PASSING](https://img.shields.io/badge/TESTS-2347__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
+[![PYPI abzu-evidence](https://img.shields.io/pypi/v/abzu-evidence?style=for-the-badge&labelColor=0d1117)](https://pypi.org/project/abzu-evidence/) ![VERSION 0.1.1](https://img.shields.io/badge/VERSION-0.1.1-1a6b9a?style=for-the-badge&labelColor=0d1117) ![PYTHON PACKAGE](https://img.shields.io/badge/PYTHON-PACKAGE-6b3fa0?style=for-the-badge&labelColor=0d1117) ![TESTS 2399_PASSING](https://img.shields.io/badge/TESTS-2399__PASSING-2d6a4f?style=for-the-badge&labelColor=0d1117) ![COVERAGE ~95%25](https://img.shields.io/badge/COVERAGE-~95%25-2d6a4f?style=for-the-badge&labelColor=0d1117) [![FRAMEWORKS 46_SPECS_VERBATIM](https://img.shields.io/badge/FRAMEWORKS-46__SPECS__VERBATIM-e94560?style=for-the-badge&labelColor=0d1117)](frameworks/README.md) ![STATUS ACTIVE_BUILD](https://img.shields.io/badge/STATUS-ACTIVE__BUILD-0f3460?style=for-the-badge&labelColor=0d1117)
 
 ---
 
@@ -56,7 +56,7 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 
 ## Features
 
-- **Magnify**: scans your existing tests, asks an LLM for missing testing packages, validates each name (plain package names only), checks release age on PyPI, and installs only after you confirm. **A fresh release is not proof a package is genuine**: a newly registered look-alike is also "fresh". Provenance checks are planned (`TASKS.md` T4).
+- **Magnify**: scans your existing tests, asks an LLM for missing testing packages, validates each name (plain package names only), checks release age on PyPI, scores **provenance** (project age, release count, look-alike of a popular name) and **withholds HIGH-risk names by default** (`--provenance-policy WARN|OFF` overrides, and every override is recorded as a declared bypass in the manifest). Provenance is a heuristic, not proof: a patient attacker can age a look-alike, and a LOW rating means "no red flag seen".
 - **Amplify**: has an LLM write tests, screens the generated code statically before running it, runs pytest, and fixes failures until a pass rate is reached. **A pass rate is a hygiene metric, not detection power**: it does not show the tests catch bugs (mutation-score measurement is planned, T5).
 - **Isolation, stated precisely**: the default throw-away virtual environment isolates *dependencies*, not *behaviour*; generated code still runs as your user. `--sandbox container` runs it in a locked-down Docker/Podman container (no network, read-only, capped) and **fails closed** if none is available. The container path is tested up to the `docker run` command line; **an end-to-end run has not been verified yet**.
 - **Compliance gates (operational subsets)**: see the table below.
@@ -71,7 +71,7 @@ Sandboxed safety · Stage‑aware discovery · PyPI freshness gate · Compliance
 | CAL | CAL v0.3 (59 checks) | 6 heuristic AST checks | the other 53; a CRITICAL finding blocks by default |
 | FA | Functional Architecture v4.0 | 3 keyword/docstring checks (speech act, computability, abstraction bargain) | FQI scoring, anti-pattern scan |
 | PDE | PDE v0.6 | finding types and score from the v0.5 description | diverges from v0.6 (D53) |
-| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN and exit 3 (unreleased), **not** a clean result; no gate requested = `NOT_ASSESSED` (unreleased; 0.1.0 wrongly said CONVERGED) |
+| FORGE | FORGE v2.1 council weighting | merges the CAL and FA registers into one verdict (ALLOW / WARN / BLOCK) | a bypassed gate yields WARN and exit 3 (0.1.1), **not** a clean result; no gate requested = `NOT_ASSESSED` (0.1.1; published 0.1.0 wrongly said CONVERGED) |
 | FSVE | FSVE v4.4 | **placeholder** (EV from coverage and pass rate) | the real framework is shelved and awaiting a rebuild |
 | Manifest seal | n/a | unkeyed SHA-256 over the manifest | not a signature, no external time attestation |
 
@@ -80,7 +80,7 @@ Details and line-anchored mappings: [`frameworks/coding/README.md`](frameworks/c
 ## Installation
 
 ```bash
-pip install abzu-evidence                # from PyPI (0.1.0, alpha)
+pip install abzu-evidence                # from PyPI (alpha; 0.1.1 once published, 0.1.0 is live now)
 pip install "abzu-evidence[sandbox]"     # + PyYAML for .yml sandbox profiles
 abzu-evidence --help
 ```
@@ -170,9 +170,9 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 
 | Area | State |
 |---|---|
-| Release | `abzu-evidence` **0.1.0 (alpha)** published on PyPI, 2026-12-14; no stability promise yet |
-| Package tests | 2336 pass, 3 skipped (2197 real, 153 mocked; 361 red-team) |
-| Mutation check | `tools/mutation_check.py`: 29 injected bugs; 29 of 29 caught after the 5 first-run survivors got tests |
+| Release | `0.1.0` (alpha) is on PyPI (2026-12-14). **`0.1.1` is prepared in this repository and not yet published**; it fixes the misleading no-gate verdict and adds exit code 3, per-gate status, package and run provenance. No stability promise. |
+| Package tests | 2399 pass, 3 skipped (2297 real, 153 mocked; 432 red-team) |
+| Mutation check | `tools/mutation_check.py`: 39 injected bugs; all caught (each first-run survivor got a test: 5 of 29, then 1 of 39) |
 | Container sandbox | `--sandbox container`: argv and fail-closed verified; end-to-end run unverified (no Docker daemon here) |
 | Coverage | about 95% against an 85% gate |
 | GitHub CI | not confirmed from this environment |
@@ -180,7 +180,7 @@ Every Markdown guide carries YAML front matter (`title`, `doc_type`, `scope`, `s
 | FSVE scoring | placeholder; the real framework is shelved and awaiting a rebuild |
 | PDE types | diverge from PDE v0.6 (discrepancy D53) |
 | Frameworks | 46 files stored verbatim and indexed; the gates above implement operational subsets only, the rest is not implemented as code by decision |
-| Exit codes (unreleased, after 0.1.0) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **Released 0.1.0 still exits 0 on a bypass.** |
+| Exit codes (0.1.1) | `0` ok (including "no gate requested", which the manifest records as `NOT_REQUESTED`), `1` blocked / threshold not reached / failure, `2` typed error, **`3` not a clean pass: a gate was bypassed or the verdict escalates to a human**, `70` internal, `130` interrupted. **Published 0.1.0 still exits 0 on a bypass.** |
 | Seal | unkeyed SHA-256, level S0/S1 only; definitions and limits in [`THREAT-MODEL.md`](THREAT-MODEL.md) |
 | Open owner questions | Q1–Q46 in `frameworks/FRAMEWORK-TASKS.md` |
 

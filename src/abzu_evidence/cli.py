@@ -142,6 +142,8 @@ def _main() -> None:
     mag.add_argument("--test-dir", default="tests")
     mag.add_argument("--max", type=int, default=20, dest="max_packages")
     mag.add_argument("--dry-run", action="store_true")
+    mag.add_argument("--provenance-policy", default=None, choices=["BLOCK_HIGH", "WARN", "OFF"],
+                     help="HIGH-risk package names (look-alikes, very new projects): block (default), warn, or off")
     mag.add_argument("--pypi-fragility-mode", default=None,
                      choices=["STRICT", "CONDITIONAL", "PERMISSIVE"])
     add_compliance_flags(mag)
@@ -185,6 +187,8 @@ def _main() -> None:
         overrides["manifest_dir"] = args.manifest_dir
     if getattr(args, "json_output", False):
         overrides["json_output"] = True
+    if args.command == "magnify" and getattr(args, "provenance_policy", None):
+        overrides["provenance_policy"] = args.provenance_policy
     if getattr(args, "sandbox_mode", None):
         overrides["sandbox_mode"] = args.sandbox_mode
     if args.command == "magnify" and getattr(args, "pypi_fragility_mode", None):

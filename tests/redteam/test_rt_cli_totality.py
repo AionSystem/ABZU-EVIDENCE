@@ -95,7 +95,8 @@ def test_T5_same_input_same_output_across_hash_seeds(hostile, tmp_path):
         r = run(["magnify", "--dry-run", "--json-output"], tmp_path, env, seed=seed)
         assert r.returncode == 0, r.stderr[-500:]
         outs.append(r.stdout)
-    assert outs[0] == outs[1] == outs[2]
+    strip = lambda text: {k: v for k, v in json.loads(text).items() if k != "timing"}   # UVM T5: only `timing` may vary
+    assert strip(outs[0]) == strip(outs[1]) == strip(outs[2])
     doc = json.loads(outs[0])
     assert doc["recommended"] == ["pkg-one", "pkg-two", "pkg-three"]
     assert doc["rejected"] == ["--evil"]

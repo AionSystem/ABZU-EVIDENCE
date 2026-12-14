@@ -22,7 +22,8 @@ PKG = ROOT / "src" / "abzu_evidence"
 
 DEFAULT_SUITES = ["tests/unit", "tests/contract", "tests/mutation", "tests/oracle", "tests/invariants",
                   "tests/redteam/test_rt_llm.py", "tests/redteam/test_rt_pypi_magnify.py",
-                  "tests/redteam/test_rt_amplify_sandbox.py", "tests/redteam/test_rt_cli_totality.py", "tests/redteam/test_rt_install_argv.py", "tests/redteam/test_rt_scanner_gates_state.py"]
+                  "tests/redteam/test_rt_amplify_sandbox.py", "tests/redteam/test_rt_cli_totality.py", "tests/redteam/test_rt_install_argv.py",
+                  "tests/redteam/test_rt_package_provenance.py", "tests/integration/test_exit_contract.py", "tests/redteam/test_rt_scanner_gates_state.py"]
 
 MUTANTS = [
     # file, description, old, new
@@ -55,6 +56,16 @@ MUTANTS = [
     ("cal_gate.py", "loop-invariant look-back shortened", "loop_line - 3): loop_line + 1", "loop_line): loop_line + 1"),
     ("cli.py", "typed errors exit 0", "EXIT_ERROR = 2 ", "EXIT_ERROR = 0 "),
     ("manifest.py", "seal ignores key order", "canonical = json.dumps(manifest, sort_keys=True, default=str)", "canonical = json.dumps(manifest, sort_keys=False, default=str)"),
+    ("pkg_provenance.py", "very-new threshold loosened", "VERY_NEW_DAYS = 30 ", "VERY_NEW_DAYS = 3 "),
+    ("pkg_provenance.py", "look-alike names no longer HIGH risk", 'if "VERY_NEW_PROJECT" in flags or "NEAR_POPULAR_NAME" in flags:', 'if "VERY_NEW_PROJECT" in flags:'),
+    ("pkg_provenance.py", "look-alike distance disabled", "limit = 1 if len(n) <= 6 else 2", "limit = -1"),
+    ("pkg_provenance.py", "a popular name is flagged against itself", "    if n in POPULAR:\n        return []\n", ""),
+    ("magnify.py", "HIGH-risk packages are installed anyway", 'if config.provenance_policy == "BLOCK_HIGH":\n                    to_install.remove(r)', 'if False:\n                    to_install.remove(r)'),
+    ("magnify.py", "unverified installs are not declared", "    if fragile_installed:", "    if False:"),
+    ("manifest.py", "declared bypasses dropped from the manifest", '"declared_bypasses": declared_bypasses or [],', '"declared_bypasses": [],'),
+    ("forge_audit.py", "no-gate run reads as converged again", 'status = "NOT_APPLICABLE" if not_applicable_reason else "NOT_ASSESSED"', 'status = "CONVERGED"'),
+    ("cli.py", "bypass exits 0 again", "EXIT_REVIEW = 3 ", "EXIT_REVIEW = 0 "),
+    ("run_provenance.py", "API key leaks into the config digest input", '_SECRET_FIELDS = frozenset({"llm_api_key"})', "_SECRET_FIELDS = frozenset()"),
 ]
 
 
