@@ -11,7 +11,7 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 # frameworks/ — the AION framework library
 
 
-![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-10-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D95](https://img.shields.io/badge/DISCREPANCIES-D1–D95-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q44](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q44-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
+![LIBRARY FRAMEWORKS](https://img.shields.io/badge/LIBRARY-FRAMEWORKS-e94560?style=for-the-badge&labelColor=0d1117) ![DOMAINS 8](https://img.shields.io/badge/DOMAINS-10-6b3fa0?style=for-the-badge&labelColor=0d1117) ![SPECS VERBATIM](https://img.shields.io/badge/SPECS-VERBATIM-1a6b9a?style=for-the-badge&labelColor=0d1117) [![DISCREPANCIES D1–D97](https://img.shields.io/badge/DISCREPANCIES-D1–D97-e94560?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) [![OWNER_QUESTIONS Q1–Q44](https://img.shields.io/badge/OWNER__QUESTIONS-Q1–Q44-0f3460?style=for-the-badge&labelColor=0d1117)](FRAMEWORK-TASKS.md) ![STANDALONE RULE_ACTIVE](https://img.shields.io/badge/STANDALONE-RULE__ACTIVE-2d6a4f?style=for-the-badge&labelColor=0d1117)
 
 ---
 

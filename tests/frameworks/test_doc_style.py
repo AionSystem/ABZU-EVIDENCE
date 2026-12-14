@@ -51,3 +51,14 @@ def test_summaries_mention_every_framework_file():
     for spec in FW.glob("*/*"):
         if spec.suffix in {".md", ".pdf"} and spec.name != "README.md":
             assert spec.name in text, f"{spec.relative_to(ROOT)} missing from SUMMARIES.md"
+
+
+def test_readme_badge_numbers_match_their_alt_text_and_the_real_spec_count():
+    """Found by an outside review: the alt text said one number and the badge URL rendered another."""
+    import re
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    for alt_num, url_num in re.findall(r"!\[[A-Z ]+ (\d+)_[A-Z_]+\]\(https://img\.shields\.io/badge/[A-Z]+-(\d+)__", text):
+        assert alt_num == url_num, f"badge alt {alt_num} != url {url_num}"
+    specs = [p for p in FW.glob("*/*") if p.is_file() and p.name != "README.md"]
+    m = re.search(r"FRAMEWORKS-(\d+)__SPECS", text)
+    assert m and int(m.group(1)) == len(specs), f"spec badge {m and m.group(1)} != {len(specs)} files"
