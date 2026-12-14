@@ -4,9 +4,9 @@ import threading
 
 import pytest
 
-from aionsystem_test.sandbox.audit import AuditChain, EVENT_TYPES, fmt_ts
-from aionsystem_test.sandbox.canonical import canonical_serialize, hash_of
-from aionsystem_test.sandbox.errors import (CanonicalError, ChainHalted, ChainWriteError, EventSchemaError, AuditError)
+from abzu_evidence.sandbox.audit import AuditChain, EVENT_TYPES, fmt_ts
+from abzu_evidence.sandbox.canonical import canonical_serialize, hash_of
+from abzu_evidence.sandbox.errors import (CanonicalError, ChainHalted, ChainWriteError, EventSchemaError, AuditError)
 from helpers_sbx import ACTOR, CTX, START, Clock, chain, fill
 
 

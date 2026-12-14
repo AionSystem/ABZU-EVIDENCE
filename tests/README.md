@@ -20,7 +20,7 @@ python -m pytest tests -m redteam         # the attack suite
 
 `tests/redteam/conftest.py` starts a genuine HTTP server on `127.0.0.1` that the test programs
 (`hostile.reply_json`, `reply_raw`, `handler`). The package talks to it over a real socket:
-`Config(llm_url=...)` points the LLM client at it, and `AION_PYPI_JSON_URL` points the PyPI client at it.
+`Config(llm_url=...)` points the LLM client at it, and `ABZU_PYPI_JSON_URL` points the PyPI client at it.
 Sandbox tests run a real `pytest` subprocess through `amplify._run_pytest_in_sandbox`.
 
 ## Findings the red team produced (all fixed, each pinned by a test)
@@ -49,7 +49,7 @@ Sandbox tests run a real `pytest` subprocess through `amplify._run_pytest_in_san
 | 13 Verification of the verifier / `mutation_check.py` | `tools/mutation_check.py`: 29 injected bugs; every survivor is a hole in the tests. `tests/mutation/test_mutation_check_table.py` keeps the table honest |
 | 16 Tool totality T1 to T6 | `tests/redteam/test_rt_cli_totality.py`: real subprocess, no traceback, typed errors, ASCII output, determinism across hash seeds, no stray files |
 | 17 Second oracle | `tests/oracle/`: independently structured reference. Provenance is disclosed in `oracle.py` (same author lineage, so common-mode risk is reduced, not removed) |
-| 18.6 OS-level sandbox | `src/aionsystem_test/container.py` + `docker/Dockerfile.sandbox` (`--sandbox container`, fails closed) |
+| 18.6 OS-level sandbox | `src/abzu_evidence/container.py` + `docker/Dockerfile.sandbox` (`--sandbox container`, fails closed) |
 
 ```bash
 python tools/mutation_check.py            # can the tests fail?  (exit 1 if any bug survives)

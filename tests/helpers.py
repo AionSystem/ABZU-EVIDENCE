@@ -5,7 +5,7 @@ The test suite was written against a simplified call style
 style into the real `build_finding` / `build_register` signatures and
 delegate to them, so the real functions are still what gets exercised.
 """
-from aionsystem_test import pde_types as _p
+from abzu_evidence import pde_types as _p
 
 
 def build_finding(finding=None, region=None, finding_text=None, artifact_region=None, **kw):

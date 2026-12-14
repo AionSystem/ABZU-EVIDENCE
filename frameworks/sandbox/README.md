@@ -6,7 +6,7 @@ domain: sandbox
 status: living
 updated: 2026-12-13
 tags: [sandbox, container, audit-chain, hash-chain, profiles, fail-closed, structural-grammar, design]
-related: [../README.md, ../FRAMEWORK-TASKS.md, ../verification/README.md, ../../src/aionsystem_test/sandbox/__init__.py]
+related: [../README.md, ../FRAMEWORK-TASKS.md, ../verification/README.md, ../../src/abzu_evidence/sandbox/__init__.py]
 ---
 
 # frameworks/sandbox — AION_SANDBOX design (Parts 1-7 and tree)
@@ -21,7 +21,7 @@ related: [../README.md, ../FRAMEWORK-TASKS.md, ../verification/README.md, ../../
 
 ## WHAT THIS FOLDER IS
 
-The owner's **AION_SANDBOX** design, read through the Structural Grammar: a seven-part design for a kernel-enforced process sandbox with declarative profiles, a fail-closed lifecycle and a tamper-evident hash-chained audit log, plus the proposed repository tree. It was written for a different system (the Reader, training and AI pipelines on Windows 10 with a Rust core, AppContainer, Job Objects and WSL2). **This repository ports the parts that fit** into `src/aionsystem_test/sandbox/`: profiles and validation, the audit chain, the lifecycle, the concurrency manager and the version handshake, with Docker/Podman as the kernel-enforced backend and a plain-process backend as the software-only one. The specs here are stored **verbatim**; this README holds the map, the port decisions and the discrepancies.
+The owner's **AION_SANDBOX** design, read through the Structural Grammar: a seven-part design for a kernel-enforced process sandbox with declarative profiles, a fail-closed lifecycle and a tamper-evident hash-chained audit log, plus the proposed repository tree. It was written for a different system (the Reader, training and AI pipelines on Windows 10 with a Rust core, AppContainer, Job Objects and WSL2). **This repository ports the parts that fit** into `src/abzu_evidence/sandbox/`: profiles and validation, the audit chain, the lifecycle, the concurrency manager and the version handshake, with Docker/Podman as the kernel-enforced backend and a plain-process backend as the software-only one. The specs here are stored **verbatim**; this README holds the map, the port decisions and the discrepancies.
 
 **Status of the design itself:** UNAUDITED and *not built* (Part 7 §7.8). Everything in it is design until verified.
 
@@ -198,6 +198,6 @@ Open owner questions: **Q41** is a deny on a parent path (`.`) legal alongside g
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/sandbox*
+*ABZU-EVIDENCE — frameworks/sandbox*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Design only until verified; the port is tested, the container backend end-to-end is not.*

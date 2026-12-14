@@ -1,4 +1,4 @@
-"""aionsystem-test: AI-powered test suite magnifier & amplifier.
+"""abzu-evidence: AI-powered test suite magnifier & amplifier.
 
 CAL v0.3 compliance: FTT-APD-12 — polynomial-time efficiency declaration.
 This package's core operations are O(n·m) where n = source files, m = test files.

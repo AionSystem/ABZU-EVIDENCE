@@ -1,8 +1,8 @@
 """strip_code_fence: outer fence only, never a character-set strip."""
 import pytest
 
-from aionsystem_test._text import strip_code_fence
-from aionsystem_test.amplify import _clean_code
+from abzu_evidence._text import strip_code_fence
+from abzu_evidence.amplify import _clean_code
 
 
 @pytest.mark.parametrize("raw,expected", [

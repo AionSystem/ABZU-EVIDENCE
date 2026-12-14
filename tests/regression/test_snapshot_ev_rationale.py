@@ -1,7 +1,7 @@
 """Snapshot (regression) tests of the real FSVE EV rationale / disclaimer / status text."""
 from syrupy.assertion import SnapshotAssertion
 
-from aionsystem_test.fsve_score import build_score_tensor
+from abzu_evidence.fsve_score import build_score_tensor
 
 
 def tensor(cov=0.8, pr=0.9, prev=None):

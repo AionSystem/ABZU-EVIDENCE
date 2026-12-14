@@ -21,7 +21,7 @@ related: [FRAMEWORK-TASKS.md, ../STRUCTURE.md, ../SUMMARIES.md]
 
 ## WHAT THIS LIBRARY IS
 
-The AION framework library: the specifications `aionsystem-test` is being built to enforce, grouped into eight domains. Nothing here is edited in place. Each domain has a guide with a line-anchored map, a mapping to `src/`, a standalone audit and a discrepancy table.
+The AION framework library: the specifications `abzu-evidence` is being built to enforce, grouped into eight domains. Nothing here is edited in place. Each domain has a guide with a line-anchored map, a mapping to `src/`, a standalone audit and a discrepancy table.
 
 ---
 
@@ -48,7 +48,7 @@ The AION framework library: the specifications `aionsystem-test` is being built 
 
 ---
 
-This folder holds the **source specifications** that `aionsystem-test` is being built to implement and enforce.
+This folder holds the **source specifications** that `abzu-evidence` is being built to implement and enforce.
 Each framework is stored **verbatim, exactly as authored** (never edited or summarised in place), grouped by domain in a subfolder.
 This README is the entry point for people **and AI agents**: read it first to find out what each framework does, how the frameworks relate, and which file to open.
 
@@ -107,7 +107,7 @@ frameworks/
 │   ├── BEDROCK-PROMPTING-PROTOCOL-v1.0.md  ← six LLM failure modes + 7-line directive block
 │   ├── CURRENT-RIDER-PROTOCOL-v3.1.md      ← identity-framed delivery of the Bedrock directives
 │   └── LUDIC-v5.1.md          ← divergent-idea pipeline (expand, prune, refract, tag, harvest)
-├── sandbox/                   ← AION_SANDBOX design (kernel-enforced sandbox, profiles, audit chain); ported to src/aionsystem_test/sandbox/
+├── sandbox/                   ← AION_SANDBOX design (kernel-enforced sandbox, profiles, audit chain); ported to src/abzu_evidence/sandbox/
 │   ├── README.md              ← map, port decisions, discrepancies D79–D92
 │   ├── AION-SANDBOX-PART-1-STRUCTURAL-READ.md ... AION-SANDBOX-PART-7-HONEST-STATE.md   ← the seven design parts
 │   └── AION-SANDBOX-TREE.md   ← proposed repository tree
@@ -240,6 +240,6 @@ These are named as dependencies or integrations in the supplied specs. The owner
 
 ---
 
-*AIONSYSTEM-TEST — frameworks*
+*ABZU-EVIDENCE — frameworks*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Stored as authored. Standalone by rule.*

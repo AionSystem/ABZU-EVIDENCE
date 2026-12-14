@@ -105,7 +105,7 @@ def _fetch_release(package_name: str, timeout: int = 5) -> tuple:
 
     CAL FTT-2 (Machine's Eye): every path is handled; nothing raises.
     """
-    url = os.environ.get("AION_PYPI_JSON_URL", PYPI_JSON_URL).format(package_name)
+    url = os.environ.get("ABZU_PYPI_JSON_URL", PYPI_JSON_URL).format(package_name)
     try:
         resp = requests.get(url, timeout=timeout)
     except requests.exceptions.Timeout:

@@ -5,11 +5,11 @@ import threading
 
 import pytest
 
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.fsve_score import build_score_tensor, load_previous_ev
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.scanner import scan_test_dir
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.fsve_score import build_score_tensor, load_previous_ev
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.scanner import scan_test_dir
 
 pytestmark = pytest.mark.redteam
 

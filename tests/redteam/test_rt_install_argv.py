@@ -33,10 +33,10 @@ def test_pip_receives_names_only_after_a_double_dash_guard(hostile, tmp_path):
 
     hostile.handler = handler
     (tmp_path / "tests").mkdir()
-    env = {k: v for k, v in os.environ.items() if not k.startswith("AIONSYSTEM_")}
-    env.update({"AIONSYSTEM_LLM_URL": hostile.url + "/v1/chat/completions", "AION_PYPI_JSON_URL": hostile.url + "/pypi/{}/json",
-                "PYTHONPATH": os.pathsep.join(filter(None, [str(stubdir), os.environ.get("PYTHONPATH", "")])), "PIP_ARGV_LOG": str(log), "AIONSYSTEM_MANIFEST_DIR": str(tmp_path / "m")})
-    r = subprocess.run([sys.executable, "-c", "from aionsystem_test.cli import main; main()", "magnify"],
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ABZU_")}
+    env.update({"ABZU_LLM_URL": hostile.url + "/v1/chat/completions", "ABZU_PYPI_JSON_URL": hostile.url + "/pypi/{}/json",
+                "PYTHONPATH": os.pathsep.join(filter(None, [str(stubdir), os.environ.get("PYTHONPATH", "")])), "PIP_ARGV_LOG": str(log), "ABZU_MANIFEST_DIR": str(tmp_path / "m")})
+    r = subprocess.run([sys.executable, "-c", "from abzu_evidence.cli import main; main()", "magnify"],
                        cwd=tmp_path, env=env, input="y\n", capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr[-500:]
     calls = [json.loads(ln) for ln in log.read_text().splitlines()]

@@ -74,18 +74,18 @@ def main() -> None:
     except BrokenPipeError:
         sys.exit(EXIT_OK)
     except (ValueError, TypeError) as e:     # failed preconditions and invalid configuration
-        print(f"aionsystem-test: error E_USAGE: {safe_excerpt(e)}", file=sys.stderr)
+        print(f"abzu-evidence: error E_USAGE: {safe_excerpt(e)}", file=sys.stderr)
         sys.exit(EXIT_ERROR)
     except MemoryError:
-        print("aionsystem-test: error E_LIMIT_MEMORY: out of memory", file=sys.stderr)
+        print("abzu-evidence: error E_LIMIT_MEMORY: out of memory", file=sys.stderr)
         sys.exit(EXIT_ERROR)
     except OSError as e:
-        print(f"aionsystem-test: error E_IO: {safe_excerpt(e)}", file=sys.stderr)
+        print(f"abzu-evidence: error E_IO: {safe_excerpt(e)}", file=sys.stderr)
         sys.exit(EXIT_ERROR)
     except Exception as e:                   # noqa: BLE001 - last-resort handler, by design
-        if os.environ.get("AIONSYSTEM_DEBUG") == "1":
+        if os.environ.get("ABZU_DEBUG") == "1":
             raise
-        print(f"aionsystem-test: error E_INTERNAL: {type(e).__name__}: {safe_excerpt(e)} "
+        print(f"abzu-evidence: error E_INTERNAL: {type(e).__name__}: {safe_excerpt(e)} "
               "(this is a bug; please report it)", file=sys.stderr)
         sys.exit(EXIT_INTERNAL)
 
@@ -104,7 +104,7 @@ def _main() -> None:
         --json-output provides structured output for programmatic consumers.
     """
     parser = argparse.ArgumentParser(
-        description="aionsystem-test v1.4 — CAL·FA·FSVE·POLY-ENGINEER·FORGE·PDE",
+        description="abzu-evidence v1.4 — CAL·FA·FSVE·POLY-ENGINEER·FORGE·PDE",
         epilog="Build sovereign. Compliance is optional but truth is not.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -113,7 +113,7 @@ def _main() -> None:
         cg = p.add_argument_group("Compliance (POLY-ENGINEER v2.2 + FORGE v2.1 + PDE v0.5)")
         cg.add_argument("--cal-compliance", action="store_true")
         cg.add_argument("--fa-compliance", action="store_true")
-        # default=None so that AIONSYSTEM_*_TIER env vars are honoured unless the flag is given
+        # default=None so that ABZU_*_TIER env vars are honoured unless the flag is given
         cg.add_argument("--cal-tier", default=None,
                         choices=["SOVEREIGN", "HIGH", "MEDIUM", "LOW"])
         cg.add_argument("--fa-tier", default=None,

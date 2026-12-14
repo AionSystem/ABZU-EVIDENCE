@@ -4,10 +4,10 @@ import json
 import pytest
 import responses
 
-from aionsystem_test.config import Config
-from aionsystem_test.llm import call_llm
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.scanner import scan_test_dir
+from abzu_evidence.config import Config
+from abzu_evidence.llm import call_llm
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.scanner import scan_test_dir
 from helpers import build_finding, build_register
 
 SAMPLES = ["漢字テスト", "🔒🌍", "null\x00byte", "שלום مرحبا ‮ reversed", "﻿BOM prefix",

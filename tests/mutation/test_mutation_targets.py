@@ -7,10 +7,10 @@ import math
 
 import pytest
 
-from aionsystem_test.config import Config
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.pde_types import CONFIDENCE_FLOOR, compute_pdes
+from abzu_evidence.config import Config
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.pde_types import CONFIDENCE_FLOOR, compute_pdes
 from helpers import build_finding, build_register
 
 

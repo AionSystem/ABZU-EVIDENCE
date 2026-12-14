@@ -6,11 +6,11 @@ import requests
 import responses
 from freezegun import freeze_time
 
-from aionsystem_test import magnify as magnify_mod
-from aionsystem_test import pypi_checker
-from aionsystem_test.config import Config
-from aionsystem_test.magnify import magnify
-from aionsystem_test.pypi_checker import get_freshness
+from abzu_evidence import magnify as magnify_mod
+from abzu_evidence import pypi_checker
+from abzu_evidence.config import Config
+from abzu_evidence.magnify import magnify
+from abzu_evidence.pypi_checker import get_freshness
 
 PYPI = "https://pypi.org/pypi/{}/json"
 LLM = "http://llm.test/v1/chat/completions"

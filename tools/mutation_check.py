@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PKG = ROOT / "src" / "aionsystem_test"
+PKG = ROOT / "src" / "abzu_evidence"
 
 DEFAULT_SUITES = ["tests/unit", "tests/contract", "tests/mutation", "tests/oracle", "tests/invariants",
                   "tests/redteam/test_rt_llm.py", "tests/redteam/test_rt_pypi_magnify.py",
@@ -92,11 +92,11 @@ def main(argv=None):
                 print(f"SKIP      {desc}  ({fname}: pattern not found exactly once)")
                 continue
             work = Path(tmp) / f"m{i}"
-            shutil.copytree(PKG, work / "aionsystem_test", ignore=shutil.ignore_patterns("__pycache__"))
-            (work / "aionsystem_test" / fname).write_text(src.replace(old, new, 1), encoding="utf-8")
+            shutil.copytree(PKG, work / "abzu_evidence", ignore=shutil.ignore_patterns("__pycache__"))
+            (work / "abzu_evidence" / fname).write_text(src.replace(old, new, 1), encoding="utf-8")
             env = {**os.environ, "PYTHONPATH": str(work), "PYTHONDONTWRITEBYTECODE": "1"}
             # prove the mutant is the code under test
-            probe = subprocess.run([sys.executable, "-c", "import aionsystem_test as a; print(a.__file__)"],
+            probe = subprocess.run([sys.executable, "-c", "import abzu_evidence as a; print(a.__file__)"],
                                    cwd=ROOT, env=env, capture_output=True, text=True)
             if str(work) not in probe.stdout:
                 print(f"ERROR     mutant {i} is not being imported ({probe.stdout.strip()})")

@@ -5,8 +5,8 @@ import pytest
 import responses
 from freezegun import freeze_time
 
-from aionsystem_test import pypi_checker
-from aionsystem_test.pypi_checker import FreshnessResult, get_freshness, is_recent
+from abzu_evidence import pypi_checker
+from abzu_evidence.pypi_checker import FreshnessResult, get_freshness, is_recent
 
 URL = "https://pypi.org/pypi/{}/json"
 

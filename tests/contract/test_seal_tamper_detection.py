@@ -5,9 +5,9 @@ import json
 import pytest
 from freezegun import freeze_time
 
-from aionsystem_test.forge_audit import merge_gate_registers
-from aionsystem_test.fsve_score import build_score_tensor
-from aionsystem_test.manifest import write_manifest
+from abzu_evidence.forge_audit import merge_gate_registers
+from abzu_evidence.fsve_score import build_score_tensor
+from abzu_evidence.manifest import write_manifest
 from helpers import build_finding, build_register
 
 

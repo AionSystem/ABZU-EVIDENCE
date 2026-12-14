@@ -1,5 +1,5 @@
 """
-config.py — Configuration dataclass for aionsystem-test v1.4
+config.py — Configuration dataclass for abzu-evidence v1.4
 
 FORGE v2.1 / PDE v0.5 findings resolved:
   - Config was mutable post-construction (cli.py mutated it directly).
@@ -108,30 +108,30 @@ class Config:
     @classmethod
     def from_env(cls) -> "Config":
         cfg = cls(
-            llm_url=os.getenv("AIONSYSTEM_LLM_URL", cls.llm_url),
-            llm_model=os.getenv("AIONSYSTEM_LLM_MODEL", cls.llm_model),
-            llm_api_key=os.getenv("AIONSYSTEM_LLM_API_KEY"),
-            max_retries=int(os.getenv("AIONSYSTEM_MAX_RETRIES", str(cls.max_retries))),
-            pass_threshold=float(os.getenv("AIONSYSTEM_PASS_THRESHOLD", str(cls.pass_threshold))),
-            max_package_age_days=int(os.getenv("AIONSYSTEM_MAX_PACKAGE_AGE_DAYS", str(cls.max_package_age_days))),
-            pypi_cache_ttl=int(os.getenv("AIONSYSTEM_PYPI_CACHE_TTL", str(cls.pypi_cache_ttl))),
-            enable_diamond_hunt=os.getenv("AIONSYSTEM_ENABLE_DIAMOND_HUNT", "true").lower() == "true",
-            cal_compliance=os.getenv("AIONSYSTEM_CAL_COMPLIANCE", "false").lower() == "true",
-            fa_compliance=os.getenv("AIONSYSTEM_FA_COMPLIANCE", "false").lower() == "true",
-            cal_tier=os.getenv("AIONSYSTEM_CAL_TIER", cls.cal_tier),            # type: ignore[arg-type]
-            fa_tier=os.getenv("AIONSYSTEM_FA_TIER", cls.fa_tier),               # type: ignore[arg-type]
-            skip_compliance=os.getenv("AIONSYSTEM_SKIP_COMPLIANCE", "false").lower() == "true",
-            dry_run_compliance=os.getenv("AIONSYSTEM_DRY_RUN_COMPLIANCE", "false").lower() == "true",
-            pypi_fragility_mode=os.getenv("AIONSYSTEM_PYPI_FRAGILITY_MODE", cls.pypi_fragility_mode),  # type: ignore[arg-type]
-            fsve_tm_volatility_cap=float(os.getenv("AIONSYSTEM_FSVE_TM_VOLATILITY_CAP", str(cls.fsve_tm_volatility_cap))),
-            forge_cq=float(os.getenv("AIONSYSTEM_FORGE_CQ", str(cls.forge_cq))),
-            pde_scan_profile=os.getenv("AIONSYSTEM_PDE_SCAN_PROFILE", cls.pde_scan_profile),   # type: ignore[arg-type]
-            pde_confidence_floor=float(os.getenv("AIONSYSTEM_PDE_CONFIDENCE_FLOOR", str(cls.pde_confidence_floor))),
-            pde_max_findings_per_check=int(os.getenv("AIONSYSTEM_PDE_MAX_FINDINGS", str(cls.pde_max_findings_per_check))),
-            block_on_critical=os.getenv("AIONSYSTEM_BLOCK_ON_CRITICAL", "true").lower() == "true",
-            sandbox_mode=os.getenv("AIONSYSTEM_SANDBOX_MODE", cls.sandbox_mode),
-            json_output=os.getenv("AIONSYSTEM_JSON_OUTPUT", "false").lower() == "true",
-            manifest_dir=os.getenv("AIONSYSTEM_MANIFEST_DIR", cls.manifest_dir),
+            llm_url=os.getenv("ABZU_LLM_URL", cls.llm_url),
+            llm_model=os.getenv("ABZU_LLM_MODEL", cls.llm_model),
+            llm_api_key=os.getenv("ABZU_LLM_API_KEY"),
+            max_retries=int(os.getenv("ABZU_MAX_RETRIES", str(cls.max_retries))),
+            pass_threshold=float(os.getenv("ABZU_PASS_THRESHOLD", str(cls.pass_threshold))),
+            max_package_age_days=int(os.getenv("ABZU_MAX_PACKAGE_AGE_DAYS", str(cls.max_package_age_days))),
+            pypi_cache_ttl=int(os.getenv("ABZU_PYPI_CACHE_TTL", str(cls.pypi_cache_ttl))),
+            enable_diamond_hunt=os.getenv("ABZU_ENABLE_DIAMOND_HUNT", "true").lower() == "true",
+            cal_compliance=os.getenv("ABZU_CAL_COMPLIANCE", "false").lower() == "true",
+            fa_compliance=os.getenv("ABZU_FA_COMPLIANCE", "false").lower() == "true",
+            cal_tier=os.getenv("ABZU_CAL_TIER", cls.cal_tier),            # type: ignore[arg-type]
+            fa_tier=os.getenv("ABZU_FA_TIER", cls.fa_tier),               # type: ignore[arg-type]
+            skip_compliance=os.getenv("ABZU_SKIP_COMPLIANCE", "false").lower() == "true",
+            dry_run_compliance=os.getenv("ABZU_DRY_RUN_COMPLIANCE", "false").lower() == "true",
+            pypi_fragility_mode=os.getenv("ABZU_PYPI_FRAGILITY_MODE", cls.pypi_fragility_mode),  # type: ignore[arg-type]
+            fsve_tm_volatility_cap=float(os.getenv("ABZU_FSVE_TM_VOLATILITY_CAP", str(cls.fsve_tm_volatility_cap))),
+            forge_cq=float(os.getenv("ABZU_FORGE_CQ", str(cls.forge_cq))),
+            pde_scan_profile=os.getenv("ABZU_PDE_SCAN_PROFILE", cls.pde_scan_profile),   # type: ignore[arg-type]
+            pde_confidence_floor=float(os.getenv("ABZU_PDE_CONFIDENCE_FLOOR", str(cls.pde_confidence_floor))),
+            pde_max_findings_per_check=int(os.getenv("ABZU_PDE_MAX_FINDINGS", str(cls.pde_max_findings_per_check))),
+            block_on_critical=os.getenv("ABZU_BLOCK_ON_CRITICAL", "true").lower() == "true",
+            sandbox_mode=os.getenv("ABZU_SANDBOX_MODE", cls.sandbox_mode),
+            json_output=os.getenv("ABZU_JSON_OUTPUT", "false").lower() == "true",
+            manifest_dir=os.getenv("ABZU_MANIFEST_DIR", cls.manifest_dir),
         )
         require(0.0 < cfg.pass_threshold <= 1.0, f"pass_threshold must be in (0.0, 1.0], got {cfg.pass_threshold}")
         require(cfg.max_retries >= 1, f"max_retries must be >= 1, got {cfg.max_retries}")

@@ -2,9 +2,9 @@
 import pytest
 import dataclasses
 
-from aionsystem_test.forge_audit import merge_gate_registers
+from abzu_evidence.forge_audit import merge_gate_registers
 from helpers import build_finding, build_register
-from aionsystem_test.forge_audit import ForgeAuditResult
+from abzu_evidence.forge_audit import ForgeAuditResult
 
 
 class TestForgeAuditBasic:

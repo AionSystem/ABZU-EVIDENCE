@@ -6,8 +6,8 @@ import hashlib
 import re
 from hypothesis import given, strategies as st
 
-from aionsystem_test.fsve_score import ScoreTensor, load_previous_ev
-from aionsystem_test import fsve_score as _fsve
+from abzu_evidence.fsve_score import ScoreTensor, load_previous_ev
+from abzu_evidence import fsve_score as _fsve
 
 
 def build_score_tensor(ev=None, coverage_fraction=0.5, pass_rate=0.8,

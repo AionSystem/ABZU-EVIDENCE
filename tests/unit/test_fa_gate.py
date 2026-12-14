@@ -1,8 +1,8 @@
 """Unit tests for fa_gate module."""
 import pytest
 
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.pde_types import FindingsRegister
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.pde_types import FindingsRegister
 
 
 class TestFaGateBasic:

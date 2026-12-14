@@ -102,6 +102,6 @@ The Structural Grammar v1.0: tag system with evidence rungs, six plan primitives
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/foundations*
+*ABZU-EVIDENCE — frameworks/foundations*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Frozen baseline, unaudited by its own definition.*

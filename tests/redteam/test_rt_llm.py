@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from aionsystem_test.config import Config
-from aionsystem_test.llm import call_llm
+from abzu_evidence.config import Config
+from abzu_evidence.llm import call_llm
 
 pytestmark = pytest.mark.redteam
 

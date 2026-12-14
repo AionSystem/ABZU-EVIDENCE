@@ -10,7 +10,7 @@ import atheris
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from aionsystem_test import pde_types as p
+from abzu_evidence import pde_types as p
 from helpers import build_finding, build_register, run_fuzz_corpus
 
 SEVS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"]

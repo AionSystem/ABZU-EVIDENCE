@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 
 import oracle
-from aionsystem_test._text import safe_excerpt, strip_code_fence
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.pypi_checker import is_valid_package_name
-from aionsystem_test.safety_screen import screen_generated_code
+from abzu_evidence._text import safe_excerpt, strip_code_fence
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.pypi_checker import is_valid_package_name
+from abzu_evidence.safety_screen import screen_generated_code
 
 pytestmark = pytest.mark.oracle
 
@@ -22,7 +22,7 @@ def test_oracle_is_independent_of_the_package():
     tree = ast.parse(Path(oracle.__file__).read_text())
     mods = {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module}
     mods |= {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
-    assert not any(m.split(".")[0] == "aionsystem_test" for m in mods)
+    assert not any(m.split(".")[0] == "abzu_evidence" for m in mods)
     assert mods <= {"hashlib", "io", "json", "tokenize"}
 
 

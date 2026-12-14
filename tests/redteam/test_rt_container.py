@@ -4,10 +4,10 @@ import shutil
 
 import pytest
 
-from aionsystem_test import container
-from aionsystem_test.amplify import amplify
-from aionsystem_test.config import Config
-from aionsystem_test.container import ContainerLimits, build_run_argv, detect_runtime
+from abzu_evidence import container
+from abzu_evidence.amplify import amplify
+from abzu_evidence.config import Config
+from abzu_evidence.container import ContainerLimits, build_run_argv, detect_runtime
 
 pytestmark = pytest.mark.redteam
 

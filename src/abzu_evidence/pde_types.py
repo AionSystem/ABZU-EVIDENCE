@@ -312,7 +312,7 @@ def build_register(
     artifact_id: str,
     artifact_version: str,
     scan_profile: Literal["QUICK", "FULL", "DEEP"],
-    operator: str = "aionsystem-test",
+    operator: str = "abzu-evidence",
     forge_cq: float = 0.10,
     block_on_critical: bool = True,
 ) -> "FindingsRegister":

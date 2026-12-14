@@ -118,6 +118,6 @@ SBUP v1.1.0 (build and update process) and Build Protocol v1.0 (purpose and term
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/governance*
+*ABZU-EVIDENCE — frameworks/governance*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Process specs: they govern how work is done, not what the code checks.*

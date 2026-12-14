@@ -2,8 +2,8 @@
 from hypothesis import given, assume, settings, strategies as st
 import pytest
 
-from aionsystem_test.cal_gate import run_cal_gate as _real_cal
-from aionsystem_test.pde_types import FindingsRegister
+from abzu_evidence.cal_gate import run_cal_gate as _real_cal
+from abzu_evidence.pde_types import FindingsRegister
 
 
 def run_cal_gate(source, **kw):

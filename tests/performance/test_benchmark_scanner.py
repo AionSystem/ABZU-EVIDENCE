@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from aionsystem_test.scanner import scan_test_dir
+from abzu_evidence.scanner import scan_test_dir
 
 
 def make(tmp_path, n, body="import pytest\n\ndef test_x():\n    assert 1\n"):

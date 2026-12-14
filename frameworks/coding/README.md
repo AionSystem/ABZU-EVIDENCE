@@ -378,7 +378,7 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 | D3 | **CAL §10 contradicts itself:** it states "all 20 CAL checks" are mandatory, then lists subsets per tier. *Inherited from v0.2* (line 1120 vs 1128–1134). | CAL v0.3 1215 vs 1223–1229 |
 | D4 | **FA's Pre-Check has 13 blocks, not 14.** It omits FTT-5 (Turing Check), yet POLY-ENGINEER calls it "the full PRAXIS Pre-Check (14 FTTs)" and counts `praxis_checks_passed + failed = 14`. | FA 803–1110 vs POLY 102, 107, 134 |
 | D5 | **Naming:** the supplied file is `FUNCTIONAL-ARCHITECTURE`; the other specs call it "FA v4.0". This repo's code and docs use "FA". | — |
-| D6 | **ID mismatch between this repo's code and the spec.** `cal_gate.py` uses ids that mean something different in CAL v0.3 (table in §6.2). `fa_gate.py` ids (FTT-11/13/14) match. | `src/aionsystem_test/cal_gate.py` |
+| D6 | **ID mismatch between this repo's code and the spec.** `cal_gate.py` uses ids that mean something different in CAL v0.3 (table in §6.2). `fa_gate.py` ids (FTT-11/13/14) match. | `src/abzu_evidence/cal_gate.py` |
 | D7 | POLY-ENGINEER describes `--role`, `--list-roles`, `--register`, `--safe-mode`, `--update-deps`, `--role-version` and eleven personas; none of these exist in the repo (the CLI only has `magnify` / `amplify` plus the compliance flags). The spec itself defers real analysers to a future sovereign platform. | POLY 32–53, 229 |
 | D8 | **RESOLVED BY SUPPLY:** CAL v0.3 §7 refers to the "Dimension Map from v0.2 §7" (twenty implementation dimensions); it is in `CAL-v0.2.md` line 1062. v0.4 must inline it. | CAL v0.3 1165 |
 | D9 | POLY-ENGINEER §10 integrity seal is a placeholder hash ("actual hash computed at release"). | POLY 243 |
@@ -448,6 +448,6 @@ These are recorded, **not** fixed in the spec files, because the specs are the o
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/coding*
+*ABZU-EVIDENCE — frameworks/coding*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Specs are the owner's; the code in src/ is an implementation that tracks them.*

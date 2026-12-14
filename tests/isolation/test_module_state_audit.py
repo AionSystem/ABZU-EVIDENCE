@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-import aionsystem_test
-from aionsystem_test import pypi_checker
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.config import Config
-from aionsystem_test.stages import TESTING_STAGES
+import abzu_evidence
+from abzu_evidence import pypi_checker
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.config import Config
+from abzu_evidence.stages import TESTING_STAGES
 
-PKG = Path(aionsystem_test.__file__).parent
+PKG = Path(abzu_evidence.__file__).parent
 MUTABLE_CALLS = {"dict", "list", "set", "defaultdict", "OrderedDict", "deque", "Counter"}
 # Declared, lock-protected module state. Anything new must be added here consciously.
 ALLOWED = {("pypi_checker.py", "_cache"), ("pypi_checker.py", "_key_locks")}

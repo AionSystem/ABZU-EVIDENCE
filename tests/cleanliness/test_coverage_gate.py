@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-PKG = "aionsystem_test"
+PKG = "abzu_evidence"
 
 # the inner coverage run executes the whole suite, subprocess-heavy red-team tests included
 pytestmark = pytest.mark.timeout(900)

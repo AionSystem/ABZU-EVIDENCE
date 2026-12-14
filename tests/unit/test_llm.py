@@ -5,8 +5,8 @@ import pytest
 import requests
 import responses
 
-from aionsystem_test.config import Config
-from aionsystem_test.llm import LLMResult, call_llm
+from abzu_evidence.config import Config
+from abzu_evidence.llm import LLMResult, call_llm
 
 URL = "http://localhost:11434/v1/chat/completions"
 

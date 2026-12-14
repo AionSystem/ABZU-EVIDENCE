@@ -1,17 +1,17 @@
 ---
-title: "STRUCTURE — aionsystem-test repository map"
+title: "STRUCTURE — abzu-evidence repository map"
 doc_type: structure
 scope: repo
 status: living
 version: 1.4.0
 updated: 2026-12-13
 branch: claude/gracious-brahmagupta-a58w52
-tags: [repo-map, navigation, structure, aionsystem-test, python-package, frameworks-library]
+tags: [repo-map, navigation, structure, abzu-evidence, python-package, frameworks-library]
 related: [README.md, SUMMARIES.md, TASKS.md, CHANGELOG.md, frameworks/README.md]
 maintained_by: "hand / Claude — update whenever files are added, moved or removed"
 ---
 
-# STRUCTURE — `aionsystem-test` repository map
+# STRUCTURE — `abzu-evidence` repository map
 
 > **Read this first** for the layout, then [`SUMMARIES.md`](SUMMARIES.md) for what each file *means*.
 > Companions: [`TASKS.md`](TASKS.md) (work plan) · [`CHANGELOG.md`](CHANGELOG.md) (history) · [`frameworks/README.md`](frameworks/README.md) (spec library index).
@@ -29,11 +29,11 @@ maintained_by: "hand / Claude — update whenever files are added, moved or remo
 
 | Field | Value |
 |---|---|
-| Project | `aionsystem-test` |
-| Import package | `aionsystem_test` (src layout: `src/aionsystem_test`) |
+| Project | `abzu-evidence` |
+| Import package | `abzu_evidence` (src layout: `src/abzu_evidence`) |
 | Declared version | `1.4.0` (`pyproject.toml`, `__init__.py`, manifest `engine_version`) |
 | Python | `>=3.10` (CI: 3.10–3.13) |
-| Entry point | `aionsystem-test` → `aionsystem_test.cli:main` |
+| Entry point | `abzu-evidence` → `abzu_evidence.cli:main` |
 | Licence | MIT |
 | Spec versions referenced by the code | CAL 0.3 · FA 4.0 · FSVE 4.3 (placeholder) · POLY-ENGINEER 2.2 · PDE 0.5 · FORGE 2.1 |
 
@@ -105,7 +105,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       DUAL-HELIX-v2.0.md        # VELA/TOPOS/VELA-C prompt wrapper
       BEDROCK-PROMPTING-PROTOCOL-v1.0.md  # six LLM failure modes + 7-line directive block
       CURRENT-RIDER-PROTOCOL-v3.1.md      # identity-framed delivery of the Bedrock directives
-    sandbox/                    # AION_SANDBOX design, ported to src/aionsystem_test/sandbox/
+    sandbox/                    # AION_SANDBOX design, ported to src/abzu_evidence/sandbox/
       README.md
       AION-SANDBOX-PART-1-STRUCTURAL-READ.md
       AION-SANDBOX-PART-2-ARCHITECTURE.md
@@ -127,7 +127,7 @@ Comments are one-line purposes. Framework files are **verbatim, never edited**; 
       UVM-v0.4.py
       UVM-MUTATION-CHECK.py
 
-  src/aionsystem_test/          # the package (15 modules)
+  src/abzu_evidence/          # the package (15 modules)
     __init__.py                 # version + framework version constants; NullHandler on package logger
     _validation.py              # require() -> ValueError (no asserts in the package)
     _text.py                    # strip_code_fence()

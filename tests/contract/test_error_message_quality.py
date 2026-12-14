@@ -1,10 +1,10 @@
 """Contract tests for error message quality - all exceptions must carry actionable messages."""
 import pytest
 
-from aionsystem_test.config import Config
-from aionsystem_test.llm import call_llm
-from aionsystem_test.manifest import write_manifest
-from aionsystem_test.pypi_checker import get_freshness
+from abzu_evidence.config import Config
+from abzu_evidence.llm import call_llm
+from abzu_evidence.manifest import write_manifest
+from abzu_evidence.pypi_checker import get_freshness
 from helpers import build_finding
 
 

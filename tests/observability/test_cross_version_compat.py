@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from aionsystem_test.fsve_score import load_previous_ev
+from abzu_evidence.fsve_score import load_previous_ev
 
 
 def write(tmp_path, content, name="manifest.json"):
@@ -54,8 +54,8 @@ def test_integer_ev_is_accepted_as_float(tmp_path):
 
 
 def test_real_written_manifest_round_trips(tmp_path):
-    from aionsystem_test.fsve_score import build_score_tensor
-    from aionsystem_test.manifest import write_manifest
+    from abzu_evidence.fsve_score import build_score_tensor
+    from abzu_evidence.manifest import write_manifest
     t = build_score_tensor(0.8, 0.9, 0, 1, None)
     write_manifest(role="r", input_task_hash="h", fsve_tensor=t, manifest_dir=str(tmp_path))
     assert load_previous_ev(tmp_path / "compliance_manifest.json") == t.ev

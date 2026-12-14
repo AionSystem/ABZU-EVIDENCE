@@ -10,7 +10,7 @@ import pytest
 
 pytestmark = pytest.mark.redteam
 
-ENTRY = "from aionsystem_test.cli import main; main()"
+ENTRY = "from abzu_evidence.cli import main; main()"
 ALLOWED_EXIT = {0, 1, 2}
 
 NASTY_ARGS = [
@@ -32,8 +32,8 @@ NASTY_ARGS = [
 
 
 def run(argv, tmp_path, env_extra=None, seed="0", timeout=60):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("AIONSYSTEM_")}
-    env.update({"PYTHONHASHSEED": seed, "AIONSYSTEM_LLM_URL": "http://127.0.0.1:9/none", "PYTHONUTF8": "1"})
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ABZU_")}
+    env.update({"PYTHONHASHSEED": seed, "ABZU_LLM_URL": "http://127.0.0.1:9/none", "PYTHONUTF8": "1"})
     env.update(env_extra or {})
     return subprocess.run([sys.executable, "-c", ENTRY, *argv], cwd=tmp_path, env=env, capture_output=True,
                           text=True, timeout=timeout, errors="replace")
@@ -89,7 +89,7 @@ def _served(hostile, candidates):
 def test_T5_same_input_same_output_across_hash_seeds(hostile, tmp_path):
     _served(hostile, ["pkg-one", "pkg-two", "--evil", "pkg-three"])
     (tmp_path / "tests").mkdir()
-    env = {"AIONSYSTEM_LLM_URL": hostile.url + "/v1/chat/completions", "AION_PYPI_JSON_URL": hostile.url + "/pypi/{}/json"}
+    env = {"ABZU_LLM_URL": hostile.url + "/v1/chat/completions", "ABZU_PYPI_JSON_URL": hostile.url + "/pypi/{}/json"}
     outs = []
     for seed in ("1", "2", "12345"):
         r = run(["magnify", "--dry-run", "--json-output"], tmp_path, env, seed=seed)
@@ -107,7 +107,7 @@ def test_T6_a_dry_run_writes_nothing_and_leaves_inputs_unchanged(hostile, tmp_pa
     td.mkdir()
     (td / "test_a.py").write_text("import pytest\n")
     before = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
-    env = {"AIONSYSTEM_LLM_URL": hostile.url + "/v1/chat/completions", "AION_PYPI_JSON_URL": hostile.url + "/pypi/{}/json"}
+    env = {"ABZU_LLM_URL": hostile.url + "/v1/chat/completions", "ABZU_PYPI_JSON_URL": hostile.url + "/pypi/{}/json"}
     r = run(["magnify", "--dry-run"], tmp_path, env)
     assert r.returncode == 0
     after = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
@@ -116,8 +116,8 @@ def test_T6_a_dry_run_writes_nothing_and_leaves_inputs_unchanged(hostile, tmp_pa
 
 def test_a_hostile_environment_is_a_typed_error_not_a_traceback(tmp_path):
     (tmp_path / "tests").mkdir()
-    for k, v in [("AIONSYSTEM_MAX_RETRIES", "abc"), ("AIONSYSTEM_PASS_THRESHOLD", "nan"),
-                 ("AIONSYSTEM_FORGE_CQ", "9"), ("AIONSYSTEM_CAL_TIER", "ROOT"), ("AIONSYSTEM_MAX_RETRIES", "-3")]:
+    for k, v in [("ABZU_MAX_RETRIES", "abc"), ("ABZU_PASS_THRESHOLD", "nan"),
+                 ("ABZU_FORGE_CQ", "9"), ("ABZU_CAL_TIER", "ROOT"), ("ABZU_MAX_RETRIES", "-3")]:
         r = run(["magnify", "--dry-run"], tmp_path, {k: v})
         assert r.returncode in (2,), (k, v, r.returncode, r.stderr[-300:])
         assert "Traceback" not in r.stderr

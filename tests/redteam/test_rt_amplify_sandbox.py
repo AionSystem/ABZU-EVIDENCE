@@ -7,10 +7,10 @@ import textwrap
 
 import pytest
 
-from aionsystem_test import amplify as amp
-from aionsystem_test.amplify import _sandbox_env, _sandbox_rel, amplify
-from aionsystem_test.config import Config
-from aionsystem_test.safety_screen import screen_generated_code
+from abzu_evidence import amplify as amp
+from abzu_evidence.amplify import _sandbox_env, _sandbox_rel, amplify
+from abzu_evidence.config import Config
+from abzu_evidence.safety_screen import screen_generated_code
 
 pytestmark = pytest.mark.redteam
 
@@ -164,7 +164,7 @@ def test_amplify_dry_run_with_malicious_code_executes_nothing(hostile, tmp_path,
 # ── closing mutation-check survivors (tools/mutation_check.py) ───────────────
 def test_copy_into_the_sandbox_never_follows_symlinks(tmp_path):
     """R-A3: a symlink in the code under test must arrive as a symlink, never as the secret it points at."""
-    from aionsystem_test.amplify import _copy_source
+    from abzu_evidence.amplify import _copy_source
     secret = tmp_path / "secret.txt"
     secret.write_text("TOP-SECRET")
     src = tmp_path / "src"

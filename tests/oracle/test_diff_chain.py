@@ -6,9 +6,9 @@ import random
 import pytest
 
 import oracle
-from aionsystem_test.sandbox.audit import AuditChain
-from aionsystem_test.sandbox.canonical import canonical_serialize
-from aionsystem_test.sandbox.audit import EVENT_TYPES
+from abzu_evidence.sandbox.audit import AuditChain
+from abzu_evidence.sandbox.canonical import canonical_serialize
+from abzu_evidence.sandbox.audit import EVENT_TYPES
 
 pytestmark = pytest.mark.oracle
 

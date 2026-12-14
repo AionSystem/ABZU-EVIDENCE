@@ -9,10 +9,10 @@ import sys
 
 import pytest
 
-from aionsystem_test.sandbox import errors as E
-from aionsystem_test.sandbox.audit import AuditChain
-from aionsystem_test.sandbox.profile import bind, load_text, validate
-from aionsystem_test.sandbox.errors import SandboxError
+from abzu_evidence.sandbox import errors as E
+from abzu_evidence.sandbox.audit import AuditChain
+from abzu_evidence.sandbox.profile import bind, load_text, validate
+from abzu_evidence.sandbox.errors import SandboxError
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "sandbox"))
 from helpers_sbx import ACTOR, BASE, CTX, START, Clock, chain, fill, prof, runtime  # noqa: E402
@@ -132,7 +132,7 @@ def test_an_attacker_cannot_forge_a_line_by_putting_json_inside_a_field(tmp_path
 
 
 def test_cli_errors_are_escaped(tmp_path):
-    r = subprocess.run([sys.executable, "-m", "aionsystem_test.sandbox", "--root", str(tmp_path), "profile", "validate",
+    r = subprocess.run([sys.executable, "-m", "abzu_evidence.sandbox", "--root", str(tmp_path), "profile", "validate",
                         "bad\x1b[31mname.yml"], capture_output=True, text=True, timeout=60)
     assert r.returncode in (1, 2) and "\x1b" not in r.stdout + r.stderr and "Traceback" not in r.stderr
 
@@ -141,7 +141,7 @@ def test_cli_audit_verify_exit_codes(tmp_path):
     ch = chain(tmp_path)
     fill(ch, 2)
     day = ch.clock().strftime("%Y-%m-%d")
-    run = lambda *a: subprocess.run([sys.executable, "-m", "aionsystem_test.sandbox", "--root", str(tmp_path), *a],
+    run = lambda *a: subprocess.run([sys.executable, "-m", "abzu_evidence.sandbox", "--root", str(tmp_path), *a],
                                     capture_output=True, text=True, timeout=60)
     assert run("audit", "verify-open", day).returncode == 0
     assert run("audit", "rotate", day).returncode == 0
@@ -162,8 +162,8 @@ def test_hostile_bindings_cannot_smuggle_extra_mounts_or_escape(bad):
 
 
 def test_container_mount_strings_are_validated_again_at_argv_time(tmp_path):
-    from aionsystem_test.sandbox.backends import Applied, ContainerBackend
-    from aionsystem_test.sandbox.profile import Grant
+    from abzu_evidence.sandbox.backends import Applied, ContainerBackend
+    from abzu_evidence.sandbox.profile import Grant
     from dataclasses import replace
     p = validate(prof(network={"mode": "none"}, filesystem_grants={"read_only": ["/ok:/work"]}))
     b = ContainerBackend(runtime="docker")
@@ -176,7 +176,7 @@ def test_container_mount_strings_are_validated_again_at_argv_time(tmp_path):
 
 
 def test_a_full_network_profile_is_a_declared_exception_with_bridge_networking(tmp_path):
-    from aionsystem_test.sandbox.backends import Applied, ContainerBackend
+    from abzu_evidence.sandbox.backends import Applied, ContainerBackend
     p = validate(prof(network={"mode": "full"}))
     argv = ContainerBackend(runtime="docker").run_argv(Applied("aionsandbox_c_x", "x", "container", p), ["true"])
     assert argv[argv.index("--network") + 1] == "bridge"

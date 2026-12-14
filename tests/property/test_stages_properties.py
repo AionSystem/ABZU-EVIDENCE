@@ -1,7 +1,7 @@
 """Property tests for stages — real module."""
 from hypothesis import given, strategies as st
 
-from aionsystem_test.stages import TESTING_STAGES, coverage_by_stage, get_all_stage_tools
+from abzu_evidence.stages import TESTING_STAGES, coverage_by_stage, get_all_stage_tools
 
 ALL = sorted(get_all_stage_tools())
 tools_st = st.lists(st.sampled_from(ALL + ["unknown_a", "unknown_b"]), max_size=20)

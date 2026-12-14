@@ -21,7 +21,7 @@ related: [../README.md, ../FRAMEWORK-TASKS.md, ../sandbox/README.md, ../../tests
 
 ## WHAT THIS FOLDER IS
 
-The owner's **Universal Bytecode VM** spec, its reference implementation and its mutation check. The VM itself is a toy (16 bytes, 16 cells, 8-bit values); what matters here is the **method** the spec uses to make its own verifier trustworthy, and this repository borrows that method for `aionsystem-test`:
+The owner's **Universal Bytecode VM** spec, its reference implementation and its mutation check. The VM itself is a toy (16 bytes, 16 cells, 8-bit values); what matters here is the **method** the spec uses to make its own verifier trustworthy, and this repository borrows that method for `abzu-evidence`:
 
 | UVM section | Idea | Where it lives in this repo |
 |---|---|---|
@@ -29,7 +29,7 @@ The owner's **Universal Bytecode VM** spec, its reference implementation and its
 | §13 `mutation_check.py` | inject one bug at a time and require a test to fail | `tools/mutation_check.py` (29 bugs, all caught) |
 | §15 host-side hardening, §16 tool totality T1-T6, fuzz targets | every tool run ends in a verdict or a typed error, never a traceback; bounded work; deterministic; no surprise side effects | `tests/redteam/test_rt_cli_totality.py`, typed errors and exit codes in `cli.py` |
 | §17 second oracle D1-D6 | a separately structured implementation cross-checks the first | `tests/oracle/` (provenance disclosed: same author lineage, so common-mode risk is reduced, not removed) |
-| §18 threat model, §18.6 OS-level sandbox | say what is NOT guaranteed; run untrusted input in a container | `src/aionsystem_test/container.py`, `sandbox/` |
+| §18 threat model, §18.6 OS-level sandbox | say what is NOT guaranteed; run untrusted input in a container | `src/abzu_evidence/container.py`, `sandbox/` |
 | §16.1 exit codes (0 ok, 1 negative, 2 typed error, 3 unproven, 70 internal, 130 interrupt) | one table for every command | `cli.py` (3 unused) |
 
 **Verified here (cloud session, 2026-12-13):** `python UVM-v0.4.py selftest --no-c` printed `ALL PASSED` (47 checks reported; the C differential test was skipped); `spec-sync ... --check` printed `spec is in sync`. **Not run:** the mutation check itself (`UVM-MUTATION-CHECK.py`), the C differential test, and everything the spec marks "planned for v0.6" (it is design only).
@@ -116,6 +116,6 @@ Open owner question **Q44**: should the oracle for this repository be written by
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/verification*
+*ABZU-EVIDENCE — frameworks/verification*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *A passing suite means something only if mutation_check can make it fail.*

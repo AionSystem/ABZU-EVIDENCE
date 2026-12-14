@@ -7,8 +7,8 @@ import json
 
 import pytest
 
-from aionsystem_test import amplify as amp
-from aionsystem_test.llm import LLMResult
+from abzu_evidence import amplify as amp
+from abzu_evidence.llm import LLMResult
 
 from conftest_data import GOOD_TESTS, BARE_EXCEPT_TESTS
 

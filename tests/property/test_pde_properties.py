@@ -1,7 +1,7 @@
 """Property tests for pde_types — real module."""
 from hypothesis import given, assume, strategies as st
 
-from aionsystem_test.pde_types import CONFIDENCE_FLOOR, _compute_finding_hash, compute_pdes
+from abzu_evidence.pde_types import CONFIDENCE_FLOOR, _compute_finding_hash, compute_pdes
 from helpers import build_finding, build_register
 
 SEV = st.sampled_from(["LOW", "MEDIUM", "HIGH", "CRITICAL"])

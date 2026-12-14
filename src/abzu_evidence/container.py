@@ -28,7 +28,7 @@ from typing import Optional
 
 from ._validation import require
 
-IMAGE_TAG = "aionsystem-test-sandbox:1.4.0"
+IMAGE_TAG = "abzu-evidence-sandbox:1.4.0"
 DOCKERFILE = Path(__file__).resolve().parents[2] / "docker" / "Dockerfile.sandbox"
 RUNTIMES = ("docker", "podman")
 

@@ -3,12 +3,12 @@ import types
 import pytest
 from hypothesis import settings
 
-from aionsystem_test.pde_types import PDEFinding, FindingsRegister
-from aionsystem_test.forge_audit import ForgeAuditResult
-from aionsystem_test.llm import LLMResult
-from aionsystem_test.cal_gate import run_cal_gate
-from aionsystem_test.fa_gate import run_fa_gate
-from aionsystem_test.forge_audit import merge_gate_registers
+from abzu_evidence.pde_types import PDEFinding, FindingsRegister
+from abzu_evidence.forge_audit import ForgeAuditResult
+from abzu_evidence.llm import LLMResult
+from abzu_evidence.cal_gate import run_cal_gate
+from abzu_evidence.fa_gate import run_fa_gate
+from abzu_evidence.forge_audit import merge_gate_registers
 
 
 @pytest.fixture
@@ -275,9 +275,9 @@ def amplify_env(tmp_path, monkeypatch):
         rate = ctl.pass_rates[i]
         return {"passed": int(rate * 10), "failed": 10 - int(rate * 10), "pass_rate": rate, "output": "out"}
 
-    from aionsystem_test import amplify as amp
-    from aionsystem_test.config import Config
-    from aionsystem_test.llm import LLMResult
+    from abzu_evidence import amplify as amp
+    from abzu_evidence.config import Config
+    from abzu_evidence.llm import LLMResult
     monkeypatch.setattr(amp, "call_llm", fake_llm)
     monkeypatch.setattr(amp, "_run_pytest_in_sandbox", fake_pytest)
     monkeypatch.setattr(amp.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="", stderr="", returncode=0))

@@ -1,7 +1,7 @@
 """Contract tests for Config invalid literal values."""
 import pytest
 
-from aionsystem_test.config import Config
+from abzu_evidence.config import Config
 
 
 def test_config_cal_tier_invalid_literal_raises():

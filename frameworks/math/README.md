@@ -92,6 +92,6 @@ One framework, RMF v0.6, for auditable continued-fraction identity discovery wit
 
 ---
 
-*AIONSYSTEM-TEST — frameworks/math*
+*ABZU-EVIDENCE — frameworks/math*
 *Architect: Sheldon K. Salmon · built with Claude · updated 2026-12-13*
 *Reference material; no code in this repository implements it.*
